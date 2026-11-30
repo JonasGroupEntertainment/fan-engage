@@ -63,7 +63,7 @@ export function MobileNav({
         aria-expanded={open}
         aria-controls="mobile-nav-panel"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/30 text-white/80 hover:bg-white/10 xl:hidden"
+        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/30 text-white/80 hover:bg-white/10 xl:hidden"
       >
         <span aria-hidden className="text-base leading-none">
           {open ? "✕" : "☰"}

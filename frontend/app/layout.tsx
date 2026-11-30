@@ -178,18 +178,19 @@ export default async function RootLayout({
         <header className="sticky top-0 z-40 border-b border-white/10 bg-midnight/80 backdrop-blur">
           <div
             data-header-row
-            className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4"
+            className="relative mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6 sm:py-4"
           >
-            <div className="flex min-w-0 items-center gap-3">
-              {/* data-wordmark-*: HeaderFit shortens the name only when it would
-                  overlap the buttons, for example with larger phone text. */}
-              <Link href="/" data-wordmark-link className="flex items-center gap-2">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-aurora to-ember text-sm font-bold">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+              {/* data-wordmark-*: one line on a phone. HeaderFit shortens the
+                  name only when it would overlap the buttons, for example
+                  with larger phone text. */}
+              <Link href="/" data-wordmark-link className="flex min-w-0 items-center gap-2">
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-aurora to-ember text-sm font-bold">
                   FE
                 </span>
                 <span
                   data-wordmark
-                  className="text-lg font-semibold"
+                  className="truncate text-base font-semibold sm:text-lg"
                   style={{ fontFamily: "var(--font-display)" }}
                 >
                   Fan Engage Pro
@@ -251,7 +252,7 @@ export default async function RootLayout({
                 <UserMenu fan={user} isAdmin={isAdmin} unreadCount={unread} isPremium={isPremium} />
               </div>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <Link
                   href="/login"
                   className="hidden rounded-full border border-white/20 px-4 py-2 text-sm font-medium text-white/80 hover:bg-white/10 min-[420px]:inline-flex"

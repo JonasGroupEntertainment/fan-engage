@@ -31,4 +31,9 @@ describe("header fits at tablet width", () => {
   it("does not show the Premium badge beside the Admin button", () => {
     assert.match(layout, /\{!isAdmin && \(\s*<span className="hidden sm:inline-flex">\s*<PremiumBadge/);
   });
+
+  it("keeps the brand on one line on a narrow phone", () => {
+    assert.match(layout, /data-wordmark[\s\S]*truncate text-base font-semibold sm:text-lg/);
+    assert.match(layout, /gap-2 px-3 py-3 sm:gap-4 sm:px-6 sm:py-4/);
+  });
 });
