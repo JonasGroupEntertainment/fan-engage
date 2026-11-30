@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useSyncExternalStore, useState } from "react";
+import { Suspense, useSyncExternalStore, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
 export const COOKIE_CONSENT_STORAGE_KEY = "fanengage_cookie_consent";
@@ -50,11 +50,9 @@ function CookieBannerInner() {
   const [dismissed, setDismissed] = useState(false);
   const pathname = usePathname() ?? "";
 
-  // Don't compete with primary CTAs on form-heavy routes. The banner is
-  // anchored at the bottom of the viewport on mobile (full-width, ~140-180px
-  // tall) and was covering Submit / Turnstile. Suppress on these routes
-  // including /signup?invite= — attribution still writes after Accept on
-  // /invite.
+  // Don't compete with primary CTAs on form-heavy routes. The banner used to
+  // cover Submit / Turnstile. Suppress on these routes including
+  // /signup?invite= — attribution still writes after Accept on /invite.
   const HIDE_ON = [
     "/for-artists/apply",
     "/signup",
@@ -96,12 +94,49 @@ function CookieBannerInner() {
   if (!shown) return null;
 
   return (
-    <div
-      role="region"
-      aria-label="Cookie choices"
-      className="fixed inset-x-3 bottom-[calc(var(--tab-bar-h,0px)+0.75rem)] z-50 rounded-2xl border border-white/15 bg-slate-950/95 p-3 shadow-xl backdrop-blur sm:inset-x-4 sm:bottom-[calc(var(--tab-bar-h,0px)+1rem)] sm:p-4 md:inset-x-auto md:right-4 md:max-w-sm"
-    >
-      <p className="text-xs text-white/90 sm:text-sm">
+    <>
+      {/* In-flow copy of the bar. It is not shown; it makes the page tall
+          enough that the last content can scroll above the fixed bar. */}
+      <div aria-hidden className="invisible pointer-events-none" data-cookie-banner-spacer>
+        <BannerSurface>
+          <BannerBody onAccept={accept} onDecline={decline} />
+        </BannerSurface>
+      </div>
+      {/* z-30 sits under the sticky header (z-40), so an open menu's Sign in
+          and Join stay on top. bottom clears the phone tab bar. */}
+      <div
+        role="region"
+        aria-label="Cookie choices"
+        data-cookie-banner
+        className="fixed inset-x-0 z-30"
+        style={{ bottom: "var(--tab-bar-h,0px)" }}
+      >
+        <BannerSurface>
+          <BannerBody onAccept={accept} onDecline={decline} />
+        </BannerSurface>
+      </div>
+    </>
+  );
+}
+
+function BannerSurface({ children }: { children: ReactNode }) {
+  return (
+    <div className="border-t border-white/15 bg-slate-950/95 px-3 pt-2 shadow-[0_-8px_24px_rgba(0,0,0,0.35)] backdrop-blur pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-4">
+      {children}
+    </div>
+  );
+}
+
+function BannerBody({
+  onAccept,
+  onDecline,
+}: {
+  onAccept: () => void;
+  onDecline: () => void;
+}) {
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <p className="min-w-0 text-xs leading-snug text-white/90 sm:text-sm">
         <span className="sm:hidden">
           We use essential cookies. Accept to also allow a referral cookie
           that credits your inviter.{" "}
@@ -122,18 +157,18 @@ function CookieBannerInner() {
         </Link>
         .
       </p>
-      <div className="mt-2 flex items-center justify-end gap-2 sm:mt-3">
+      <div className="flex shrink-0 items-center justify-end gap-2">
         <button
           type="button"
-          onClick={decline}
-          className="rounded-full border border-white/20 px-3 py-1 text-xs text-white/70 hover:bg-white/10 hover:text-white"
+          onClick={onDecline}
+          className="rounded-full border border-white/20 px-3 py-1.5 text-xs text-white/70 hover:bg-white/10 hover:text-white"
         >
           Decline
         </button>
         <button
           type="button"
-          onClick={accept}
-          className="rounded-full bg-gradient-to-r from-aurora to-ember px-3 py-1 text-xs font-semibold text-white"
+          onClick={onAccept}
+          className="rounded-full bg-gradient-to-r from-aurora to-ember px-3 py-1.5 text-xs font-semibold text-white"
         >
           Accept
         </button>

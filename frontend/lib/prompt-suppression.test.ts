@@ -281,6 +281,18 @@ describe("prompt wiring", () => {
     assert.match(banner, /sm:hidden/);
   });
 
+  it("cookie banner is a bottom bar under the menu, with room to scroll past it", () => {
+    assert.match(banner, /data-cookie-banner-spacer/);
+    assert.match(banner, /data-cookie-banner/);
+    assert.match(banner, /fixed inset-x-0 z-30/);
+    assert.match(banner, /var\(--tab-bar-h,0px\)/);
+    assert.doesNotMatch(banner, /md:max-w-sm/);
+    assert.match(banner, /essential cookies/);
+    assert.match(banner, /referral cookie/);
+    assert.match(banner, /Cookie Policy/);
+    assert.match(banner, /Privacy Policy/);
+  });
+
   it("referral cookie is only written after Accept", () => {
     assert.match(setRef, /if \(!hasAcceptedCookieConsent\(\)\) return;/);
     assert.match(signup, /if \(!hasAcceptedCookieConsent\(\)\) return;/);
