@@ -139,6 +139,25 @@ describe("0097_policy_copy_alignment", () => {
     assert.doesNotMatch(executable, /grant /i);
   });
 
+  it("keeps statement 3 inside the under-13 section", () => {
+    const statement3 = sql
+      .slice(sql.indexOf("-- Statement 3"), sql.indexOf("-- Statement 4"))
+      .split("\n")
+      .filter((line) => !line.trimStart().startsWith("--"))
+      .join("\n");
+    assert.match(statement3, /do \$stmt3\$/);
+    assert.doesNotMatch(statement3, /\[\\s\\S\]\*\?/);
+    assert.match(statement3, /\(\?:\[\\s\\S\]\{0,255\}\)\{0,16\}\?/);
+    assert.match(statement3, /\{1,1\}\?/);
+    assert.match(statement3, /child\\s\+under\\s\+13,\\s\+please\\s\+contact\\s\+us/);
+    assert.match(statement3, /length\(matched\) > 4000/);
+    assert.match(statement3, /abs\(length\(doc\) - length\(rewritten\)\) > 3500/);
+    assert.match(statement3, /slug = 'privacy'/);
+    assert.match(statement3, /CHILDREN UNDER THE AGE OF 13/);
+    assert.match(statement3, /E'\\n#\{1,3\}\[\[:space:\]\]'/);
+    assert.equal(statement3.includes(PRIVACY_AGE_18_BODY), true);
+  });
+
   it("is applied when those policies load", () => {
     const loader = readRepo("../data/policies.ts");
     assert.match(loader, /applyTermsFoundingFanStatus/);

@@ -19,7 +19,8 @@
 --
 -- No new tables. No grants.
 -- Idempotent: each update matches the old phrase, so a second run changes
--- nothing.
+-- nothing. Statement 3 also refuses a match that is longer than the
+-- under-13 section or that would change the page length by more than that.
 -- Apply by hand in the Supabase SQL editor, one statement at a time.
 -- Not applied by the draft PR. Not run by Vercel.
 -- Numbered 0097 because 0096_lock_gated_posts.sql is the open gated-posts PR.
@@ -77,17 +78,65 @@ where slug = 'terms'
   );
 
 -- Statement 3 — /privacy children-under-13 section becomes 18+.
-update public.policy_pages
-set content_md = regexp_replace(
-  content_md,
-  $pat$(?:#{1,3}\s+)?CHILDREN UNDER THE AGE OF 13\s+Our Website is not intended for children under 13 years of age\.[\s\S]*?''Contact Us'' section below\)\.$pat$,
-  $rep$AGE REQUIREMENT
+--
+-- Postgres takes greediness from the first quantifier. The old pattern
+-- started with greedy `(?:#{1,3}\s+)?`, so `[\s\S]*?` did not keep the
+-- match short. It ran from this heading to the last later line whose
+-- quoting was exactly ''Contact Us'' section below). On production that
+-- span was about 20,000 characters, because this section's own closing
+-- sentence does not always use that exact quoting.
+--
+-- The pattern below ends on this section's own closing sentence (one or
+-- two apostrophes, or straight double quotes, around Contact Us). The
+-- middle is capped at 255*16 characters. The whole expression is forced
+-- non-greedy with {1,1}?. The write is skipped when the matched span is
+-- longer than 4000 characters, contains a later markdown heading, or
+-- would change the page length by more than 3500 characters. A page that
+-- no longer has the under-13 heading is left unchanged, including a page
+-- this statement already rewrote.
+do $stmt3$
+declare
+  pat text := $pat$(?:(?:#{1,3}\s+)?CHILDREN UNDER THE AGE OF 13\s+Our Website is not intended for children under 13 years of age\.(?:[\s\S]{0,255}){0,16}?child\s+under\s+13,\s+please\s+contact\s+us\s+\(please\s+see\s+the\s+(?:''|'|")Contact\s+Us(?:''|'|")\s+section\s+below\)\.){1,1}?$pat$;
+  rep text := $rep$AGE REQUIREMENT
 
-The Services are intended for people 18 and older. You may not use this Website or register unless you are 18 or older. We do not knowingly collect Personal Information from anyone under 18. If you are under 18, do not use or provide any information on this Website, register on the Website, make any purchases through the Website, or provide any information about yourself to us, including your name, address, telephone number, e-mail address, or any screen name or user name you may use. If we learn we have collected or received Personal Information from someone under 18, we will delete that information. If you believe we might have any information from or about someone under 18, please contact us (please see the ''Contact Us'' section below).$rep$,
-  'g'
-)
-where slug = 'privacy'
-  and content_md like '%CHILDREN UNDER THE AGE OF 13%';
+The Services are intended for people 18 and older. You may not use this Website or register unless you are 18 or older. We do not knowingly collect Personal Information from anyone under 18. If you are under 18, do not use or provide any information on this Website, register on the Website, make any purchases through the Website, or provide any information about yourself to us, including your name, address, telephone number, e-mail address, or any screen name or user name you may use. If we learn we have collected or received Personal Information from someone under 18, we will delete that information. If you believe we might have any information from or about someone under 18, please contact us (please see the ''Contact Us'' section below).$rep$;
+  doc text;
+  matched text;
+  rewritten text;
+begin
+  select content_md into doc
+  from public.policy_pages
+  where slug = 'privacy';
+
+  if doc is null or doc not like '%CHILDREN UNDER THE AGE OF 13%' then
+    return;
+  end if;
+
+  matched := (regexp_match(doc, pat))[1];
+  if matched is null or length(matched) > 4000 then
+    return;
+  end if;
+  -- The opening "# CHILDREN" heading is the start of the match. A newline
+  -- plus another markdown heading means the span left the section.
+  if matched ~ E'\n#{1,3}[[:space:]]' then
+    return;
+  end if;
+
+  rewritten := regexp_replace(doc, pat, rep, 'g');
+  if rewritten is null
+     or rewritten = doc
+     or abs(length(doc) - length(rewritten)) > 3500
+     or length(doc) - length(rewritten) <> length(matched) - length(rep) then
+    return;
+  end if;
+
+  update public.policy_pages
+  set content_md = rewritten
+  where slug = 'privacy'
+    and content_md = doc
+    and content_md like '%CHILDREN UNDER THE AGE OF 13%';
+end
+$stmt3$;
 
 -- Statement 4 — /rewards-terms paid Founding Fan slot and lapse forfeiture.
 update public.policy_pages
