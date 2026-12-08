@@ -141,6 +141,7 @@ Last updated: April 26, 2026 — **Signup unblocked** (migration 0023 patches `a
 | `CHECKIN_TOKEN_ROTATION` | Escape hatch. Set exactly `off` to accept the static (legacy) check-in URL even when `CHECKIN_TOKEN_SECRET` is set. Any other value or unset = rotation on (15-min buckets + 1-bucket grace). | optional (default: on once the secret is set) |
 | `BLOTATO_API_KEY` | Blotato REST key used to send a team announcement to an artist's Facebook Page and Instagram (`lib/social/blotato.ts`). Server only. Unset = nothing is ever sent and the checkbox never shows. | ⏳ not set (feature off) |
 | `SOCIAL_POSTING_ENABLED` | On/off switch for sending announcements to social. Must be exactly `1`, and needs `BLOTATO_API_KEY`, migration 0104 and rows in `artist_social_accounts`. Any other value or unset = off. | ⏳ not set (feature off) |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Google Analytics 4 measurement ID. Production value `G-DD329WBVF7`, **Production environment only**. Unset (preview, local) loads nothing. When set, the tag still loads only after the visitor clicks Accept. Ads consent stays denied. | ⏳ not set — set in Vercel Production, then redeploy |
 
 Vercel env vars: <https://vercel.com/jonas-group/fan-engage/settings/environment-variables>
 

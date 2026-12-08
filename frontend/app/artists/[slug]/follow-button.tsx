@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { trackGaEvent } from "@/lib/analytics/ga-browser";
 import { toggleFollowAction } from "./follow-actions";
 
 export default function FollowButton({
@@ -24,7 +25,10 @@ export default function FollowButton({
       fd.set("artist_slug", artistSlug);
       fd.set("follow", String(next));
       try {
-        await toggleFollowAction(fd);
+        const result = await toggleFollowAction(fd);
+        if (next && result.foundingClaimed) {
+          trackGaEvent("founding_claim", { method: "follow" });
+        }
         router.refresh();
       } catch {
         setFollowing(!next);

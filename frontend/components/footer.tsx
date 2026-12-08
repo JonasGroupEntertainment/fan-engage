@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CookieSettings from "@/components/cookie-settings";
 import {
   OFFICIAL_CONTACT_EMAIL,
   OFFICIAL_CONTACT_MAILTO,
@@ -19,6 +20,7 @@ export default function Footer() {
           <Link href="/privacy" className="hover:text-white">Privacy</Link>
           <Link href="/sms" className="hover:text-white">Text alerts</Link>
           <Link href="/cookie-policy" className="hover:text-white">Cookies</Link>
+          <CookieSettings />
           <Link href="/dmca" className="hover:text-white">DMCA</Link>
           <Link href="/unsubscribe" className="hover:text-white">Unsubscribe</Link>
           <a href={OFFICIAL_CONTACT_MAILTO} className="hover:text-white">{OFFICIAL_CONTACT_EMAIL}</a>
