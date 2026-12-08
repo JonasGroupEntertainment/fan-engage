@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Inter, Space_Grotesk } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import CookieBanner from "@/components/cookie-banner";
 import Footer from "@/components/footer";
@@ -282,6 +284,8 @@ export default async function RootLayout({
           signedIn={Boolean(user)}
           accountCreatedAt={user?.created_at ?? null}
         />
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
