@@ -26,12 +26,14 @@ describe("new-post notification voice", () => {
 
 describe("/premium honours ?c=<slug>", () => {
   const page = readRepo("../app/premium/page.tsx");
+  const checkoutForm = readRepo("../app/premium/checkout-form.tsx");
   const actions = readRepo("../app/premium/actions.ts");
 
   it("page resolves the community from the c param, not only the hostname", () => {
     assert.match(page, /resolvePremiumCommunityId\(params\.c\)/);
     assert.doesNotMatch(page, /await getCurrentCommunityId\(\)/);
-    assert.match(page, /name="community" value=\{communityId\}/);
+    assert.match(page, /communityId=\{communityId\}/);
+    assert.match(checkoutForm, /name="community" value=\{communityId\}/);
     assert.match(page, /premiumNextPath = `\/premium\?c=\$\{encodeURIComponent\(communityId\)\}`/);
   });
 

@@ -19,6 +19,7 @@ import {
 import { SmsConsentCopy } from "@/components/sms-consent-copy";
 import { SMS_GUARDIAN_CHECKBOX, SMS_GUARDIAN_MESSAGE } from "@/lib/age-gate";
 import { EMAIL_CONSENT_TEXT } from "@/lib/marketing-consent";
+import { trackGaEvent } from "@/lib/analytics/ga-browser";
 
 type Field = {
   label: string;
@@ -341,6 +342,12 @@ export default function OnboardingWizard({
   const sendConfirmationText = () =>
     fetch("/api/fan-engage/sms", { method: "POST" });
 
+  function reportFoundingClaim(body: unknown) {
+    if (!body || typeof body !== "object") return;
+    if ((body as { foundingClaimed?: unknown }).foundingClaimed !== true) return;
+    trackGaEvent("founding_claim", { method: "onboarding" });
+  }
+
   const handleSmsOptIn = async () => {
     const blocked = smsSendBlockedReason(formState.phone);
     if (blocked) {
@@ -373,6 +380,7 @@ export default function OnboardingWizard({
       if (!onboardRes.ok) {
         throw new Error(`Saving SMS consent failed (${onboardRes.status})`);
       }
+      reportFoundingClaim(await onboardRes.json().catch(() => null));
 
       const response = await sendConfirmationText();
       if (!response.ok) {
@@ -467,8 +475,9 @@ export default function OnboardingWizard({
       // carried an explicit in-app destination (community / rewards / premium),
       // honor that after onboard so preview-banner funnels still land correctly.
       const onboardData = (await onboardRes.json().catch(() => null)) as
-        | { communityJoined?: string | null }
+        | { communityJoined?: string | null; foundingClaimed?: boolean }
         | null;
+      reportFoundingClaim(onboardData);
       const rawReturn =
         typeof window !== "undefined"
           ? new URLSearchParams(window.location.search).get("next")
