@@ -62,6 +62,7 @@ import {
   COOKIE_CONSENT_EVENT,
   hasAcceptedCookieConsent,
 } from "@/components/cookie-banner";
+import { trackGaEvent } from "@/lib/analytics/ga-browser";
 
 // A blocked attempt keeps the form closed for this browser session so the
 // date cannot simply be changed and resubmitted.
@@ -456,6 +457,10 @@ export function SignupForm({
       if (data.user?.id) {
         await persistSignupChannelOptIn(supabase, data.user.id, sms);
         await tagInternalAccountOnSignup();
+      }
+
+      if (didSignupCreateUser(data.user)) {
+        trackGaEvent("sign_up", { method: "email" });
       }
 
       router.push(onboardingHref);

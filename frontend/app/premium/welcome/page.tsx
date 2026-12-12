@@ -6,6 +6,7 @@ import { getCommunity } from "@/lib/community";
 import { resolvePremiumCommunityId } from "../actions";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import PurchaseEvent from "./purchase-event";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +34,8 @@ export default async function PremiumWelcomePage({
   let status: "complete" | "pending" | "unknown" = "unknown";
   let customerEmail: string | null = null;
   let billingPeriod: string | null = null;
+  let amountTotal: number | null = null;
+  let currency: string | null = null;
 
   try {
     const stripe = getStripe();
@@ -50,6 +53,8 @@ export default async function PremiumWelcomePage({
     customerEmail = session.customer_details?.email ?? null;
     const meta = session.metadata ?? {};
     billingPeriod = (meta.billing_period as string | undefined) ?? null;
+    amountTotal = typeof session.amount_total === "number" ? session.amount_total : null;
+    currency = session.currency ?? null;
   } catch (err) {
     console.warn("PremiumWelcomePage: failed to fetch session", err);
   }
@@ -99,6 +104,14 @@ export default async function PremiumWelcomePage({
         style={{
           backgroundImage: `radial-gradient(ellipse at 50% 0%, ${accentFrom}55, transparent 60%)`,
         }}
+      />
+
+      <PurchaseEvent
+        status={status}
+        sessionId={params.session_id}
+        amountTotal={amountTotal}
+        currency={currency}
+        billingPeriod={billingPeriod}
       />
 
       <div className="relative mx-auto max-w-2xl px-6 py-24 text-center">

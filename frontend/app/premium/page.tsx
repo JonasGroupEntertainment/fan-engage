@@ -4,7 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { fmtPrice, isFanTrialEligible } from "@/lib/stripe-helpers";
 import { TRIAL_DAYS } from "@/lib/premium-trial";
 import { getFoundingFanClaimState } from "@/lib/data/founding-fans";
-import { createCheckoutSessionAction, resolvePremiumCommunityId } from "./actions";
+import { resolvePremiumCommunityId } from "./actions";
+import PremiumCheckoutForm from "./checkout-form";
 import { FounderSlotsCounter } from "./founder-slots-counter";
 import PromoCodeForm from "@/app/account/promo/promo-code-form";
 import { PREMIUM_CTA, isPremium as isPremiumSignal } from "@/lib/entitlements";
@@ -333,9 +334,12 @@ export default async function PremiumPage({
         {!isPremium && user && (
           <section className="mt-10 grid gap-4 md:grid-cols-2">
             {/* Monthly */}
-            <form action={createCheckoutSessionAction} className="contents">
-              <input type="hidden" name="billing_period" value="monthly" />
-              <input type="hidden" name="community" value={communityId} />
+            <PremiumCheckoutForm
+              billingPeriod="monthly"
+              communityId={communityId}
+              valueCents={monthly}
+              trial={trialEligible}
+            >
               <button
                 type="submit"
                 disabled={!community.stripe_product_id}
@@ -367,12 +371,15 @@ export default async function PremiumPage({
                     : "Choose monthly →"}
                 </span>
               </button>
-            </form>
+            </PremiumCheckoutForm>
 
             {/* Annual */}
-            <form action={createCheckoutSessionAction} className="contents">
-              <input type="hidden" name="billing_period" value="annual" />
-              <input type="hidden" name="community" value={communityId} />
+            <PremiumCheckoutForm
+              billingPeriod="annual"
+              communityId={communityId}
+              valueCents={annual}
+              trial={trialEligible}
+            >
               <button
                 type="submit"
                 disabled={!community.stripe_product_id}
@@ -407,7 +414,7 @@ export default async function PremiumPage({
                     : "Choose annual →"}
                 </span>
               </button>
-            </form>
+            </PremiumCheckoutForm>
             {trialEligible && (
               <p className="text-xs text-white/55 md:col-span-2">
                 Your first {TRIAL_DAYS} days are free. You won&apos;t be

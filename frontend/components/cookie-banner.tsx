@@ -6,24 +6,45 @@ import { usePathname } from "next/navigation";
 
 export const COOKIE_CONSENT_STORAGE_KEY = "fanengage_cookie_consent";
 export const COOKIE_CONSENT_EVENT = "fanengage-cookie-consent";
-/** The only non-essential cookie. Cleared when a fan declines. */
+/** Referral cookie. Cleared when a fan declines. Google Analytics cookies are separate. */
 export const REFERRAL_COOKIE_NAME = "fanengage_ref";
 
-// Read-only external store: any tab can dismiss via the button below; we
-// return the stored string (or null) and let the component decide what to
-// show. A no-op subscribe suffices — this is a once-per-mount read.
-function subscribe() {
-  return () => {};
+/** Same-tab writes dispatch COOKIE_CONSENT_EVENT. Other tabs use `storage`. */
+export function subscribeCookieConsent(onStoreChange: () => void) {
+  window.addEventListener(COOKIE_CONSENT_EVENT, onStoreChange);
+  window.addEventListener("storage", onStoreChange);
+  return () => {
+    window.removeEventListener(COOKIE_CONSENT_EVENT, onStoreChange);
+    window.removeEventListener("storage", onStoreChange);
+  };
 }
-function getSnapshot(): string | null {
+
+export function readCookieConsentSnapshot(): string | null {
   try {
     return window.localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY);
   } catch {
     return null;
   }
 }
+
 function getServerSnapshot(): string | null {
   return null;
+}
+
+/** Persist Accept or Decline and tell listeners (analytics, referral cookie). */
+export function setCookieConsentChoice(choice: "accept" | "decline") {
+  try {
+    window.localStorage.setItem(
+      COOKIE_CONSENT_STORAGE_KEY,
+      JSON.stringify({ choice, at: new Date().toISOString() }),
+    );
+  } catch {
+    /* ignore */
+  }
+  if (choice === "decline") {
+    document.cookie = `${REFERRAL_COOKIE_NAME}=; path=/; max-age=0`;
+  }
+  window.dispatchEvent(new Event(COOKIE_CONSENT_EVENT));
 }
 
 export function hasAcceptedCookieConsent(): boolean {
@@ -46,7 +67,11 @@ export default function CookieBanner() {
 }
 
 function CookieBannerInner() {
-  const stored = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const stored = useSyncExternalStore(
+    subscribeCookieConsent,
+    readCookieConsentSnapshot,
+    getServerSnapshot,
+  );
   const [dismissed, setDismissed] = useState(false);
   const pathname = usePathname() ?? "";
 
@@ -66,29 +91,14 @@ function CookieBannerInner() {
 
   const shown = stored === null && !dismissed && !hiddenForRoute;
 
-  function record(choice: "accept" | "decline") {
-    try {
-      window.localStorage.setItem(
-        COOKIE_CONSENT_STORAGE_KEY,
-        JSON.stringify({ choice, at: new Date().toISOString() }),
-      );
-    } catch {
-      /* ignore */
-    }
-    // Notify invite/ref helpers (fanengage_ref is only set after Accept) and
-    // the other floating prompts, which wait for consent to be resolved.
-    window.dispatchEvent(new Event(COOKIE_CONSENT_EVENT));
+  function accept() {
+    setCookieConsentChoice("accept");
     setDismissed(true);
   }
 
-  function accept() {
-    record("accept");
-  }
-
   function decline() {
-    // Essential cookies only: drop any referral cookie already on the device.
-    document.cookie = `${REFERRAL_COOKIE_NAME}=; path=/; max-age=0`;
-    record("decline");
+    setCookieConsentChoice("decline");
+    setDismissed(true);
   }
 
   if (!shown) return null;
@@ -139,13 +149,15 @@ function BannerBody({
       <p className="min-w-0 text-xs leading-snug text-white/90 sm:text-sm">
         <span className="sm:hidden">
           We use essential cookies. Accept to also allow a referral cookie
-          that credits your inviter.{" "}
+          that credits your inviter, and Google Analytics.{" "}
         </span>
         <span className="hidden sm:inline">
           Fan Engage uses essential cookies for sign-in and basic platform
           features. If you arrive via an invite link, we also set a referral
-          cookie after you accept so we can credit your inviter. Decline keeps
-          it to essential cookies only.{" "}
+          cookie after you accept so we can credit your inviter. Accept also
+          allows Google Analytics cookies, which measure how the site is used.
+          Decline keeps it to essential cookies only. Change this anytime from
+          Cookie settings in the footer.{" "}
         </span>
         See our{" "}
         <Link href="/cookie-policy" className="text-aurora underline">
