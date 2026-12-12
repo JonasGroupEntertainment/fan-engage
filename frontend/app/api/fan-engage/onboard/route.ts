@@ -29,6 +29,7 @@ import {
   isJoinComplete,
   validateOnboardPayload,
 } from "@/lib/onboard-payload";
+import { asFoundingNumber, foundingClaimAwarded } from "@/lib/analytics/ga";
 
 export const runtime = "nodejs";
 
@@ -283,6 +284,9 @@ export async function POST(request: NextRequest) {
     //     code, lookup failure) still joins RaeLynn — without this row
     //     founding claim is a silent no-op and the counter stays frozen.
     let communityJoined: string | null = null;
+    let foundingBeforeKnown = false;
+    let foundingBefore: number | null = null;
+    let foundingAfter: number | null = null;
     try {
       const admin = createAdminClient();
       const requested = resolveOnboardCommunityId({
@@ -295,6 +299,17 @@ export async function POST(request: NextRequest) {
         .eq("slug", requested)
         .maybeSingle();
       const joinSlug = community?.slug ?? LAUNCH_COMMUNITY_ID;
+      const prior = await admin
+        .from("fan_community_memberships")
+        .select("founding_fan_number")
+        .eq("fan_id", user.id)
+        .eq("community_id", joinSlug)
+        .maybeSingle();
+      if (!prior.error) {
+        foundingBeforeKnown = true;
+        foundingBefore = asFoundingNumber(prior.data?.founding_fan_number);
+        foundingAfter = foundingBefore;
+      }
       const { error: joinErr } = await admin.from("fan_community_memberships").upsert(
         {
           fan_id: user.id,
@@ -314,10 +329,22 @@ export async function POST(request: NextRequest) {
           { onConflict: "fan_id,artist_slug" },
         );
         communityJoined = joinSlug;
+        const afterJoin = await admin
+          .from("fan_community_memberships")
+          .select("founding_fan_number")
+          .eq("fan_id", user.id)
+          .eq("community_id", joinSlug)
+          .maybeSingle();
+        if (!afterJoin.error) {
+          foundingAfter = asFoundingNumber(afterJoin.data?.founding_fan_number);
+        }
       }
     } catch (err) {
       console.warn("onboard: community join failed", err);
     }
+
+    const foundingClaimedNow = () =>
+      foundingBeforeKnown && foundingClaimAwarded(foundingBefore, foundingAfter);
 
     // Welcome points, the referral reward and the founding number wait until
     // the saved record has a name and agreed Terms. The text confirmation
@@ -342,7 +369,13 @@ export async function POST(request: NextRequest) {
           },
     );
     if (!joinComplete) {
-      return NextResponse.json({ success: true, fan, communityJoined, joinComplete });
+      return NextResponse.json({
+        success: true,
+        fan,
+        communityJoined,
+        joinComplete,
+        foundingClaimed: foundingClaimedNow(),
+      });
     }
 
     // 2. Handle referral code — service-role so we can look up the referrer.
@@ -417,6 +450,7 @@ export async function POST(request: NextRequest) {
           typeof foundingNumber === "number" &&
           foundingNumber >= 1
         ) {
+          foundingAfter = foundingNumber;
           const { error: awardErr } = await admin.rpc("award_community_badge", {
             p_fan_id: user.id,
             p_slug: "founding-fan",
@@ -457,7 +491,13 @@ export async function POST(request: NextRequest) {
       // non-fatal — profile save still succeeded
     }
 
-    return NextResponse.json({ success: true, fan, communityJoined, joinComplete });
+    return NextResponse.json({
+      success: true,
+      fan,
+      communityJoined,
+      joinComplete,
+      foundingClaimed: foundingClaimedNow(),
+    });
   } catch (err) {
     console.error("onboard route error:", err);
     return NextResponse.json(
