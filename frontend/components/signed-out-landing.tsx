@@ -77,7 +77,7 @@ export default function SignedOutLanding({
                 href={joinHref}
                 className="w-full rounded-full bg-white px-6 py-3 text-center text-sm font-semibold text-black sm:w-auto shadow-glass transition hover:brightness-110"
               >
-                Join free →
+                Create your fan profile →
               </Link>
               <Link
                 href="/login"
