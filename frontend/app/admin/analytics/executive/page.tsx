@@ -1,5 +1,6 @@
 import StoreReport from "./store-report";
 import {revenue} from "@/lib/revenue-load";
+import LaunchBoard from "./launch-board";
 import Performance from "./performance";
 import Link from "next/link";
 import {notFound} from "next/navigation";
@@ -67,6 +68,7 @@ export default async function Executive({searchParams}:{searchParams:Promise<{ta
         </div>}
       </>}
     </header>
+    {ctx.isSuperAdmin&&<LaunchBoard artists={artists}/>}
     {!!entries.length&&<>
       <h2 className="text-xl font-bold">Roster by change in participation</h2>
       <div className="overflow-x-auto rounded-2xl border border-white/15">

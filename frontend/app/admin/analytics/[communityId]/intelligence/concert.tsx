@@ -7,12 +7,14 @@ export default function Concert({
   base,
   slug,
   artist,
+  campaign,
 }: {
   base: string;
   slug: string;
   artist: string;
+  campaign?:string;
 }) {
-  const [show, setShow] = useState("");
+  const [show, setShow] = useState(campaign??"");
   const [place, setPlace] = useState<(typeof placements)[number]>("merch");
   const [message, set] = useState("");
   const art = useRef<SVGSVGElement>(null);
@@ -39,7 +41,7 @@ export default function Concert({
       <label>
         Show code
         <input
-          maxLength={38}
+          readOnly={!!campaign} maxLength={38}
           value={show}
           onChange={(e) => {
             setShow(e.target.value.toLowerCase());
