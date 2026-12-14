@@ -3,7 +3,10 @@ import {redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
 import {assertAdmin} from "@/lib/admin-guard";
 import {createAdminClient} from "@/lib/supabase/admin";
-import {draft} from "@/lib/store";
+import sharp from "sharp";
+import {day} from "@/lib/demand";
+import {catalog} from "@/lib/store-data";
+import {draft,restricted} from "@/lib/store";
 import {enabled,transition} from "@/lib/store-data";
 import {reconcile} from "@/lib/store-stripe";
 import {isUnpublishedArtistSlug} from "@/lib/artists";
@@ -53,4 +56,35 @@ export async function reviewOrder(slug:string,id:string,form:FormData){
 
   }catch{finish(slug,"error");}
   finish(slug,"updated");
+}
+
+export async function displaySettings(slug:string,id:string,form:FormData){
+ await assertAdmin({communityId:slug,minRole:"admin"});
+ const db=createAdminClient();
+ const p=(await catalog(slug)).find(p=>p.offer_id===id);
+ if(!p||p.offer.active||isUnpublishedArtistSlug(slug))finish(slug,"error");
+ const early_access=form.get("early")==="on",preview_visible=form.get("preview")==="on";
+ if(early_access&&(restricted(p.offer.title)||Date.parse(p.offer.ends_at)-Date.parse(p.offer.starts_at)<=day))finish(slug,"window");
+ const photos=form.get("clear")==="on"?[]:[...p.photos];
+ const file=form.get("photo");
+ let uploaded="";
+ if(file instanceof File&&file.size){
+ if(photos.length>=4||file.size>750000||!["image/jpeg","image/png","image/webp"].includes(file.type))finish(slug,"photo");
+ const input=sharp(Buffer.from(await file.arrayBuffer()),{limitInputPixels:24000000});
+ const info=await input.metadata().catch(()=>null);
+ if(!info?.format||!["jpeg","png","webp"].includes(info.format))finish(slug,"photo");
+ const data=await input.rotate().resize(1400,1400,{fit:"inside",withoutEnlargement:true}).webp({quality:85}).toBuffer().catch(()=>null);
+ if(!data)finish(slug,"photo");
+ uploaded=slug+"/"+id+"/"+crypto.randomUUID()+".webp";
+ const {error}=await db.storage.from("store-gallery").upload(uploaded,data,{contentType:"image/webp"});
+ if(error)finish(slug,"photo");
+ photos.push(uploaded);
+ }
+ const {error}=await db.from("store_editions").update({photos,early_access,preview_visible}).eq("community_id",slug).eq("offer_id",id).select("offer_id").single();
+ if(error){
+ if(uploaded)await db.storage.from("store-gallery").remove([uploaded]);
+ finish(slug,"error");
+ }
+ if(form.get("clear")==="on"&&p.photos.length)await db.storage.from("store-gallery").remove(p.photos.filter(path=>path.startsWith(slug+"/"+id+"/")));
+ finish(slug,"updated");
 }
