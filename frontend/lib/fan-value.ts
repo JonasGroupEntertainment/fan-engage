@@ -47,6 +47,7 @@ export type Inputs = {
 };
 type Receipt = { when: number; ordered: number; amount: number; kind: string };
 export const segments = [
+  "Early activity",
   "Rising Superfans",
   "Cooling off",
   "Merchandise",
@@ -167,6 +168,11 @@ export function intelligence(input: Inputs, now: number) {
         evidence.cooling.hits++;
     }
     const labels = new Map<Segment, string>();
+    if (recent > 0 && days < 3)
+      labels.set(
+        "Early activity",
+        days === 1 ? "First active day in 90" : "Two active days in 90",
+      );
     if (days >= 3 && days < 7 && last14)
       labels.set(
         "Rising Superfans",

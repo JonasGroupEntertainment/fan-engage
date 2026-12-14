@@ -62,7 +62,10 @@ test("duplicate dates, bonuses, future actions and opt-in without a consent date
     event(-1),
     { ...event(4), source: "badge" },
   ];
-  assert.equal(intelligence(d, now).fans[0].labels.size, 0);
+  assert.deepEqual(
+    [...intelligence(d, now).fans[0].labels.keys()],
+    ["Early activity"],
+  );
   d.events.push({ ...event(3), source: "fan_vote" });
   const f = intelligence(d, now).fans[0];
   assert.equal(f.days, 3);
@@ -168,4 +171,18 @@ test("historical signal check never uses future actions for prior qualification"
   const v = intelligence(d, now);
   assert.deepEqual(v.evidence.rising, { sample: 1, hits: 1 });
   assert.deepEqual(v.evidence.cooling, { sample: 1, hits: 1 });
+});
+test("early activity needs a recent day and ends at the third distinct day", () => {
+  const d = input(3);
+  d.events = [
+    event(30),
+    event(31, "1"),
+    event(1, "2"),
+    event(2, "2"),
+    event(3, "2"),
+  ];
+  assert.deepEqual(
+    intelligence(d, now).fans.map((f) => f.labels.has("Early activity")),
+    [true, false, false],
+  );
 });

@@ -13,6 +13,8 @@ const panel =
   "rounded-3xl border border-white/15 bg-slate-950/80 p-5 space-y-4";
 const subtitle = "text-sm text-slate-300";
 const next: Record<Segment, string> = {
+  "Early activity":
+    "Invite these fans back to vote in the app. They participated on one or two days in 90, including at least one in the last 30.",
   "Rising Superfans":
     "Feature the weekly challenge for fans with 3–6 active days in 90 and activity in the last 14 days.",
   "Cooling off":
@@ -140,6 +142,11 @@ export default async function Value({
           suspended accounts, subscription fees and off-platform sales. Amounts
           are revenue before costs.
         </p>
+        <p className="rounded-xl border border-white/15 p-3 text-sm">
+          {fans.filter((f) => f.recent > 0).length} active in 30 days ·{" "}
+          {fans.filter((f) => f.consent).length} recorded email opt-ins ·{" "}
+          {located} with city and region
+        </p>
         <nav className="flex flex-wrap gap-4 text-sm text-cyan-100 underline">
           <a href="#audience">Fan opportunities</a>
           <a href="#forecast">90-day outlook</a>
@@ -162,7 +169,7 @@ export default async function Value({
             ? "Show all eligible members"
             : "Filter to recorded email opt-ins"}
         </Link>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
           {counts.map(({ key, count }) => (
             <Link
               key={key}
