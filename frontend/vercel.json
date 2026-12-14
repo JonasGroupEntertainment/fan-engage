@@ -1,10 +1,6 @@
 {
   "crons": [
     {
-      "path": "/api/cron/weekly-growth-advisor",
-      "schedule": "30 12 * * 1"
-    },
-    {
       "path": "/api/cron/send-event-reminders",
       "schedule": "*/15 * * * *"
     },
@@ -75,6 +71,10 @@
     {
       "path": "/api/cron/weekly-team-brief",
       "schedule": "0 13 * * 1"
+    },
+    {
+      "path": "/api/cron/weekly-growth-advisor",
+      "schedule": "30 12 * * 1"
     },
     {
       "path": "/api/cron/reengagement-email",
