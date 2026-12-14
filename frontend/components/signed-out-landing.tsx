@@ -53,30 +53,29 @@ export default function SignedOutLanding({
           <div className="absolute -top-24 left-1/2 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-gradient-to-br from-aurora/30 via-ember/15 to-transparent blur-3xl" />
         </div>
 
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-6 py-20 lg:grid-cols-[1.15fr_1fr] lg:py-28">
+        <div className="relative mx-auto grid max-w-6xl gap-10 px-6 py-10 lg:grid-cols-[1.15fr_1fr] lg:py-16">
           <div className="flex flex-col justify-center">
             <p className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs uppercase tracking-widest text-white/70">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              The fan experience platform
+              Your fan club
             </p>
             <h1
               className="text-5xl font-semibold leading-[1.05] md:text-6xl"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              Turn casual fans
+              Get closer to
               <br />
               <span className="bg-gradient-to-r from-aurora via-fuchsia-400 to-ember bg-clip-text text-transparent">
-                into real fan experiences.
+                the artists you love.
               </span>
             </h1>
             <p className="mt-6 max-w-xl text-lg text-white/70">
-              Follow the artists you love, earn points for every fan move, and
-              unlock real drops, events, and access the casuals never see.
+              Vote in polls, find upcoming shows and earn points toward artist rewards.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link
                 href={joinHref}
-                className="rounded-full bg-gradient-to-r from-aurora to-ember px-6 py-3 text-sm font-semibold text-white shadow-glass transition hover:brightness-110"
+                className="w-full rounded-full bg-white px-6 py-3 text-center text-sm font-semibold text-black sm:w-auto shadow-glass transition hover:brightness-110"
               >
                 Create your fan profile →
               </Link>
@@ -98,6 +97,7 @@ export default function SignedOutLanding({
           {/* Hero visual: phone mockup of the fan profile, labeled as a sample */}
           <div className="relative flex items-center justify-center">
             <FanProfilePhone
+              rewards={stats.rewards}
               foundingSpotsRemaining={stats.foundingSpotsRemaining}
               foundingTarget={stats.foundingTarget}
               foundingClosed={stats.foundingClosed}
@@ -155,7 +155,7 @@ export default function SignedOutLanding({
           className="mt-2 max-w-2xl text-3xl font-semibold md:text-4xl"
           style={{ fontFamily: "var(--font-display)" }}
         >
-          Three steps from casual fan to fan experience.
+          How to join your artist’s community.
         </h2>
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {[
