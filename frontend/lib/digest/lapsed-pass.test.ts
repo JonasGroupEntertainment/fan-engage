@@ -192,3 +192,22 @@ describe("runLapsedPass — more than 1,000 rows", () => {
     assert.equal(result.sample?.[0].fanId, "fan-0003");
   });
 });
+
+it("previews only eligible members' public artist content without sending or logging",async()=>{
+  const fans=fanRows(3);
+  const {client,inserted}=stubClient({
+    fans,
+    fan_community_memberships:fans.map(f=>({fan_id:f.id,community_id:"one",status:"active"})),
+    notification_preferences:[{fan_id:fans[1].id,notify_weekly_digest:false}],
+    notification_log:[{fan_id:fans[2].id,notification_type:"lapsed_nudge",status:"sent",sent_at:daysAgo(1)}],
+    community_posts:[
+      {artist_slug:"two",visibility:"public",kind:"announcement",moderation_status:"safe",title:"Other single",created_at:daysAgo(1)},
+      {artist_slug:"one",visibility:"private",kind:"announcement",moderation_status:"safe",title:"Private single",created_at:daysAgo(1)},
+      {artist_slug:"one",visibility:"public",kind:"announcement",moderation_status:"safe",title:"New single",created_at:daysAgo(2)}
+    ]
+  });
+  const result=await runLapsedPass({admin:client,dryRun:true,testEmail:null,now:NOW,send:async()=>{throw Error("unexpected send");}});
+  assert.equal(result.candidates,1);
+  assert.deepEqual(result.sample?.[0].focus,{kind:"release",title:"New single"});
+  assert.deepEqual(inserted,{});
+});

@@ -38,3 +38,8 @@ test("city-only profiles add to coverage diagnostics without inventing markets",
   const s=artistMetrics(members,fans.map(f=>({...f,home_region:null})),[],[],now,30)!;
   assert.deepEqual([s.located,s.cityOnly,s.markets.length],[0,6,0]);
 });
+
+test("tour markets conceal sparse buyers",()=>{
+  const stats=artistMetrics(members,fans,events,[sale],now,30)!;
+  assert.deepEqual(stats.tour,[{name:"BELMONT, NC",members:5,active:1,merch:null,ticket:0}]);
+});

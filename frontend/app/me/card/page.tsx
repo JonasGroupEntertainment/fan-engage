@@ -1,3 +1,6 @@
+import {journey} from "@/lib/fan-growth";
+import {readReport} from "@/lib/read-report";
+import {communityPath} from "@/lib/community-default";
 import { Collection, ProfileCode } from "./collection";
 import { cardPass } from "@/lib/card-pass";
 import { isFoundingFanNumber } from "@/lib/points/economy";
@@ -54,6 +57,10 @@ export default async function FanCardPage() {
 
   const today = new Date();
   const base = { preferredName: displayName, tier: currentTierData?.display_name ?? "Bronze", points: totalPoints };
+  const activity=await readReport<{community_id:string;source:string;created_at:string}>((from,to)=>
+    supabase.from("points_ledger").select("community_id,source,created_at",{count:"exact"})
+      .eq("fan_id",user.id).gt("delta",0).gte("created_at",new Date(+today-90*86400000).toISOString())
+      .lt("created_at",today.toISOString()).order("id").range(from,to)).catch(()=>null);
   const passes = (memberships.data ?? []).flatMap((membership) => {
     const artist = artists.data?.find((a) => a.slug === membership.community_id);
     if (!artist || isUnpublishedArtistSlug(artist.slug)) return [];
@@ -136,6 +143,29 @@ export default async function FanCardPage() {
           <span>{currentTierData?.min_points?.toLocaleString() ?? "0"} tier min pts</span>
         </div>
       )}
+      <section className="space-y-4 rounded-3xl border border-white/15 bg-gradient-to-br from-indigo-950 to-black/30 p-5">
+        <h2 className="text-xl font-bold">Your superfan journey</h2>
+        <p className="text-sm text-white/75">Last 90 days · Each UTC day with a check-in, challenge, RSVP, drop, referral or share earning points counts once. This private progress resets gradually and does not change your paid tier or points.</p>
+        {!activity ? <p>Progress temporarily unavailable.</p> : !memberships.data?.length ?
+          <Link className="underline" href="/artists">Find your first artist</Link> :
+          memberships.data.map(m=>{
+            const artist=artists.data?.find(a=>a.slug===m.community_id);
+            if(!artist||isUnpublishedArtistSlug(artist.slug)) return null;
+            const {stage,days,next}=journey(activity.filter(a=>a.community_id===artist.slug),+today);
+            return <div key={artist.slug} className="space-y-2 border-t border-white/15 pt-3">
+              <h3 className="font-semibold">{artist.name} · {stage}</h3>
+              <progress className="w-full accent-cyan-300" aria-label={artist.name+" participation"} max={7} value={Math.min(days,7)}/>
+              <p className="text-sm">{days} active {days===1?"day":"days"} · {next?
+                (next.at-days)+" more to reach "+next.name : "Superfan milestone reached! Explore your rewards."}</p>
+              <div className="flex flex-wrap gap-4 text-sm text-cyan-200 underline">
+                <Link href={communityPath(artist.slug,"community")}>Join a challenge</Link>
+                <Link href={communityPath(artist.slug,"events")}>See events</Link>
+                <Link href={communityPath(artist.slug,"rewards")}>View rewards</Link>
+              </div>
+            </div>;
+          })}
+        <Link className="block text-sm text-indigo-200 underline" href="/me/profile">Help artists plan tour stops · Update optional city and state</Link>
+      </section>
       {/* Actions */}
       <div className="flex flex-col gap-3">
         {publicProfile && <ProfileCode url={shareUrl} />}
