@@ -10,7 +10,7 @@ import {
 
 describe("lapsedSubject", () => {
   it("names the fan and the artist, with 'there' as the fallback name", () => {
-    assert.equal(lapsedSubject("Kevin", "Artist One"), "It's been a minute, Kevin — Artist One kept going");
+    assert.equal(lapsedSubject("Kevin", "Artist One"), "Kevin, visit the Artist One community");
     assert.equal(lapsedSubject("", ""), "It's been a minute, there");
   });
 
@@ -39,8 +39,8 @@ describe("buildLapsedEmail", () => {
   });
 
   it("names the artist in the copy and escapes it in the HTML", () => {
-    assert.ok(content.text.includes("Artist <One> kept posting"));
-    assert.ok(content.html.includes("Artist &lt;One&gt; kept posting"));
+    assert.ok(content.text.includes("Artist <One> community"));
+    assert.ok(content.html.includes("Artist &lt;One&gt; community"));
     assert.ok(!content.html.includes("<One>"));
     assert.ok(content.text.startsWith("Hey Kevin, it's been a minute."));
   });
@@ -55,7 +55,7 @@ describe("buildLapsedEmail", () => {
     });
     assert.equal(c.ctaPath, "/");
     assert.equal(c.ctaHref, "https://example.com");
-    assert.ok(c.text.includes("your artist kept posting"));
+    assert.ok(c.text.includes("your artist community"));
     assert.ok(c.text.startsWith("Hey there"));
   });
 });
@@ -66,4 +66,9 @@ describe("helpers", () => {
     assert.equal(clean("  a  *|FNAME|*  b \n c "), "a b c");
     assert.equal(clean(null), "");
   });
+});
+
+it("does not invent artist activity in a general invitation",()=>{
+  const msg=buildLapsedEmail({artistName:"RaeLynn",artistSlug:"raelynn",firstName:"Sam",daysSinceActivity:20,baseHref:"https://example.org"});
+  assert.doesNotMatch(msg.text+msg.html+msg.subject,/kept posting|new posts|kept going|one reaction counts/i);
 });
