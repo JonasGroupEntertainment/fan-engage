@@ -1,3 +1,4 @@
+import {failureMessage} from "@/lib/advisor-response";
 import {loadAdvisor} from "@/lib/growth-advisor-load";
 import {getAdminContext} from "@/lib/admin";
 import {getPortalContext,roleAtLeast} from "@/lib/artist-portal/access";
@@ -19,12 +20,12 @@ async function rank(slug:string,portal:boolean,form:FormData){
   revalidatePath(path);
   const params=new URLSearchParams();
   if(!portal&&form.get("days")==="90") params.set("days","90");
-  if(!result?.ai) params.set("advisor","failed");
+  if(!result?.ai) params.set("advisor",result?(result.failure??"storage"):"snapshot");
   redirect(path+"?"+params.toString()+"#advisor");
 }
 
-export default async function GrowthAdvisor({slug,portal=false,canRank=true,failed=false,days=30}:{
-  slug:string;portal?:boolean;canRank?:boolean;failed?:boolean;days?:number
+export default async function GrowthAdvisor({slug,portal=false,canRank=true,failed,days=30}:{
+  slug:string;portal?:boolean;canRank?:boolean;failed?:string;days?:number
 }){
   const result=await loadAdvisor(slug).catch(()=>null);
   if(!result) return <section id="advisor" className="rounded-2xl border border-white/20 p-5">Growth Advisor data unavailable. Rankings withheld.</section>;
@@ -58,7 +59,7 @@ export default async function GrowthAdvisor({slug,portal=false,canRank=true,fail
       </details>)}
       {ai?<p>AI ranked the five actions for this week. Evidence and draft copy come from the app. No messages were sent.</p>:<>
         {issue && <p>{issue}</p>}
-        {failed && <p role="alert">Couldn’t save an AI ranking. The rule-based order remains available.</p>}
+        {failed && <p role="alert">{failureMessage(failed)} The rule-based order remains available.</p>}
         {canRank && configured && !issue && <form action={rank.bind(null,slug,portal)} className="space-y-3">
           <input type="hidden" name="days" value={days}/>
           <p className="text-xs text-white/75">Send aggregate counts only to Anthropic to rank these actions for this week. No identities, market names, drafts or financial data are included. Nothing is published.</p>
