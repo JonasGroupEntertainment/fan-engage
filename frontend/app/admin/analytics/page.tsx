@@ -104,6 +104,7 @@ export default async function AdminAnalyticsPage() {
         <h1 className="text-2xl font-semibold" style={{ fontFamily: "var(--font-display)" }}>
           Analytics
         </h1>
+        <Link href="/admin/analytics/executive" className="my-3 inline-block rounded-full bg-cyan-100 px-5 py-3 font-semibold text-slate-950">Executive Intelligence →</Link>
         <p className="mt-1 text-sm text-white/60">
           Quick health check on the fan base. Rollups are live — no cached counts.
         </p>

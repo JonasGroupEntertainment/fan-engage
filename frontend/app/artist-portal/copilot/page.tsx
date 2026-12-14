@@ -53,7 +53,7 @@ export default async function CopilotPage({searchParams}:{searchParams:Promise<{
         </div>
       </div>
 
-      <GrowthAdvisor slug={ctx.communityId} portal canRank={roleAtLeast(ctx.role,"editor")} failed={(await searchParams).advisor==="failed"}/>
+      <GrowthAdvisor slug={ctx.communityId} portal canRank={roleAtLeast(ctx.role,"editor")} failed={(await searchParams).advisor}/>
 
       <div className="rounded-2xl border border-aurora/30 bg-aurora/10 px-5 py-4">
         <p className="text-lg font-semibold text-white">{brief.headline}</p>

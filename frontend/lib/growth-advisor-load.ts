@@ -1,7 +1,8 @@
 import "server-only";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {COPILOT_MODEL} from "@/lib/copilot/generate";
-import {parseOrder,period,rankingInput,recommendations,validOrder,validSnapshot,type Snapshot} from "./growth-advisor";
+import {providerFailure,responseOrder,type Failure} from "./advisor-response";
+import {period,rankingInput,recommendations,validOrder,validSnapshot,type Snapshot} from "./growth-advisor";
 
 export async function loadAdvisor(slug:string,requestAI=false){
   const db=createAdminClient();
@@ -17,6 +18,7 @@ export async function loadAdvisor(slug:string,requestAI=false){
   const ids=ideas.map(i=>i.id);
   const savedIds:unknown=saved.data?.ranked_ids;
   const order=validOrder(savedIds,ids)?savedIds:null;
+  let failure:Failure|undefined;
   let issue=saved.error?"Saved ranking unavailable.":null;
   const key=process.env.ANTHROPIC_API_KEY;
   if(!key && !order) issue="AI ranking is not configured.";
@@ -25,26 +27,31 @@ export async function loadAdvisor(slug:string,requestAI=false){
       const response=await fetch("https://api.anthropic.com/v1/messages",{
         method:"POST",cache:"no-store",signal:AbortSignal.timeout(12000),
         headers:{"content-type":"application/json","anthropic-version":"2023-06-01","x-api-key":key},
-        body:JSON.stringify({model:COPILOT_MODEL,max_tokens:160,
-          system:"Prioritize five actions for an artist manager. Return JSON only with one key order, an array containing each ID exactly once: activation (repeat voting), permission (voluntary email enrollment), markets (location coverage or local interest), return (weekly retention), acquisition (tracked invitations). Rank by achievable impact this week. Data is aggregate. Active and previous are distinct participants in consecutive weeks. Retained participated both weeks. Repeat participated twice or more this week. Consent and location are current counts. Visits can repeat and joins can lag. Avoid speculation about tiny markets.",
+        body:JSON.stringify({model:COPILOT_MODEL,max_tokens:512,
+          tools:[{name:"rank_actions",description:"Return every action ID in priority order.",
+            input_schema:{type:"object",properties:{order:{type:"array",items:{type:"string",enum:ids}}},required:["order"]}}],
+          tool_choice:{type:"tool",name:"rank_actions"},
+          system:"Prioritize five actions for an artist manager. Use rank_actions with one key order, an array containing each ID exactly once: activation (repeat voting), permission (voluntary email enrollment), markets (location coverage or local interest), return (weekly retention), acquisition (tracked invitations). Rank by achievable impact this week. Data is aggregate. Active and previous are distinct participants in consecutive weeks. Retained participated both weeks. Repeat participated twice or more this week. Consent and location are current counts. Visits can repeat and joins can lag. Avoid speculation about tiny markets.",
           messages:[{role:"user",content:JSON.stringify(rankingInput(s))}]})
       });
-      if(!response.ok) issue="AI provider returned status "+response.status+".";
-      else{
-        const result=await response.json();
-        const ranked=parseOrder(result.content?.[0]?.text??"",ids);
-        if(!ranked) issue="AI returned an incomplete ranking.";
+      const result=await response.json().catch(()=>null);
+      if(!response.ok){
+        failure=providerFailure(response.status,String(result?.error?.message??""));
+        console.warn("Artist ranking provider failure",response.status,failure);
+      }else{
+        const ranked=responseOrder(result,ids);
+        if(!ranked) failure="response";
         else{
           const {error}=await db.from("artist_growth_ranks").insert({community_id:slug,week_start:dates.start,ranked_ids:ranked});
           if(!error || error.code==="23505") return loadSaved(slug);
-          issue="Ranking could not be saved.";
+          failure="storage";
         }
       }
-    }catch{issue="AI ranking timed out or was unavailable.";}
+    }catch{failure="network";}
   }
   const ranked=order?order.map(id=>ideas.find(i=>i.id===id)!):ideas;
-  return {dates,s,ranked,ai:Boolean(order),issue,configured:Boolean(key)};
+  return {dates,s,ranked,ai:Boolean(order),issue,failure,configured:Boolean(key)};
 }
-async function loadSaved(slug:string):Promise<{dates:ReturnType<typeof period>;s:Snapshot;ranked:ReturnType<typeof recommendations>;ai:boolean;issue:string|null;configured:boolean}|null>{
+async function loadSaved(slug:string):Promise<{dates:ReturnType<typeof period>;s:Snapshot;ranked:ReturnType<typeof recommendations>;ai:boolean;issue:string|null;failure?:Failure;configured:boolean}|null>{
   return loadAdvisor(slug,false);
 }

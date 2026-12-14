@@ -36,7 +36,7 @@ export default async function ArtistIntelligence({params,searchParams}:{
   ]);
   const panel = "rounded-2xl border border-white/15 bg-white/5 p-5";
   return <div className="space-y-5 text-white">
-    <Link className="text-sm underline" href={root}>Back to analytics</Link>
+    <Link className="text-sm underline" href={root}>Back to analytics</Link> <Link className="ml-4 text-sm text-cyan-200 underline" href="/admin/analytics/executive">Executive Intelligence →</Link>
     <header className="rounded-3xl border border-white/15 bg-gradient-to-br from-indigo-950 to-slate-950 p-6">
       <p className="text-sm font-semibold uppercase tracking-widest text-indigo-200">{artist.display_name}</p>
       <h1 className="mt-2 text-3xl font-bold">Artist Intelligence Center</h1>
@@ -59,7 +59,7 @@ export default async function ArtistIntelligence({params,searchParams}:{
           </div>)}
         </dl>}
     </header>
-    <GrowthAdvisor slug={slug} days={days} failed={(await searchParams).advisor==="failed"}/>
+    <GrowthAdvisor slug={slug} days={days} failed={(await searchParams).advisor}/>
     {stats && <>
       <section className={panel}>
         <h2 className="font-semibold">Retention opportunities</h2>
