@@ -325,6 +325,12 @@ export default async function AdminCommunityAnalyticsPage({
         <p className="mt-1 text-sm text-white/60">
           {data.community.display_name} — community health dashboard
         </p>
+        <div className="mt-4">
+          <Link href={`/admin/analytics/${encodeURIComponent(communityId)}/intelligence`}
+            className="inline-block rounded-xl bg-white px-4 py-3 text-sm font-bold text-black">
+            Artist Intelligence Center →
+          </Link>
+        </div>
         <Link
           href={`/admin/analytics/${communityId}/weeks`}
           className="mt-2 inline-block text-sm text-white underline underline-offset-4 hover:text-white/80"
