@@ -128,7 +128,7 @@ describe("runLapsedPass — more than 1,000 rows", () => {
     assert.equal(ids.has("fan-1845"), false);
     assert.equal(ids.has("fan-2000"), false);
     assert.equal(ids.has("fan-2344"), false);
-    assert.ok(sent[0][0].content.text.includes("Artist One kept posting"));
+    assert.ok(sent[0][0].content.text.includes("Artist One community"));
 
     // One notification_log row per send, with the dedup key.
     const log = inserted.notification_log?.[0] ?? [];

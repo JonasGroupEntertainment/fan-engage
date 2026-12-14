@@ -1,3 +1,4 @@
+import RaeLynnWelcome from "@/components/raelynn-welcome";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -208,6 +209,7 @@ export default async function Home({
     <div className="min-h-screen bg-midnight">
       <main className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12 lg:flex-row">
         <div className="flex-1 space-y-6">
+          <RaeLynnWelcome fanId={fan.id} />
           <FirstSessionChecklist progress={first72h} />
           {/* Personalized Fan Home dashboard — only for fans past
               onboarding. Still signed-in, so the marketing landing never
