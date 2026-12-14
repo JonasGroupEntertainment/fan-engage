@@ -11,6 +11,7 @@ export function percent(part: number, total: number) {
 export function artistMetrics(members: Member[], profiles: Fan[], events: Earn[], purchases: Sale[], now: number, days: 30 | 90) {
   const fans = new Map(profiles.map(f => [f.id, f]));
   const ids = new Set<string>();
+  const shopping = new Map<string,{merch:number;ticket:number}>();
   const markets = new Map<string, { members: number; active: number }>();
   const start = now - days * 86400000;
   const prior = start - days * 86400000;
@@ -52,9 +53,19 @@ export function artistMetrics(members: Member[], profiles: Fan[], events: Earn[]
     market.members++;
     if (current.has(id)) market.active++;
     markets.set(key,market);
+    const buyers = shopping.get(key) ?? {merch:0,ticket:0};
+    if (merch.has(id)) buyers.merch++;
+    if (ticket.has(id)) buyers.ticket++;
+    shopping.set(key,buyers);
   }
   const retained = [...before].filter(id => current.has(id)).length;
+  const tour = [...markets].filter(([,m])=>m.members>=5).map(([name,m])=>{
+    const buyers=shopping.get(name)!;
+    const safe=(n:number)=>n>0 && n<5 ? null : n;
+    return {name,...m,merch:safe(buyers.merch),ticket:safe(buyers.ticket)};
+  }).sort((a,b)=>b.active-a.active||b.members-a.members);
   return {
+    tour,
     members: ids.size, joins, earlierJoins, active: current.size, previous: before.size,
     retained, dormant: before.size - retained, located, cityOnly,
     merchBuyers: merch.size, merchCents, ticketBuyers: ticket.size, ticketCents,

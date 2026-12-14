@@ -81,7 +81,7 @@ export default function ProfileForm({ initialValues }: { initialValues: ProfileF
           />
         </label>
         <span className="-mt-3 block text-xs text-white/50 sm:col-span-2">
-          Used to show how far shows are from you. Leave blank to hide distances.
+          Optional. Add city and state for show distances and to help artists plan tour stops using grouped counts. Leave blank to hide distances.
         </span>
       </div>
 

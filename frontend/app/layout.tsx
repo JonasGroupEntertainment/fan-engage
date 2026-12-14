@@ -1,3 +1,5 @@
+import FanSource from "@/components/fan-source";
+import { cookies as sourceCookies } from "next/headers";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Inter, Space_Grotesk } from "next/font/google";
@@ -276,6 +278,7 @@ export default async function RootLayout({
         {children}
         <Footer />
         {/* Phones, signed-in fans only: Home, Card, Rewards, Artists. */}
+        {user && (await sourceCookies()).has("fan_source") && <FanSource />}
         {user && <MobileTabBar />}
         <CookieBanner />
         <InstallPrompt />

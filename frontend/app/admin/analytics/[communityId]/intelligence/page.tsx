@@ -1,3 +1,8 @@
+import Growth from "./growth";
+import { APP_URL } from "@/lib/app-url";
+import { resolveCityCoords } from "@/lib/geo/resolve";
+import { readReport } from "@/lib/read-report";
+import { sources,type Visit } from "@/lib/fan-growth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAdminContext } from "@/lib/admin";
@@ -21,6 +26,9 @@ export default async function ArtistIntelligence({params,searchParams}:{
   const {data:artist} = await db.from("communities").select("display_name").eq("slug",slug).maybeSingle();
   if (!artist) notFound();
   const days = (await searchParams).days === "90" ? 90 : 30;
+  const visits=await readReport<Visit>((from,to)=>db.from("fan_acquisition_visits")
+    .select("channel,campaign,medium,fan_id",{count:"exact"}).eq("community_id",slug)
+    .gte("visited_at",new Date(Date.now()-days*86400000).toISOString()).order("id").range(from,to)).catch(()=>null);
   const root = "/admin/analytics/" + encodeURIComponent(slug);
   const [stats, radar, brief] = await Promise.all([
     loadArtistIntelligence(db,slug,days).catch(()=>null),
@@ -33,6 +41,7 @@ export default async function ArtistIntelligence({params,searchParams}:{
     <header className="rounded-3xl border border-white/15 bg-gradient-to-br from-indigo-950 to-slate-950 p-6">
       <p className="text-sm font-semibold uppercase tracking-widest text-indigo-200">{artist.display_name}</p>
       <h1 className="mt-2 text-3xl font-bold">Artist Intelligence Center</h1>
+      <a className="text-sm text-indigo-200 underline" href="#growth">Campaign links and tour markets ↓</a>
       <nav className="my-4 flex gap-3" aria-label="Reporting period">
         {[30,90].map(n=><Link key={n} href={root+"/intelligence?days="+n}
           aria-current={days===n?"page":undefined}
@@ -96,5 +105,11 @@ export default async function ArtistIntelligence({params,searchParams}:{
           <li key={i} className="mt-3 text-sm"><strong>{action.title}</strong><p>{action.why}</p></li>)}</ol>
       </> : <p className="mt-2 text-sm">No saved artist brief available. No new requests or messages were sent.</p>}
     </section>
+    <Growth slug={slug} base={APP_URL} days={days} rows={visits?sources(visits):null}
+      markets={stats?.tour.map(m=>{
+        const i=m.name.lastIndexOf(", ");
+        const point=resolveCityCoords(m.name.slice(0,i),m.name.slice(i+2));
+        return {...m,lat:point?.lat,lng:point?.lng};
+      })??null}/>
   </div>;
 }
