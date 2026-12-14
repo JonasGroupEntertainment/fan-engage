@@ -77,6 +77,10 @@
       "schedule": "30 12 * * 1"
     },
     {
+      "path": "/api/cron/executive-growth",
+      "schedule": "15 13 * * 1"
+    },
+    {
       "path": "/api/cron/reengagement-email",
       "schedule": "0 15 * * *"
     }

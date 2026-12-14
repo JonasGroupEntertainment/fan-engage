@@ -52,6 +52,7 @@ export const VERCEL_CRON_JOBS = [
   "publish-scheduled-posts",
   "weekly-team-brief",
   "weekly-growth-advisor",
+  "executive-growth",
   "reengagement-email",
 ] as const;
 

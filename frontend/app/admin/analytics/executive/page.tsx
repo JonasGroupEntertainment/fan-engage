@@ -1,3 +1,5 @@
+import {revenue} from "@/lib/revenue-load";
+import Performance from "./performance";
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {getAdminContext} from "@/lib/admin";
@@ -14,7 +16,7 @@ export const metadata={title:"Executive Intelligence"};
 const detail=(slug:string)=>"/admin/analytics/"+encodeURIComponent(slug)+"/intelligence#advisor";
 const signed=(n:number)=>(n>0?"+":"")+n;
 
-export default async function Executive(){
+export default async function Executive({searchParams}:{searchParams:Promise<{target?:string;status?:string}>}){
   const ctx=await getAdminContext();
   if(!ctx) notFound();
   const db=createAdminClient();
@@ -37,6 +39,9 @@ export default async function Executive(){
     batch.forEach((row,j)=>{if(row) entries.push(row);else unavailable.push(artists[i+j].name);});
   }
   const b=briefing(entries);
+  const params=await searchParams;
+  const reports=await Promise.all(b.sorted.map(r=>revenue(r.slug,dates.boundary).catch(()=>null)));
+  const totalSales=reports.reduce((sum,r)=>sum+(r?.sales.sales??0),0);
   const delta=b.active-b.previous;
   return <main className="mx-auto max-w-6xl space-y-6 text-white">
     <Link href="/admin/analytics" className="text-sm text-cyan-200 underline">Back to analytics</Link>
@@ -73,6 +78,8 @@ export default async function Executive(){
         </table>
       </div>
       <p className="text-xs text-white/70">Counts use current memberships excluding staff and suspended accounts. A fan in two communities counts twice. Activity includes daily votes and qualifying points. Retention uses prior active memberships. N/A means no prior activity. Refreshes each Monday UTC.</p>
+      {!unavailable.length && reports.every(Boolean) && <h2 className="text-xl font-bold">Weekly sales · {(totalSales/100).toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2,minimumFractionDigits:2})}</h2>}
+      {b.sorted.map((row,i)=><Performance key={row.slug} row={row} data={reports[i]} status={params.target===row.slug?params.status:undefined}/>)}
       <h2 className="text-xl font-bold">This week’s decisions</h2>
       <div className="grid gap-4 lg:grid-cols-2">{b.sorted.map(r=><article key={r.slug} className="space-y-3 rounded-2xl border border-white/15 bg-white/5 p-5">
         <p className="text-sm text-cyan-200">{r.name} · {r.ai?"AI ranked":"Rule-based"}</p>
