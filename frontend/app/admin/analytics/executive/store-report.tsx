@@ -8,7 +8,7 @@ export default async function StoreReport({
 }: {
   artists: { slug: string; name: string }[];
 }) {
-  const now = Date.now();
+  const now = +new Date();
   async function load(slug: string) {
     const products = await catalog(slug);
     if (!products.length) return null;

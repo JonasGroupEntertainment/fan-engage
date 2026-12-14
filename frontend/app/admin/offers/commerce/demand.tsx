@@ -45,7 +45,7 @@ export async function Planning({
   rows: Order[];
 }) {
   const o = p.offer;
-  const report = signals ? outlook(p, signals, rows, Date.now()) : null;
+  const report = signals ? outlook(p, signals, rows, +new Date()) : null;
   const photos = await gallery(p.photos, p.community_id, p.offer_id);
   return (
     <>
