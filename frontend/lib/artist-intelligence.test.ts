@@ -5,7 +5,7 @@ const now = Date.parse("2026-12-14T00:00:00Z");
 const at = (days:number)=>new Date(now-days*86400000).toISOString();
 const fans = Array.from({length:7},(_,i)=>({id:String(i),city:i===5?"Small":"  Belmont ",home_region:"nc",is_internal:i===6}));
 const members = fans.map(f=>({fan_id:f.id,joined_at:at(f.id==="0"?30:60)}));
-const events = [1,2,31,39].map(n=>({fan_id:"0",created_at:at(n)})).concat([{fan_id:"1",created_at:at(60)},{fan_id:"6",created_at:at(3)}]);
+const events = [1,2,31,39].map(n=>({fan_id:"0",created_at:at(n)})).concat([{fan_id:"1",created_at:at(60)},{fan_id:"6",created_at:at(3)}]).map(e => ({...e,source:"daily_checkin"}));
 const sale:Sale={fan_id:"0",cents_spent:3000,offers:{category:"merch"},fulfilled_at:at(2)};
 test("unique earners, internal exclusion, and adjacent time windows",()=>{
   const s=artistMetrics(members,fans,events,[],now,30)!;
@@ -24,4 +24,17 @@ test("unknown denominator and partial reads",()=>{
   assert.equal(percent(0,0),"N/A");
   assert.equal(artistMetrics(members,[],events,[],now,30),null);
   assert.equal(artistMetrics([...members,members[0]],fans,events,[],now,30),null);
+});
+
+test("bulk awards cannot manufacture retention or a dormant audience",()=>{
+  const awards = fans.flatMap(f=>[
+    {fan_id:f.id,created_at:at(31),source:"badge"},
+    {fan_id:f.id,created_at:at(1),source:"signup_bonus"},
+  ]);
+  const s=artistMetrics(members,fans,[...events,...awards],[],now,30)!;
+  assert.deepEqual([s.active,s.previous,s.retained,s.dormant],[1,2,1,1]);
+});
+test("city-only profiles add to coverage diagnostics without inventing markets",()=>{
+  const s=artistMetrics(members,fans.map(f=>({...f,home_region:null})),[],[],now,30)!;
+  assert.deepEqual([s.located,s.cityOnly,s.markets.length],[0,6,0]);
 });
