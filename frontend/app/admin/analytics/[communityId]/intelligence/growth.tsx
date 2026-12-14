@@ -25,7 +25,7 @@ export default function Growth({slug,base,days,rows,markets}:{
       <input className={field+" min-w-0 flex-1"} aria-label="Campaign code" placeholder="belmont-tour" maxLength={48} value={campaign}
         onChange={e=>{setCampaign(e.target.value.toLowerCase());setFeedback("");}}/>
     </div>
-    {validSource(channel,campaign,"link")?<div className="flex flex-wrap items-center gap-5">
+    {channel==="other"&&campaign==="ambassadors"?<p>That code is reserved for ambassador invitations. Choose a different campaign code.</p>:validSource(channel,campaign,"link")?<div className="flex flex-wrap items-center gap-5">
       <QR url={url+"&via=qr"}/><div className="min-w-0 flex-1 basis-52">
         <p className="break-all text-indigo-100">{url}</p>
         <button className="my-3 rounded-full bg-white px-4 py-2 text-black" onClick={async()=>{

@@ -1,0 +1,94 @@
+import { createAdminClient } from "@/lib/supabase/admin";
+import { usd } from "@/lib/store";
+import { percent } from "@/lib/artist-intelligence";
+import type { Board } from "@/lib/artist-invites";
+type Row = {
+  campaign: string;
+  channel: string;
+  medium: string;
+  visits: number;
+  joins: number;
+  buyers: number;
+  sales: number;
+};
+export default async function Funnel({
+  slug,
+  days,
+}: {
+  slug: string;
+  days: number;
+}) {
+  const db = createAdminClient();
+  const [report, crew] = await Promise.all([
+    db.rpc("artist_source_sales", { artist_key: slug, lookback: days }),
+    db.rpc("artist_ambassador_rank", { artist_key: slug, viewer: null }),
+  ]);
+  const rows = report.data as Row[] | null,
+    team = crew.data as Board | null;
+  return (
+    <section className="space-y-3 rounded-3xl border border-cyan-200/20 p-5 text-sm">
+      <h2 className="text-xl font-bold">From first visit to store purchase</h2>
+      <p>
+        {team
+          ? team.members +
+            " active ambassadors · " +
+            team.joins +
+            " qualifying joins this month (UTC)"
+          : "Ambassador counts unavailable"}
+      </p>
+      <p>
+        Visits in the past {days} days, including repeat opens. Credit goes to
+        the last tracked visit before enrollment, within seven days. Sales
+        include later store purchases less refunds. Buyers retain a positive
+        payment. This excludes other revenue streams.
+      </p>
+      {!rows ? (
+        <p>Campaign results unavailable.</p>
+      ) : !rows.length ? (
+        <p>No visits recorded for this period.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full whitespace-nowrap text-left">
+            <thead>
+              <tr>
+                {[
+                  "Campaign / placement",
+                  "Source",
+                  "Visits",
+                  "Joins",
+                  "Join rate",
+                  "Buyers",
+                  "Sales",
+                  "Sales / visit",
+                ].map((h) => (
+                  <th className="p-2" key={h}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr
+                  className="border-t border-white/15"
+                  key={[r.channel, r.campaign, r.medium].join("/")}
+                >
+                  <th className="p-2">{r.campaign}</th>
+                  <td>
+                    {r.channel} / {r.medium}
+                  </td>
+                  <td>{r.visits}</td>
+                  <td>{r.joins}</td>
+                  <td>{percent(r.joins, r.visits)}</td>
+                  <td>{r.buyers}</td>
+                  <td>{usd(r.sales)}</td>
+                  <td>{usd(Math.round(r.sales / r.visits))}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}

@@ -1,8 +1,22 @@
 "use client";
-import { useRef } from "react";
+import { useRef,useState } from "react";
 
-export default function Collectible({artist,start,edition}:{artist:string;start:string;edition:string}){
+export default function Collectible({artist,start,edition,url}:{url:string;artist:string;start:string;edition:string}){
   const art=useRef<SVGSVGElement>(null);
+  const [feedback,setFeedback]=useState("");
+  async function share(){
+    const text="I earned the "+artist+" "+edition+" collectible for the week of "+start+"!";
+    try{
+      if(navigator.share){
+        await navigator.share({text,url});
+      }else{
+        await navigator.clipboard.writeText(text+" "+url);
+        setFeedback("Achievement and link copied");
+      }
+    }catch(error){
+      if(!(error instanceof Error&&error.name==="AbortError"))setFeedback(text+" "+url);
+    }
+  }
   function download(){
     if(!art.current) return;
     const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(art.current)],{type:"image/svg+xml"}));
@@ -27,5 +41,7 @@ export default function Collectible({artist,start,edition}:{artist:string;start:
       </g>
     </svg>
     <button onClick={download} className="mt-3 rounded-full bg-amber-200 px-5 py-3 font-semibold text-black">Download collectible · SVG</button>
+    <button className="mt-3 rounded-full border border-white/30 px-4 py-3 sm:ml-2" onClick={share}>Share achievement</button>
+    <p className="break-all text-sm" role="status">{feedback}</p>
   </div>;
 }

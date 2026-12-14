@@ -1,3 +1,5 @@
+import Ambassador from "./ambassador";
+import {crewLink,type Board as CrewBoard} from "@/lib/artist-invites";
 import Link from "next/link";
 import { APP_URL } from "@/lib/app-url";
 import { buildInviteLink } from "@/lib/onboarding/artist-param";
@@ -35,6 +37,11 @@ export default async function Challenges({params,searchParams}:{
   const unlocked=complete||days>=7;
   const note=unlocked?await db.from("artist_challenge_notes").select("body").eq("community_id",slug).maybeSingle():null;
   const invites=fan.referral_code?buildInviteLink({origin:APP_URL,code:fan.referral_code,artistSlug:slug}):null;
+  const eligible=!!fan.referral_code&&!fan.is_internal;
+  const crew=eligible?await db.from("artist_ambassadors").select("token").eq("community_id",slug).eq("fan_id",id).maybeSingle():null;
+  const token=crew?.data?.token;
+  const rank=token?await db.rpc("artist_ambassador_rank",{artist_key:slug,viewer:id}):null;
+  const shareUrl=token?crewLink(APP_URL,slug,token):APP_URL+root;
   const total=board?.today.reduce((a,b)=>a+b,0)??0;
   return <main className="mx-auto max-w-2xl space-y-5 px-4 py-10 text-white">
     <Link className="text-sm text-cyan-200" href={root+"/community"}>← {name} community</Link>
@@ -65,15 +72,17 @@ export default async function Challenges({params,searchParams}:{
         return <div key={label} className={"rounded-xl py-3 text-center text-sm "+(hit?"bg-amber-200 text-black":i===index?"border border-amber-200":"bg-white/10")}>{label}<br/>{hit?"✓":"·"}</div>;
       })}</div>
       <p className="text-sm text-white/75">New edition every Monday at 00:00 UTC. Vote on three days in a week or reach seven active days in 90 days to unlock the current edition. Save it before the week changes.</p>
-      {unlocked?<><Collectible artist={name} start={start} edition={days>=7?"Superfan":"Weekly fan"}/>
+      {unlocked?<><Collectible url={shareUrl} artist={name} start={start} edition={days>=7?"Superfan":"Weekly fan"}/>
         {note?.error?<p>Couldn’t load the artist note. Try again later.</p>:note?.data && <aside className="whitespace-pre-wrap break-words rounded-xl bg-white/10 p-4"><h3 className="font-semibold">From the {name} team</h3>{note.data.body}</aside>}</>:
         <p className="text-amber-200">{count+6-index+(choice===undefined?1:0)<3?"Start a fresh weekly run on Monday.":"Weekly collectible locked"} · {days}/7 superfan days</p>}
       <Link className="inline-block text-cyan-200 underline" href="/me/card">View my fan card</Link>
     </section>
+    {(status==="crew"||crew?.error)&&<p role="alert">Ambassador enrollment unavailable. Please try again later.</p>}
+    {eligible&&!crew?.error&&<Ambassador slug={slug} name={name} token={token??null} board={(rank?.data??null) as CrewBoard|null}/>}
     <section className={panel}>
       <h2 className="text-xl font-bold">Bring a friend</h2>
       <p>{referral?"Referral milestone reached this week!":"Earn a referral credit for "+name+" this week when a friend joins through your invite."}</p>
-      {invites?<label className="block text-sm">Your artist invite · Select to copy<input className="mt-2 w-full rounded-xl bg-black/40 p-3" readOnly value={invites}/></label>:<Link href="/referrals" className="underline">See referral options</Link>}
+      {invites?<label className="block text-sm">Standard invite · Separate from the ambassador contest<input className="mt-2 w-full rounded-xl bg-black/40 p-3" readOnly value={invites}/></label>:<Link href="/referrals" className="underline">See referral options</Link>}
     </section>
     <section className={panel}>
       <h2 className="text-xl font-bold">City challenge · This week</h2>

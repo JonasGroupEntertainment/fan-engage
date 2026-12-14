@@ -62,3 +62,36 @@ test "$(db -c 'select cents_spent from purchases')" = 700
 test "$(transition "'refund',null,'pi_ok',900")" = refunded
 test "$(db -c 'select inventory from offers')" = 0
 test "$(db -c 'select cents_spent from purchases')" = 0
+
+db <<'SQL'
+alter table fans add column is_internal boolean not null default false;
+alter table fan_community_memberships add column joined_at timestamptz default now();
+create table fan_acquisition_visits(id uuid primary key default gen_random_uuid(),community_id text,fan_id uuid,visited_at timestamptz,channel text,campaign text,medium text,unique(community_id,fan_id));
+\i supabase/migrations/20261214191836_artist_ambassadors.sql
+do $$
+declare owner_id uuid; buyer uuid; crew uuid; stats jsonb; report jsonb;
+begin
+ if has_table_privilege('authenticated','artist_ambassadors','select') or has_function_privilege('anon','artist_source_sales(text,integer)','execute') then raise exception 'public report';end if;
+ select fan_id into buyer from store_orders where paid_at is not null;
+ select id into owner_id from fans where id<>buyer;
+ insert into artist_ambassadors(community_id,fan_id,enrolled_at) values('test',owner_id,now()-interval '1 day') returning token into crew;
+ insert into fan_acquisition_visits(community_id,fan_id,visited_at,channel,campaign,medium,ambassador_token)
+ values('test',buyer,now()-interval '1 hour','other','ambassadors','link',crew);
+ update fan_community_memberships set joined_at=now();
+ update store_orders set created_at=now(),paid_at=now(),refund=200 where paid_at is not null;
+ stats:=artist_ambassador_rank('test',owner_id);
+ if stats->>'score' is distinct from '1' or stats->>'place' is distinct from '1' then raise exception 'score %',stats;end if;
+ report:=artist_source_sales('test',30)->0;
+ if report->>'sales' is distinct from '700' or report->>'buyers' is distinct from '1' then raise exception 'refund %',report;end if;
+ if artist_source_sales('other',30)<>'[]'::jsonb then raise exception 'cross artist';end if;
+ update store_orders set refund=amount where paid_at is not null;
+ if artist_source_sales('test',30)->0->>'buyers' is distinct from '0' then raise exception 'refunded buyer';end if;
+ update fans set is_internal=true where id=buyer;
+ if artist_ambassador_rank('test',owner_id)->>'score' is distinct from '0' then raise exception 'internal';end if;
+ update fans set is_internal=false;
+ update fan_acquisition_visits set fan_id=owner_id;
+ if artist_ambassador_rank('test',owner_id)->>'score' is distinct from '0' then raise exception 'self invite';end if;
+ delete from artist_ambassadors;
+ if exists(select 1 from fan_acquisition_visits where ambassador_token is not null) then raise exception 'revocation';end if;
+end $$;
+SQL
