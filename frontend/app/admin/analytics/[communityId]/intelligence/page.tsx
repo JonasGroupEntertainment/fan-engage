@@ -1,3 +1,4 @@
+import ChallengeReport from "./challenge-report";
 import Growth from "./growth";
 import { APP_URL } from "@/lib/app-url";
 import { resolveCityCoords } from "@/lib/geo/resolve";
@@ -16,7 +17,7 @@ const usd = (cents: number) => (cents / 100).toLocaleString("en-US",{style:"curr
 
 export default async function ArtistIntelligence({params,searchParams}:{
   params: Promise<{communityId:string}>;
-  searchParams: Promise<{days?:string}>;
+  searchParams: Promise<{days?:string;note?:string}>;
 }) {
   const ctx = await getAdminContext();
   const {communityId:slug} = await params;
@@ -38,7 +39,7 @@ export default async function ArtistIntelligence({params,searchParams}:{
     <header className="rounded-3xl border border-white/15 bg-gradient-to-br from-indigo-950 to-slate-950 p-6">
       <p className="text-sm font-semibold uppercase tracking-widest text-indigo-200">{artist.display_name}</p>
       <h1 className="mt-2 text-3xl font-bold">Artist Intelligence Center</h1>
-      <a className="text-sm text-indigo-200 underline" href="#growth">Campaign links and tour markets ↓</a>
+      <a className="text-sm text-indigo-200 underline" href="#growth">Campaign links and tour markets ↓</a> <a className="ml-3 text-sm text-amber-200 underline" href="#challenges">Fan challenges ↓</a>
       <nav className="my-4 flex gap-3" aria-label="Reporting period">
         {[30,90].map(n=><Link key={n} href={root+"/intelligence?days="+n}
           aria-current={days===n?"page":undefined}
@@ -102,6 +103,7 @@ export default async function ArtistIntelligence({params,searchParams}:{
           <li key={i} className="mt-3 text-sm"><strong>{action.title}</strong><p>{action.why}</p></li>)}</ol>
       </> : <p className="mt-2 text-sm">No saved artist brief available. No new requests or messages were sent.</p>}
     </section>
+    <ChallengeReport slug={slug} status={(await searchParams).note} days={days}/>
     <Growth slug={slug} base={APP_URL} days={days} rows={acquisition}
       markets={stats?.tour.map(m=>{
         const i=m.name.lastIndexOf(", ");
