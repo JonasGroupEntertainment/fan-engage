@@ -1,3 +1,4 @@
+import {canAdminCommunity} from "@/lib/admin-authz";
 import Concert from "./concert";
 import Funnel from "./funnel";
 import GrowthAdvisor from "@/components/growth-advisor";
@@ -43,6 +44,7 @@ export default async function ArtistIntelligence({params,searchParams}:{
       <p className="text-sm font-semibold uppercase tracking-widest text-indigo-200">{artist.display_name}</p>
       <h1 className="mt-2 text-3xl font-bold">Artist Intelligence Center</h1>
       <a className="text-sm text-indigo-200 underline" href="#growth">Campaign links and tour markets ↓</a> <a className="ml-3 text-sm text-amber-200 underline" href="#challenges">Fan challenges ↓</a>
+      {canAdminCommunity(ctx,slug,"admin")&&<Link className="mt-4 block w-fit rounded-full bg-amber-100 px-4 py-2 font-semibold text-black" href={root+"/value"}>Fan lifetime value & predictions →</Link>}
       <nav className="my-4 flex gap-3" aria-label="Reporting period">
         {[30,90].map(n=><Link key={n} href={root+"/intelligence?days="+n}
           aria-current={days===n?"page":undefined}

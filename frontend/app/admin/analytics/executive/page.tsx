@@ -1,3 +1,4 @@
+import {canAdminCommunity} from "@/lib/admin-authz";
 import StoreReport from "./store-report";
 import {revenue} from "@/lib/revenue-load";
 import Performance from "./performance";
@@ -86,6 +87,7 @@ export default async function Executive({searchParams}:{searchParams:Promise<{ta
         <p className="text-sm text-cyan-200">{r.name} · {r.ai?"AI ranked":"Rule-based"}</p>
         <h3 className="text-lg font-semibold">{r.priority}</h3><p>{r.action}</p>
         <p className="text-sm text-white/75">{r.measure} · Baseline {r.baseline}</p>
+        {canAdminCommunity(ctx,r.slug,"admin")&&<Link className="block text-sm text-amber-200 underline" href={"/admin/analytics/"+encodeURIComponent(r.slug)+"/value"}>Fan lifetime value & predictions →</Link>}
         <Link href={detail(r.slug)} className="inline-block text-sm text-cyan-100 underline">Review actions and drafts →</Link>
       </article>)}</div>
     </>}
