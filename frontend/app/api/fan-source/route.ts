@@ -10,13 +10,17 @@ export async function POST(req:NextRequest){
   const {data:{user}}=await (await createClient()).auth.getUser();
   if(!user) return res;
   const db=createAdminClient();
-  const {data:v}=await db.from("fan_acquisition_visits").select("community_id,visited_at").eq("id",id).is("fan_id",null).maybeSingle();
+  const {data:v}=await db.from("fan_acquisition_visits").select("community_id,visited_at,ambassador_token").eq("id",id).is("fan_id",null).maybeSingle();
   if(!v) return res;
   const {data:m}=await db.from("fan_community_memberships").select("joined_at").eq("fan_id",user.id)
     .eq("community_id",v.community_id).eq("status","active").maybeSingle();
   if(!m) return res;
   if(qualifies(v.visited_at,m.joined_at,Date.now())){
-    const {data:fan}=await db.from("fans").select("id").eq("id",user.id).eq("is_internal",false).maybeSingle();
+    if(v.ambassador_token){
+      const {data:entry}=await db.from("artist_ambassadors").select("fan_id").eq("community_id",v.community_id).eq("token",v.ambassador_token).maybeSingle();
+      if(!entry||entry.fan_id===user.id){res.cookies.delete("fan_source");return res;}
+    }
+    const {data:fan}=await db.from("fans").select("id").eq("id",user.id).eq("is_internal",false).eq("suspended",false).maybeSingle();
     if(!fan) return res;
     const {error}=await db.from("fan_acquisition_visits").update({fan_id:user.id}).eq("id",id).is("fan_id",null);
     if(error && error.code!=="23505") return res;

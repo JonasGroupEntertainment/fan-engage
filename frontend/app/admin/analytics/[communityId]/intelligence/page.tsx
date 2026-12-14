@@ -1,3 +1,5 @@
+import Concert from "./concert";
+import Funnel from "./funnel";
 import GrowthAdvisor from "@/components/growth-advisor";
 import ChallengeReport from "./challenge-report";
 import Growth from "./growth";
@@ -106,6 +108,8 @@ export default async function ArtistIntelligence({params,searchParams}:{
       </> : <p className="mt-2 text-sm">No saved artist brief available. No new requests or messages were sent.</p>}
     </section>
     <ChallengeReport slug={slug} status={(await searchParams).note} days={days}/>
+    <Concert slug={slug} base={APP_URL} artist={artist.display_name||slug}/>
+    {ctx.isSuperAdmin&&<Funnel slug={slug} days={days}/>}
     <Growth slug={slug} base={APP_URL} days={days} rows={acquisition}
       markets={stats?.tour.map(m=>{
         const i=m.name.lastIndexOf(", ");
