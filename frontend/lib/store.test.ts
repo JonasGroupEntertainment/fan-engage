@@ -34,3 +34,27 @@ test("profit excludes holds, separates artists and retains costs on refunds",()=
   assert.equal(paidState({...r,state:"held"}),false);
   assert.deepEqual(profit(p,[r,refunded,{...r,community_id:"two"},{...r,paid_at:null}]),{gross:3000,refunds:1500,costs:1700,net:-200,count:2});
 });
+
+import {restricted} from "./store.ts";
+import {channelsForOrders,margin,remaining,collection} from "./pilot.ts";
+test("exclusive drafts carry a reserved badge and reject empty or manually tagged titles",()=>{
+ const f=setup();assert.equal(restricted(draft(f,now)!.title),false);
+ f.set("exclusive","on");assert.ok(restricted(draft(f,now)!.title));
+ for(const title of ["","[superfan] Tour","x".repeat(90)]){f.set("title",title);assert.equal(draft(f,now),null)}
+});
+test("campaign totals exclude holds and other artists, retain refund costs and ignore future visits",()=>{
+ const p={community_id:"A",offer_id:"1",cost:200,fee:50,fixed_cost:500} as Product;
+ const o={community_id:"A",offer_id:"1",fan_id:"f",paid_at:"2026-01-02",created_at:"2026-01-01",amount:1000,refund:150} as Order;
+ const v={fan_id:"f",channel:"concert",campaign:"tour",medium:"qr",visited_at:"2025-12-01"};
+ const orders=[o,{...o,fan_id:"g",refund:1000},{...o,paid_at:null},{...o,community_id:"B"}];
+ const report=channelsForOrders("A",[p],orders,[v,{...v,fan_id:"g",visited_at:"2026-01-03"}]);
+ assert.deepEqual(report,[{label:"concert / tour / qr",count:1,revenue:850,contribution:600},{label:"Unattributed",count:1,revenue:0,contribution:-250}]);
+ assert.equal(report.reduce((n,g)=>n+g.contribution,0)-p.fixed_cost,profit(p,orders).net);
+ assert.equal(margin(-150,850),"-17.6%");assert.equal(margin(-500,0),"N/A");
+});
+test("sale closes at deadline and all concepts have positive illustrative contribution",()=>{
+ assert.equal(remaining(new Date(now).toISOString(),now),"Closed");
+ assert.equal(remaining(new Date(now+1).toISOString(),now),"0h 1m left");
+ assert.equal(collection.length,3);
+ for(const p of collection)assert.ok((p.price-p.cost-p.fee)*p.units>p.fixed);
+});

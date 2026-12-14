@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Disposable local database only. No production credentials or member data.
+set -euo pipefail
+export PGPASSWORD=local_test_only
+db() { psql -h 127.0.0.1 -p 5432 -U postgres -d store_test -XAtq -v ON_ERROR_STOP=1 "$@"; }
+db <<'SQL'
+create role anon;
+create role authenticated;
+create role service_role;
+create schema storage;
+create table storage.buckets(id text,name text,public boolean);
+create type offer_category as enum ('merch','digital','experience');
+create type purchase_status as enum ('pending','fulfilled','refunded');
+create table communities(slug text primary key);
+create table artists(slug text,active boolean);
+create table fans(id uuid primary key,suspended boolean default false);
+create table fan_community_memberships(community_id text,fan_id uuid,status text);
+create table offers(id uuid primary key,community_id text,slug text,title text,description text,category offer_category,price_cents int,inventory int,active boolean,starts_at timestamptz,ends_at timestamptz);
+create table purchases(id uuid primary key,fan_id uuid,offer_id uuid,community_id text,cents_spent int,status purchase_status,created_at timestamptz,fulfilled_at timestamptz);
+insert into communities values ('test');
+insert into artists values ('test',true);
+insert into fans(id) values(gen_random_uuid()),(gen_random_uuid());
+insert into fan_community_memberships select 'test',id,'active' from fans;
+\i supabase/migrations/20261214180210_artist_store_editions.sql
+select store_draft('test','{"title":"Test","kind":"digital","contents":"Test","price":900,"units":1,"cost":0,"fee":60,"fixed":0,"delivery":"test/demo.pdf","start":"2020-01-01","end":"2099-01-01"}');
+update offers set active=true;
+SQL
+hold() { db -c "select store_hold('test',(select id from offers),(select id from fans order by id offset $1 limit 1))"; }
+tmp=$(mktemp -d)
+hold 0 >"$tmp/a" 2>"$tmp/ea" & a=$!
+hold 1 >"$tmp/b" 2>"$tmp/eb" & b=$!
+wins=0
+if wait "$a"; then wins=$((wins+1)); else grep unavailable "$tmp/ea"; fi
+if wait "$b"; then wins=$((wins+1)); else grep unavailable "$tmp/eb"; fi
+test "$wins" = 1
+test "$(db -c 'select inventory from offers')" = 0
+order=$(cat "$tmp/a" "$tmp/b")
+transition() { db -c "select store_transition('test','$order',$1)"; }
+for i in 1 2; do test "$(transition "'expire','cs_cancel'")" = expired; done
+test "$(db -c 'select inventory from offers')" = 1
+order=$(hold 0)
+db -c "update store_orders set created_at=now()-interval '3 hours' where id='$order'"
+test "$(transition "'abandon'")" = expired
+order=$(hold 1)
+for i in 1 2; do test "$(transition "'pay','cs_ok','pi_ok',900")" = fulfilled; done
+test "$(db -c 'select count(*) from purchases')" = 1
+test "$(transition "'refund',null,'pi_ok',200")" = fulfilled
+test "$(db -c 'select cents_spent from purchases')" = 700
+test "$(transition "'refund',null,'pi_ok',900")" = refunded
+test "$(db -c 'select inventory from offers')" = 0
+test "$(db -c 'select cents_spent from purchases')" = 0

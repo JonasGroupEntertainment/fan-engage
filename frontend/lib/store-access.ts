@@ -1,0 +1,41 @@
+import "server-only";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { journey } from "@/lib/fan-growth";
+import { readReport } from "@/lib/read-report";
+
+export async function superfan(slug: string, id: string) {
+  const db = createAdminClient(),
+    now = Date.now(),
+    cutoff = new Date(now - 90 * 86400000).toISOString();
+  const [votes, ledger] = await Promise.all([
+    readReport<{ created_at: string }>((a, b) =>
+      db
+        .from("artist_daily_votes")
+        .select("created_at", { count: "exact" })
+        .eq("community_id", slug)
+        .eq("fan_id", id)
+        .gte("created_at", cutoff)
+        .order("vote_day")
+        .range(a, b),
+    ),
+    readReport<{ source: string; created_at: string }>((a, b) =>
+      db
+        .from("points_ledger")
+        .select("source,created_at", { count: "exact" })
+        .eq("community_id", slug)
+        .eq("fan_id", id)
+        .gt("delta", 0)
+        .gte("created_at", cutoff)
+        .order("id")
+        .range(a, b),
+    ),
+  ]);
+  return (
+    !!votes &&
+    !!ledger &&
+    journey(
+      [...ledger, ...votes.map((v) => ({ ...v, source: "fan_vote" }))],
+      now,
+    ).stage === "Superfan"
+  );
+}

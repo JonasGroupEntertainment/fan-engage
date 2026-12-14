@@ -7,7 +7,8 @@ import {isUnpublishedArtistSlug} from "@/lib/artists";
 import {requirePremiumFeature} from "@/lib/entitlements";
 import {getStripe} from "@/lib/stripe";
 import {enabled,catalog,transition} from "@/lib/store-data";
-import {physical} from "@/lib/store";
+import {superfan} from "@/lib/store-access";
+import {restricted,physical} from "@/lib/store";
 import {reconcile} from "@/lib/store-stripe";
 
 export async function buy(slug:string,product:string){
@@ -17,6 +18,7 @@ export async function buy(slug:string,product:string){
   if(!enabled()||isUnpublishedArtistSlug(slug))redirect(path+"?status=closed");
   const p=(await catalog(slug)).find(r=>r.offer_id===product);
   if(!p)redirect(path+"?status=closed");
+  if(restricted(p.offer.title)&&!await superfan(slug,user.id).catch(()=>false))redirect(path+"?status=closed");
   const shipping=physical(p.kind);
   if(shipping&&!(await requirePremiumFeature(user.id,slug,"merch_drops")).allowed)redirect("/premium");
   const db=createAdminClient();
