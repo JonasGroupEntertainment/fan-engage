@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import RewardCelebration from "@/components/reward-celebration";
 import Link from "next/link";
 
 /**
@@ -11,11 +12,13 @@ import Link from "next/link";
  * reappears on later visits even if the fan re-opens the welcome URL.
  */
 export function WelcomeQuest({
+  balance = null,
   artistName,
   artistSlug,
   accentFrom,
   accentTo,
 }: {
+  balance?: number | null;
   artistName: string;
   artistSlug: string;
   accentFrom: string;
@@ -84,31 +87,28 @@ export function WelcomeQuest({
         type="button"
         onClick={dismiss}
         aria-label="Dismiss welcome"
-        className="absolute right-4 top-4 rounded-full border border-white/20 px-2.5 py-1 text-xs text-white/60 hover:bg-white/10 hover:text-white"
+        className="absolute right-4 top-4 rounded-full border border-white/20 inline-flex h-11 w-11 items-center justify-center text-sm text-white/60 hover:bg-white/10 hover:text-white"
       >
         ✕
       </button>
 
-      <p className="text-xs uppercase tracking-[0.3em] text-white/70">
-        Welcome to the inner circle
-      </p>
-      <h2
-        className="mt-2 text-2xl font-semibold md:text-3xl"
-        style={{ fontFamily: "var(--font-display)" }}
-      >
-        🎉 You&apos;re in — and{" "}
-        <span
-          className="bg-clip-text text-transparent"
-          style={{ backgroundImage: `linear-gradient(90deg, ${accentFrom}, ${accentTo})` }}
-        >
-          100 points
-        </span>{" "}
-        are already yours
-      </h2>
-      <p className="mt-2 max-w-xl text-sm text-white/75">
-        You&apos;re officially part of {artistName}&apos;s fan family. Knock out
-        these three moves to stack points toward your first reward.
-      </p>
+      <div className="flex flex-wrap items-center gap-4 pr-10">
+        <div><RewardCelebration /></div>
+        <div className="min-w-0 flex-1 basis-48">
+          <p className="text-xs uppercase tracking-[0.2em] text-white/75">Welcome to the inner circle</p>
+          <h2 className="mt-2 text-2xl font-semibold md:text-3xl" style={{ fontFamily: "var(--font-display)" }}>
+            You&apos;re in {artistName}&apos;s fan community!
+          </h2>
+          {balance != null && (
+            <p className="mt-2 text-sm text-white/85">Your balance · <strong className="text-emerald-200">{balance.toLocaleString("en-US")} points</strong></p>
+          )}
+        </div>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Link href="/me/card" className="inline-flex min-h-11 items-center rounded-full bg-white px-5 py-2 text-sm font-semibold text-slate-950">Open my fan card</Link>
+        <Link href={`/artists/${artistSlug}/rewards`} className="inline-flex min-h-11 items-center rounded-full border border-white/40 px-5 py-2 text-sm font-semibold text-white">Explore rewards</Link>
+      </div>
+      <p className="mt-5 text-sm text-white/80">Choose your next move. Premium is required to redeem rewards.</p>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
         {quests.map((q) => (

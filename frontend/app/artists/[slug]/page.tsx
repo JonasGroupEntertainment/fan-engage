@@ -10,7 +10,7 @@ import {
   getArtistFromDb,
 } from "@/lib/data/artists";
 import { getRsvpMetaForEvents } from "@/lib/data/events";
-import { getCurrentFan } from "@/lib/data/fan";
+import { getCurrentFan, getCurrentFanKpis } from "@/lib/data/fan";
 import { canAccess, getViewerEntitlement } from "@/lib/entitlements";
 import PremiumPaywall from "@/components/premium-paywall";
 import SocialIcon from "@/components/social-icon";
@@ -89,6 +89,10 @@ export default async function ArtistPage({
         claimDailyDrop(fan.id, slug).catch(() => null),
       ])
     : [null, null];
+
+  const welcomeBalance = welcome === "1" && isSignedIn
+    ? (await getCurrentFanKpis())?.total_points ?? null
+    : null;
 
   // RSVP meta: counts + whether the current fan has RSVPed to each event.
   // Only events with a real DB id participate; fallback hardcoded events
@@ -271,6 +275,7 @@ export default async function ArtistPage({
       {/* First-visit celebration + starter quest (?welcome=1 after onboarding) */}
       {welcome === "1" && isSignedIn && (
         <WelcomeQuest
+          balance={welcomeBalance}
           artistName={artist.name}
           artistSlug={artist.slug}
           accentFrom={artist.accentFrom}

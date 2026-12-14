@@ -1,0 +1,23 @@
+.spark {
+  position: absolute;
+  top: 1px;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 9px;
+  border-radius: 8px;
+}
+.seal { position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  .seal { animation: settle 460ms ease-out both; }
+  .spark { animation: scatter 540ms ease-out both; }
+}
+@keyframes settle {
+  from { transform: scale(.8); }
+  65% { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+@keyframes scatter {
+  from { opacity: 0; transform: translateY(18px) scale(.3); }
+  65% { opacity: 1; transform: translateY(-3px); }
+  to { transform: translateY(0); }
+}
