@@ -67,7 +67,7 @@ db <<'SQL'
 alter table fans add column is_internal boolean not null default false;
 alter table fan_community_memberships add column joined_at timestamptz default now();
 create table fan_acquisition_visits(id uuid primary key default gen_random_uuid(),community_id text,fan_id uuid,visited_at timestamptz,channel text,campaign text,medium text,unique(community_id,fan_id));
-\i supabase/migrations/20261214192000_artist_ambassadors.sql
+\i supabase/migrations/20261214191836_artist_ambassadors.sql
 do $$
 declare owner_id uuid; buyer uuid; crew uuid; stats jsonb; report jsonb;
 begin

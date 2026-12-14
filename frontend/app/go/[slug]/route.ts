@@ -12,7 +12,7 @@ export async function GET(req:NextRequest,{params}:{params:Promise<{slug:string}
   const channel=token?"other":q.get("source")??"", campaign=token?"ambassadors":q.get("campaign")??"", medium=q.get("via")??"link";
   const res=NextResponse.redirect(new URL(communitySignupHref(slug),req.url));
   res.headers.set("Cache-Control","private, no-store");
-  if(isUnpublishedArtistSlug(slug)||(!token&&campaign==="ambassadors")||!validSource(channel,campaign,medium)||req.headers.has("next-router-prefetch")||
+  if(isUnpublishedArtistSlug(slug)||(!token&&channel==="other"&&campaign==="ambassadors")||!validSource(channel,campaign,medium)||req.headers.has("next-router-prefetch")||
     /bot|crawler|spider|preview|facebookexternalhit/i.test(req.headers.get("user-agent")??"")) return res;
   try{
     const db=createAdminClient();

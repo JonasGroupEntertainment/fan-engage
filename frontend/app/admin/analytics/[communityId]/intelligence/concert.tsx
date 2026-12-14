@@ -107,7 +107,7 @@ export default function Concert({
                 {artist}
               </text>
               <text x="400" y="860" fontSize="51">
-                Scan to join the fans
+                Scan to join the fan club
               </text>
               <text x="400" y="928" fontSize="22" fill="white">
                 {show} / {place}
