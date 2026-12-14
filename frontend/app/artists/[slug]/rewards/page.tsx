@@ -4,7 +4,6 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getArtistFromDb } from "@/lib/data/artists";
 import { listRewardsForCommunity, listMyRedemptions } from "@/lib/data/rewards";
-import Image from "next/image";
 import RewardCardWithForm from "./reward-card";
 import { rewardShareMessages } from "@/lib/reward-share";
 import { getFanProfileSlug } from "@/lib/data/fan-profile";
@@ -29,8 +28,7 @@ async function getFanPoints(userId: string, _communityId: string): Promise<numbe
   return (rows ?? []).reduce((sum, r) => sum + ((r.delta as number) ?? 0), 0);
 }
 
-async function FanPoints({ userId, communityId }: { userId: string; communityId: string }) {
-  const points = await getFanPoints(userId, communityId);
+function FanPoints({ points }: { points: number }) {
   return (
     <div className="rounded-lg border border-white/10 bg-black/30 px-4 py-2">
       <p className="text-xs uppercase tracking-wide text-white/60">Your Points</p>
@@ -113,7 +111,7 @@ export default async function RewardsPage({
 
         {/* Points Balance */}
         <div className="mb-6">
-          <FanPoints userId={user.id} communityId={slug} />
+          <FanPoints points={fanPoints} />
         </div>
 
         {/* Recommended hero card (Phase 10) */}
