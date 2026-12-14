@@ -1,6 +1,6 @@
 export type Member = { fan_id: string; joined_at: string | null };
 export type Fan = { id: string; is_internal: boolean | null; city: string | null; home_region: string | null };
-export type Earn = { fan_id: string; created_at: string };
+export type Earn = { source: string; fan_id: string; created_at: string };
 type Category = { category: string | null };
 export type Sale = { fan_id: string; cents_spent: number | null; offers: Category | Category[] | null; fulfilled_at: string };
 
@@ -16,7 +16,7 @@ export function artistMetrics(members: Member[], profiles: Fan[], events: Earn[]
   const prior = start - days * 86400000;
   const before = new Set<string>(), current = new Set<string>();
   const merch = new Set<string>(), ticket = new Set<string>();
-  let joins = 0, earlierJoins = 0, merchCents = 0, ticketCents = 0, located = 0;
+  let joins = 0, earlierJoins = 0, merchCents = 0, ticketCents = 0, located = 0, cityOnly = 0;
   for (const row of members) {
     const fan = fans.get(row.fan_id);
     if (!fan || ids.has(row.fan_id)) return null;
@@ -27,7 +27,8 @@ export function artistMetrics(members: Member[], profiles: Fan[], events: Earn[]
     else if (time >= prior && time < start) earlierJoins++;
   }
   for (const e of events) {
-    if (!ids.has(e.fan_id)) continue;
+    // A badge rollout can credit the whole roster on one day.
+    if (!ids.has(e.fan_id) || !e.source || e.source === "badge" || e.source === "signup_bonus") continue;
     const time = Date.parse(e.created_at);
     if (time >= start && time < now) current.add(e.fan_id);
     else if (time >= prior && time < start) before.add(e.fan_id);
@@ -43,6 +44,7 @@ export function artistMetrics(members: Member[], profiles: Fan[], events: Earn[]
     const fan = fans.get(id)!;
     const city = fan.city?.trim().replace(/\s+/g," ");
     const region = fan.home_region?.trim();
+    if (city && !region) cityOnly++;
     if (!city || !region) continue;
     located++;
     const key = (city + ", " + region).toUpperCase();
@@ -54,7 +56,7 @@ export function artistMetrics(members: Member[], profiles: Fan[], events: Earn[]
   const retained = [...before].filter(id => current.has(id)).length;
   return {
     members: ids.size, joins, earlierJoins, active: current.size, previous: before.size,
-    retained, dormant: before.size - retained, located,
+    retained, dormant: before.size - retained, located, cityOnly,
     merchBuyers: merch.size, merchCents, ticketBuyers: ticket.size, ticketCents,
     markets: [...markets].filter(([,m]) => m.members >= 5)
       .sort((a,b) => b[1].active-a[1].active || b[1].members-a[1].members || a[0].localeCompare(b[0]))

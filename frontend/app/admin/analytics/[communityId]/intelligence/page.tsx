@@ -38,7 +38,7 @@ export default async function ArtistIntelligence({params,searchParams}:{
           aria-current={days===n?"page":undefined}
           className={days===n?"rounded-full bg-white px-4 py-2 text-sm text-black":"rounded-full border border-white/30 px-4 py-2 text-sm"}>{n} days</Link>)}
       </nav>
-      <p className="text-sm text-white/75">Current active memberships, excluding internal accounts. Compared with the preceding {days} days. Activity means earning points.</p>
+      <p className="text-sm text-white/75">Current active memberships, excluding internal accounts. Compared with the preceding {days} days. Activity counts positive points other than badge and signup awards. New members reflect roster join dates, which may include bulk enrollments.</p>
       {!stats ? <p className="mt-3">Incomplete artist data. Comparisons withheld.</p> :
         <dl className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {[
@@ -54,7 +54,7 @@ export default async function ArtistIntelligence({params,searchParams}:{
     {stats && <>
       <section className={panel}>
         <h2 className="font-semibold">Retention opportunities</h2>
-        <p className="mt-2 text-sm">{stats.dormant} previous point earners did not earn again. {stats.dormant ?
+        <p className="mt-2 text-sm">{stats.dormant} previous earners had no qualifying points this period. {stats.dormant ?
           "Review an opt-in return invitation around a release or a live event." : "Track returning earners after the next release."}</p>
         <p className="mt-2 text-sm">{stats.joins < stats.earlierJoins ? "New member count fell. Compare signup links across artist channels." :
           "Review the first reward experience for new members."}</p>
@@ -71,7 +71,7 @@ export default async function ArtistIntelligence({params,searchParams}:{
         </section>
         <section className={panel}>
           <h2 className="font-semibold">Audience markets</h2>
-          <p className="mt-2 text-sm text-white/75">{stats.located} of {stats.members} members have a city and region. Showing markets with at least five members by recent earners.</p>
+          <p className="mt-2 text-sm text-white/75">{stats.located} of {stats.members} members have a city and region. {stats.cityOnly} have a city without a region. Ranking requires both fields and at least five members per market.</p>
           {!stats.markets.length && <p className="mt-4">No qualifying markets yet.</p>}
           {stats.markets.map(m=><div className="mt-4" key={m.name}>
             <p className="flex flex-wrap justify-between gap-2 text-sm"><strong>{m.name}</strong>{m.active} earners / {m.members} members</p>

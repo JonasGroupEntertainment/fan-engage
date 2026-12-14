@@ -9,7 +9,7 @@ export async function loadArtistIntelligence(db: SupabaseClient, slug: string, d
     readReport<Member>((from,to) => db.from("fan_community_memberships")
       .select("fan_id,joined_at",{count:"exact"}).eq("community_id",slug).eq("status","active")
       .order("fan_id").range(from,to)),
-    readReport<Earn>((from,to) => db.from("points_ledger").select("fan_id,created_at",{count:"exact"})
+    readReport<Earn>((from,to) => db.from("points_ledger").select("fan_id,created_at,source",{count:"exact"})
       .eq("community_id",slug).gt("delta",0).gte("created_at",since(2)).lt("created_at",until)
       .order("id").range(from,to)),
     readReport<Sale>((from,to) => db.from("purchases").select("fan_id,cents_spent,fulfilled_at,offers(category)",{count:"exact"})
