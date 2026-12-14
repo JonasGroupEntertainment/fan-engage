@@ -44,7 +44,7 @@ export default async function Executive({searchParams}:{searchParams:Promise<{ta
   const totalSales=reports.reduce((sum,r)=>sum+(r?.sales.sales??0),0);
   const delta=b.active-b.previous;
   return <main className="mx-auto max-w-6xl space-y-6 text-white">
-    <Link href="/admin/analytics" className="text-sm text-cyan-200 underline">Back to analytics</Link>
+    <Link href="/admin/analytics" className="text-sm text-cyan-200 underline">Back to analytics</Link> <Link href="/admin/offers/commerce" className="ml-4 text-sm text-amber-100 underline">Store profitability · Current admin artist</Link>
     <header className="rounded-3xl border border-cyan-300/25 bg-gradient-to-br from-[#103945] via-[#13263e] to-[#241945] p-6 sm:p-8">
       <p className="text-xs uppercase tracking-[.2em] text-cyan-200">Artist management · Weekly briefing</p>
       <h1 className="mt-2 text-3xl font-bold">Executive Intelligence</h1>

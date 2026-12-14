@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Offer } from "@/lib/data/types";
 import NewOfferForm from "./new-offer-form";
@@ -8,7 +9,7 @@ async function listAllOffers(): Promise<Offer[]> {
     const admin = createAdminClient();
     const { data } = await admin
       .from("offers")
-      .select("*")
+      .select("*").not("slug","like","fan-drop-%")
       .order("created_at", { ascending: false });
     return (data ?? []) as Offer[];
   } catch {
@@ -26,6 +27,7 @@ export default async function AdminOffersPage() {
           <h1 className="text-2xl font-semibold" style={{ fontFamily: "var(--font-display)" }}>
             Offers
           </h1>
+          <Link className="my-3 inline-block rounded-full bg-amber-200 px-4 py-2 font-bold text-black" href="/admin/offers/commerce">Fan commerce · Inventory and profit →</Link>
           <p className="mt-2 text-sm text-white/60">
             Active offers appear on the marketplace. Inactive ones are hidden but not deleted.
           </p>

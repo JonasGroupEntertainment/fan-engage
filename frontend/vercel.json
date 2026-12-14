@@ -83,6 +83,10 @@
     {
       "path": "/api/cron/reengagement-email",
       "schedule": "0 15 * * *"
+    },
+    {
+      "path": "/api/cron/store-holds",
+      "schedule": "*/15 * * * *"
     }
   ]
 }
