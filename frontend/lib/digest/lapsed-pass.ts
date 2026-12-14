@@ -1,3 +1,4 @@
+import {returnFocus,type Focus} from "./return-focus.ts";
 import { APP_URL } from "../app-url.ts";
 import { pageAll, pageAllIn, type PageQuery } from "../supabase/page-all.ts";
 import {
@@ -59,7 +60,7 @@ export type LapsedPassResult = {
   skipped: number;
   campaignId: string | null;
   /** Dry runs only: up to 10 candidates. */
-  sample?: Array<{ fanId: string; bucket: "lapsed"; artistSlug: string; daysSinceActivity: number }>;
+  sample?: Array<{ fanId: string; bucket: "lapsed"; artistSlug: string; daysSinceActivity: number; focus?:Focus }>;
   error: string | null;
 };
 
@@ -209,11 +210,17 @@ export async function runLapsedPass(params: {
     error: null,
   };
 
+  const slugs = Array.from(new Set(candidates.map(c=>c.artistSlug)));
+  const personalized=process.env.FAN_PERSONALIZED_RETURN_ENABLED==="1";
+  const focus=(personalized || dryRun) && slugs.length
+    ? await returnFocus(admin,slugs,now) : new Map<string,Focus>();
+  const focusFor=(c:LapsedCandidate)=>artistSlugsByFan.get(c.id)?.includes(c.artistSlug)?focus.get(c.artistSlug):undefined;
   if (dryRun) {
     return {
       ...base,
       sample: candidates.slice(0, 10).map((c) => ({
         fanId: c.id,
+        focus: focusFor(c),
         bucket: c.bucket,
         artistSlug: c.artistSlug,
         daysSinceActivity: c.daysSinceActivity,
@@ -223,7 +230,7 @@ export async function runLapsedPass(params: {
   if (candidates.length === 0) return base;
 
   // Artist names for the copy — one chunked query for every slug in play.
-  const slugs = Array.from(new Set(candidates.map((c) => c.artistSlug)));
+
   const artistsRes = await pageAllIn(slugs, (part) =>
     admin.from("artists").select("slug, name").in("slug", part).order("slug", { ascending: true }),
   );
@@ -238,6 +245,7 @@ export async function runLapsedPass(params: {
     email: c.email,
     firstName: c.firstName,
     content: buildLapsedEmail({
+      focus: focusFor(c),
       firstName: c.firstName,
       artistSlug: c.artistSlug,
       artistName: artistName.get(c.artistSlug) ?? c.artistSlug,
@@ -269,6 +277,7 @@ export async function runLapsedPass(params: {
         dedup_key: dedupKey,
         bucket: c?.bucket ?? "lapsed",
         artist_slug: c?.artistSlug ?? null,
+        return_focus: c && focusFor(c)?.kind || "general",
         days_since_activity: c?.daysSinceActivity ?? null,
         provider: batch.provider,
         campaign_id: batch.campaignId,

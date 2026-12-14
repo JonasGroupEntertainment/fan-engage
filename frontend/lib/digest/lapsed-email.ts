@@ -1,3 +1,4 @@
+import type {Focus} from "./return-focus.ts";
 import { communityPath } from "../community-default.ts";
 
 /**
@@ -20,6 +21,7 @@ export type LapsedEmailInput = {
   daysSinceActivity: number;
   /** App origin, no trailing slash. */
   baseHref: string;
+  focus?: Focus;
 };
 
 export type LapsedEmailContent = {
@@ -64,13 +66,15 @@ export function buildLapsedEmail(input: LapsedEmailInput): LapsedEmailContent {
   const subject = lapsedSubject(input.firstName, artist);
 
   const base = input.baseHref.replace(/\/+$/, "");
-  const ctaPath = input.artistSlug ? communityPath(input.artistSlug, "community") : "/";
+  const ctaPath = input.artistSlug ? communityPath(input.artistSlug, input.focus?.kind==="show"?"events":"community") : "/";
   const ctaHref = ctaPath === "/" ? base : `${base}${ctaPath}`;
-  const ctaLabel = `See what's new from ${artist}`;
+  const ctaLabel = input.focus?.kind==="show" ? "See upcoming events" : `See what's new from ${artist}`;
 
   const days = Math.max(0, Math.floor(Number(input.daysSinceActivity) || 0));
   const away = days >= 21 ? "the last few weeks" : "the last couple of weeks";
-  const paragraph =
+  const topics={show:"Upcoming event",release:"Music news",exclusive:"Fan exclusive"};
+  const paragraph = input.focus ?
+    topics[input.focus.kind]+" from "+artist+": "+clean(input.focus.title)+". Visit the artist page for details." :
     `${artist} kept posting over ${away} while you were away — new posts, ` +
     `points to earn, and rewards you can still unlock. One reaction counts, ` +
     `and your points are right where you left them.`;
