@@ -1,3 +1,4 @@
+import GrowthAdvisor from "@/components/growth-advisor";
 import ChallengeReport from "./challenge-report";
 import Growth from "./growth";
 import { APP_URL } from "@/lib/app-url";
@@ -17,7 +18,7 @@ const usd = (cents: number) => (cents / 100).toLocaleString("en-US",{style:"curr
 
 export default async function ArtistIntelligence({params,searchParams}:{
   params: Promise<{communityId:string}>;
-  searchParams: Promise<{days?:string;note?:string}>;
+  searchParams: Promise<{days?:string;note?:string;advisor?:string}>;
 }) {
   const ctx = await getAdminContext();
   const {communityId:slug} = await params;
@@ -58,6 +59,7 @@ export default async function ArtistIntelligence({params,searchParams}:{
           </div>)}
         </dl>}
     </header>
+    <GrowthAdvisor slug={slug} days={days} failed={(await searchParams).advisor==="failed"}/>
     {stats && <>
       <section className={panel}>
         <h2 className="font-semibold">Retention opportunities</h2>
