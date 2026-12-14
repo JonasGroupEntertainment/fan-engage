@@ -1,0 +1,32 @@
+name: Store pilot
+on:
+  pull_request:
+    paths:
+      - 'frontend/lib/store*'
+      - 'frontend/lib/pilot.ts'
+      - 'tests/store-pilot.sh'
+      - '.github/workflows/store-pilot.yml'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local_test_only
+          POSTGRES_DB: store_test
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test frontend/lib/store.test.ts tests/store-events.mjs
+      - run: bash tests/store-pilot.sh

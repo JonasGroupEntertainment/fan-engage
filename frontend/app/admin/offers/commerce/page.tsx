@@ -1,3 +1,7 @@
+import {Pilot} from "./pilot";
+import {collection,margin,channelsForOrders,type Origin} from "@/lib/pilot";
+import {createAdminClient} from "@/lib/supabase/admin";
+import {readReport} from "@/lib/read-report";
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {getAdminContext} from "@/lib/admin";
@@ -15,16 +19,22 @@ const messages:Record<string,string>={
   draft:"Draft saved privately.",closed:"Checkout is disabled.",error:"Couldn’t complete this action. Refresh and verify the record.",
   updated:"Record updated.",confirm:"Confirm shipment or admission before marking an order complete."
 };
-export default async function Commerce({searchParams}:{searchParams:Promise<{status?:string}>}){
+export default async function Commerce({searchParams}:{searchParams:Promise<{status?:string;concept?:string}>}){
   const ctx=await getAdminContext();
   const slug=ctx?.currentCommunityId;
   if(!ctx||!slug)notFound();
   await assertAdmin({communityId:slug,minRole:"admin"},ctx);
-  const {status}=await searchParams;
+  const {status,concept}=await searchParams;
+  const sample=slug==="raelynn"?collection.find(p=>p.kind===concept):undefined;
   const data=await Promise.all([catalog(slug),orders(slug)]).catch(()=>null);
   if(!data)return <p>Store unavailable. Check database setup before launching.</p>;
   const [products,rows]=data;
   const stats=products.map(p=>profit(p,rows));
+  const reserve=products.reduce((sum,p,i)=>sum+(!p.offer.active&&!stats[i].count?p.fixed_cost:0),0);
+  const db=createAdminClient();
+  const visits=rows.some(o=>o.paid_at)?await readReport<Origin>((a,b)=>db.from("fan_acquisition_visits")
+    .select("fan_id,channel,campaign,medium,visited_at",{count:"exact"}).eq("community_id",slug).not("fan_id","is",null).order("id").range(a,b)).catch(()=>null):[];
+  const channels=visits?channelsForOrders(slug,products,rows,visits):null;
   const total=(key:"gross"|"refunds"|"costs"|"net")=>stats.reduce((n,r)=>n+r[key],0);
   const cards=[["Captured",total("gross")],["Refunds",total("refunds")],["Estimated costs",total("costs")],["Projected contribution",total("net")]] as const;
   return <main className="space-y-6 text-sm text-white">
@@ -37,15 +47,23 @@ export default async function Commerce({searchParams}:{searchParams:Promise<{sta
     {status&&Object.hasOwn(messages,status)&&<p role="status">{messages[status]}</p>}
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{cards.map(([name,value])=><div className="rounded-xl border border-white/20 p-4" key={name}>{name}<p className="text-xl font-semibold">{usd(value)}</p></div>)}</div>
     <p>Captured orders include pending shipments and VIP admissions. Projection deducts refunds, estimated unit costs and fees for every paid order, and all edition setup budgets including drafts. Excludes overhead and taxes. Refunded units stay retired. Fulfilled sales are reported separately in <Link href="/admin/analytics/executive" className="underline">Executive Intelligence</Link>.</p>
-    <details className="rounded-2xl border border-white/20 p-5">
+    <p>Inactive editions without captures account for {usd(reserve)} in setup budgets. Excluding these, estimated contribution is {usd(total("net")+reserve)} · margin {margin(total("net")+reserve,total("gross")-total("refunds"))}.</p>
+    <section className="space-y-2">
+      <h2 className="text-lg font-semibold">Sales by acquisition campaign</h2>
+      <p>Original enrollment source, not the last sales click. Contribution excludes setup and marketing spend.</p>
+      {!channels?<p>Source report unavailable</p>:!channels.length?<p>No captured sales yet.</p>:channels.map(g=><p className="break-words" key={g.label}>{g.label} · {g.count} captured · {usd(g.revenue)} after refunds · {usd(g.contribution)} contribution</p>)}
+    </section>
+    {slug==="raelynn"&&<Pilot/>}
+    <details id="builder" key={sample?.kind??"blank"} open={!!sample} className="rounded-2xl border border-white/20 p-5">
       <summary className="cursor-pointer text-lg font-bold">Create a limited edition</summary>
       <form action={createDrop.bind(null,slug)} className="mt-4 grid gap-4 sm:grid-cols-2">
-        <label>Product type<select name="kind" className={field}>{kinds.map(k=><option key={k}>{k}</option>)}</select></label>
-        <label>Title<input required maxLength={100} name="title" className={field}/></label>
-        <label className="sm:col-span-2">Public description · List each bundle component on a separate line<textarea required name="contents" rows={3} maxLength={1500} className={field}/></label>
-        <label>Edition size or seats<input required name="units" type="number" min={1} max={1000000} className={field}/></label>
+        <label>Product type<select name="kind" defaultValue={sample?.kind} className={field}>{kinds.map(k=><option key={k}>{k}</option>)}</select></label>
+        <label>Title<input required maxLength={89} name="title" defaultValue={sample?.title} className={field}/></label>
+        <label className="sm:col-span-2"><input type="checkbox" name="exclusive" defaultChecked={sample?.kind==="vip"}/> Superfan purchase only · Adds a permanent [Superfan] title badge. Requires 7 active days in 90. Premium still required for physical items.</label>
+        <label className="sm:col-span-2">Public description · List each bundle component on a separate line<textarea required name="contents" defaultValue={sample?.contents} rows={3} maxLength={1500} className={field}/></label>
+        <label>Edition size or seats<input required name="units" defaultValue={sample?.units} type="number" min={1} max={1000000} className={field}/></label>
         {[["price","Price including US shipping"],["cost","Unit cost including delivery"],["fee","Estimated fees per sale"],["fixed","Setup budget"]].map(([key,title])=>
-          <label key={key}>{title} (USD)<input required name={key} type="number" step="0.01" min={key==="price"?1:0} max="999999.99" className={field}/></label>)}
+          <label key={key}>{title} (USD)<input required name={key} defaultValue={sample?sample[key as "price"|"cost"|"fee"|"fixed"]/100:undefined} type="number" step="0.01" min={key==="price"?1:0} max="999999.99" className={field}/></label>)}
         <label>Opens UTC · Blank for immediate start<input name="start" type="datetime-local" className={field}/></label>
         <label>Sales close UTC<input name="end" required type="datetime-local" className={field}/></label>
         <label>VIP event UTC<input name="event" type="datetime-local" className={field}/></label>

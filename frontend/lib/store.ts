@@ -8,13 +8,15 @@ export const physical=(kind:Kind)=>kind==="merch"||kind==="bundle";
 function cents(value:string){
   return /^\d{1,6}(\.\d{1,2})?$/.test(value)?Math.round(Number(value)*100):-1;
 }
+const badge="[Superfan] ";
+export function restricted(title:string){return title.startsWith(badge);}
 export function draft(form:FormData,now:number){
   const field=(key:string)=>String(form.get(key)??"").trim();
-  const kind=field("kind") as Kind,title=field("title"),contents=field("contents");
+  const kind=field("kind") as Kind,title=(form.get("exclusive")==="on"?badge:"")+field("title"),contents=field("contents");
   const units=Number(field("units")),price=cents(field("price")),cost=cents(field("cost")),fee=cents(field("fee")),fixed=cents(field("fixed"));
   const start=field("start")?Date.parse(field("start")+"Z"):now,end=Date.parse(field("end")+"Z");
   const event=kind==="vip"?Date.parse(field("event")+"Z"):null;
-  if(!kinds.includes(kind)||!title||title.length>100||!contents||contents.length>1500||
+  if(!kinds.includes(kind)||!field("title")||/^\[superfan\]/i.test(field("title"))||title.length>100||!contents||contents.length>1500||
     !Number.isInteger(units)||units<1||units>1000000||price<100||Math.min(cost,fee,fixed)<0||
     !(end>Math.max(start,now))||(event!==null&&!(event>=end)))return null;
   if(kind==="bundle"&&contents.split("\n").filter(l=>l.trim()).length<2)return null;
