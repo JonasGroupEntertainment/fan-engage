@@ -1,3 +1,4 @@
+import RaeLynnWelcome from "@/components/raelynn-welcome";
 import Link from "next/link";
 import { LatestStrip } from "@/components/latest-strip";
 import ArtistHubRoom from "@/components/artist-hub-room";
@@ -347,6 +348,7 @@ export default async function ArtistPage({
         </section>
       )}
 
+      {slug==="raelynn" && fan && <RaeLynnWelcome fanId={fan.id} />}
       <ArtistHubRoom artistSlug={slug} artistName={artist.name} />
 
       {/* About */}

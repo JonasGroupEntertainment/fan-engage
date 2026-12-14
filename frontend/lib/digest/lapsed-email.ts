@@ -54,7 +54,7 @@ export function lapsedSubject(firstName: string, artistName: string): string {
   const name = clean(firstName) || "there";
   const artist = clean(artistName);
   const subject = artist
-    ? `It's been a minute, ${name} — ${artist} kept going`
+    ? `${name}, visit the ${artist} community`
     : `It's been a minute, ${name}`;
   if (subject.length <= LAPSED_SUBJECT_MAX) return subject;
   return `${subject.slice(0, LAPSED_SUBJECT_MAX - 1).trimEnd()}…`;
@@ -68,16 +68,12 @@ export function buildLapsedEmail(input: LapsedEmailInput): LapsedEmailContent {
   const base = input.baseHref.replace(/\/+$/, "");
   const ctaPath = input.artistSlug ? communityPath(input.artistSlug, input.focus?.kind==="show"?"events":"community") : "/";
   const ctaHref = ctaPath === "/" ? base : `${base}${ctaPath}`;
-  const ctaLabel = input.focus?.kind==="show" ? "See upcoming events" : `See what's new from ${artist}`;
+  const ctaLabel = input.focus?.kind==="show" ? "See upcoming events" : `Visit the ${artist} community`;
 
-  const days = Math.max(0, Math.floor(Number(input.daysSinceActivity) || 0));
-  const away = days >= 21 ? "the last few weeks" : "the last couple of weeks";
   const topics={show:"Upcoming event",release:"Music news",exclusive:"Fan exclusive"};
   const paragraph = input.focus ?
     topics[input.focus.kind]+" from "+artist+": "+clean(input.focus.title)+". Visit the artist page for details." :
-    `${artist} kept posting over ${away} while you were away — new posts, ` +
-    `points to earn, and rewards you can still unlock. One reaction counts, ` +
-    `and your points are right where you left them.`;
+    `Visit the ${artist} community to catch up with other fans and explore your fan card.`;
 
   const text = [
     `Hey ${name}, it's been a minute.`,
