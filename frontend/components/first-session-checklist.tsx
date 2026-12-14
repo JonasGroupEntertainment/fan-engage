@@ -62,9 +62,11 @@ export default function FirstSessionChecklist({
     first72hStepDone(step.id, progress),
   ).length;
 
+  const nextStep = FIRST_72H_STEPS.find((step) => !first72hStepDone(step.id, progress));
+
   return (
     <section
-      className="relative overflow-hidden rounded-3xl border border-aurora/40 bg-gradient-to-br from-aurora/20 via-slate-900 to-ember/20 p-6 shadow-glass"
+      className="relative overflow-hidden rounded-3xl border border-aurora/40 bg-gradient-to-br from-aurora/20 via-slate-900 to-ember/20 p-4 sm:p-6 shadow-glass"
       aria-label={FIRST_72H_TITLE}
     >
       {variant === "home" && (
@@ -72,13 +74,13 @@ export default function FirstSessionChecklist({
           type="button"
           onClick={dismiss}
           aria-label="Dismiss first 72 hours checklist"
-          className="absolute right-4 top-4 rounded-full border border-white/20 px-2.5 py-1 text-xs text-white/60 hover:bg-white/10 hover:text-white"
+          className="absolute right-4 top-4 rounded-full border border-white/20 inline-flex min-h-11 min-w-11 items-center justify-center text-sm text-white/80 hover:bg-white/10 hover:text-white"
         >
           ✕
         </button>
       )}
 
-      <p className="text-xs uppercase tracking-[0.3em] text-white/70">
+      <p className="text-xs uppercase pr-12 tracking-[0.2em] text-white/70">
         {FIRST_72H_TITLE}
       </p>
       <h2
@@ -88,9 +90,16 @@ export default function FirstSessionChecklist({
         Your first session
       </h2>
       <p className="mt-2 max-w-xl text-sm text-white/75">{FIRST_72H_BODY}</p>
-      <p className="mt-1 text-xs text-white/50">
+      <p className="mt-3 text-xs text-white/80">
         {doneCount} of {FIRST_72H_STEPS.length} done
       </p>
+
+      <div role="progressbar" aria-label="First session progress" aria-valuenow={doneCount}
+        aria-valuemin={0} aria-valuemax={FIRST_72H_STEPS.length}
+        className="mt-2 h-2 overflow-hidden rounded-full bg-white/15">
+        <div className="h-full rounded-full bg-gradient-to-r from-fuchsia-400 to-orange-300 motion-safe:transition-all"
+          style={{ width: `${100 * doneCount / FIRST_72H_STEPS.length}%` }} />
+      </div>
 
       <ol className="mt-5 space-y-3">
         {FIRST_72H_STEPS.map((step, index) => {
@@ -112,12 +121,12 @@ export default function FirstSessionChecklist({
                 {done ? "✓" : index + 1}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">{step.title}</p>
+                <p className="text-sm font-semibold">{step.id === nextStep?.id && <span className="mr-2 inline-block rounded-full bg-white px-2 py-0.5 text-xs text-slate-950">Up next</span>}{step.title}</p>
                 <p className="mt-0.5 text-xs text-white/60">{step.description}</p>
                 {!done && (
                   <Link
                     href={step.href}
-                    className="mt-2 inline-flex rounded-full border border-white/20 px-3 py-1 text-xs font-medium text-white/80 hover:bg-white/10"
+                    className="mt-2 inline-flex min-h-11 items-center rounded-full border border-white/30 px-4 py-2 text-sm font-medium text-white hover:bg-white/10 focus-visible:outline-2"
                   >
                     {step.cta} →
                   </Link>
