@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import RewardCelebration from "@/components/reward-celebration";
 import { redeemRewardAction } from "./actions";
 import ShareButton from "@/components/share-button";
 import type { RewardShareMessages } from "@/lib/reward-share";
@@ -47,8 +48,25 @@ export function RedeemForm({
   // just closed silently on success — felt like "did anything happen?"
   const [redeemed, setRedeemed] = useState(false);
 
+  const dialog = useRef<HTMLDialogElement>(null);
+  const successTitle = useRef<HTMLHeadingElement>(null);
+  const submitting = useRef(false);
+
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    element.showModal();
+    return () => element.close();
+  }, []);
+
+  useEffect(() => {
+    if (redeemed) successTitle.current?.focus();
+  }, [redeemed]);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (submitting.current || redeemed) return;
+    submitting.current = true;
     setLoading(true);
     setError(null);
 
@@ -57,10 +75,19 @@ export function RedeemForm({
     formData.append("deliveryDetails", deliveryDetails);
     formData.append("communitySlug", artistSlug);
 
-    const result = await redeemRewardAction(formData);
+    let result: Awaited<ReturnType<typeof redeemRewardAction>>;
+    try {
+      result = await redeemRewardAction(formData);
+    } catch {
+      setError("We couldn’t confirm your redemption. Close this window and refresh the rewards page to check Your Recent Redemptions before trying again.");
+      setLoading(false);
+      submitting.current = false;
+      return;
+    }
 
     if (result.error) {
       setError(result.error);
+      submitting.current = false;
       setLoading(false);
       return;
     }
@@ -71,8 +98,18 @@ export function RedeemForm({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="glass-card w-full max-w-md rounded-2xl p-6">
+    <dialog
+      ref={dialog}
+      aria-label={redeemed ? "Redemption confirmed" : "Redeem " + rewardTitle}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (loading) return;
+        if (redeemed) onSuccess();
+        else onClose();
+      }}
+      className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-slate-950 text-white p-0 shadow-xl backdrop:bg-black/60"
+    >
+      <div className="p-5 sm:p-6">
         {redeemed ? (
           // ─── Success state ──────────────────────────────────────────
           // Big "you got it" moment with a share CTA. The notification
@@ -80,10 +117,8 @@ export function RedeemForm({
           // also sees the redemption land in their inbox; this UI just
           // closes the loop visually before they leave the page.
           <div className="text-center">
-            <div className="mx-auto mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 to-blue-500 text-3xl">
-              🎉
-            </div>
-            <h2 className="text-xl font-semibold">Redeemed!</h2>
+            <RewardCelebration />
+            <h2 ref={successTitle} tabIndex={-1} className="text-xl font-semibold outline-none">Redeemed!</h2>
             <p className="mt-1 text-sm text-white/70">
               {rewardTitle}
             </p>
@@ -114,7 +149,7 @@ export function RedeemForm({
                   setRedeemed(false);
                   onSuccess();
                 }}
-                className="text-xs text-white/60 hover:text-white"
+                className="min-h-11 w-full rounded-full px-5 py-2 text-sm font-semibold bg-white text-slate-950"
               >
                 Done
               </button>
@@ -159,14 +194,14 @@ export function RedeemForm({
                   type="button"
                   onClick={onClose}
                   disabled={loading}
-                  className="flex-1 rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-white/80 hover:bg-white/5 disabled:opacity-50"
+                  className="min-h-11 flex-1 rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-white/80 hover:bg-white/5 disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="flex-1 rounded-lg bg-gradient-to-r from-purple-500 to-blue-500 px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+                  className="min-h-11 flex-1 rounded-lg bg-gradient-to-r from-purple-500 to-blue-500 px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
                 >
                   {loading ? "Redeeming..." : "Confirm Redeem"}
                 </button>
@@ -175,6 +210,6 @@ export function RedeemForm({
           </>
         )}
       </div>
-    </div>
+    </dialog>
   );
 }
