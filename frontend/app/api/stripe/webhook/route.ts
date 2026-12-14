@@ -1,3 +1,4 @@
+import {settle,applyRefund} from "@/lib/store-stripe";
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -156,7 +157,17 @@ export async function POST(request: Request) {
   let processError: string | null = null;
   try {
     switch (event.type) {
+      case "charge.refunded":
+        await applyRefund(event.data.object as Stripe.Charge);
+        break;
+      case "checkout.session.expired":
+        if(event.data.object.metadata?.store_order)await settle(event.data.object);
+        break;
       case "checkout.session.completed":
+        if(event.data.object.metadata?.store_order){
+          await settle(event.data.object);
+          break;
+        }
         await handleCheckoutCompleted(
           event.data.object as Stripe.Checkout.Session,
           admin,

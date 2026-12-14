@@ -1,0 +1,62 @@
+"use server";
+import {redirect} from "next/navigation";
+import {createClient} from "@/lib/supabase/server";
+import {createAdminClient} from "@/lib/supabase/admin";
+import {APP_URL} from "@/lib/app-url";
+import {isUnpublishedArtistSlug} from "@/lib/artists";
+import {requirePremiumFeature} from "@/lib/entitlements";
+import {getStripe} from "@/lib/stripe";
+import {enabled,catalog,transition} from "@/lib/store-data";
+import {physical} from "@/lib/store";
+import {reconcile} from "@/lib/store-stripe";
+
+export async function buy(slug:string,product:string){
+  const path="/artists/"+encodeURIComponent(slug)+"/store";
+  const {data:{user}}=await (await createClient()).auth.getUser();
+  if(!user)redirect("/login?next="+encodeURIComponent(path));
+  if(!enabled()||isUnpublishedArtistSlug(slug))redirect(path+"?status=closed");
+  const p=(await catalog(slug)).find(r=>r.offer_id===product);
+  if(!p)redirect(path+"?status=closed");
+  const shipping=physical(p.kind);
+  if(shipping&&!(await requirePremiumFeature(user.id,slug,"merch_drops")).allowed)redirect("/premium");
+  const db=createAdminClient();
+  const {data:id,error}=await db.rpc("store_hold",{artist:slug,product,buyer:user.id});
+  if(error||!id)redirect(path+"?status=unavailable");
+  const metadata={fan_id:user.id,community_id:slug,store_order:String(id)};
+  let url:string|null=null;
+  try{
+    const checkout=await getStripe().checkout.sessions.create({
+      mode:"payment",payment_method_types:["card"],metadata,payment_intent_data:{metadata},
+      expires_at:Math.floor(Date.now()/1000)+2100,customer_email:user.email,
+      ...(shipping?{shipping_address_collection:{allowed_countries:["US"]}}:{}),
+      line_items:[{quantity:1,price_data:{currency:"usd",unit_amount:p.offer.price_cents,
+        product_data:{name:p.offer.title,description:p.contents.slice(0,450)}}}],
+      success_url:APP_URL+path+"?receipt="+id,
+      cancel_url:APP_URL+path+"?status=held"
+    },{idempotencyKey:"store-"+id});
+    await transition(slug,id,"bind",checkout.id);
+    url=checkout.url;
+  }catch{redirect(path+"?status=failed");}
+  if(!url)redirect(path+"?status=failed");
+  redirect(url);
+}
+
+export async function resume(slug:string,id:string,release:boolean){
+  const path="/artists/"+encodeURIComponent(slug)+"/store";
+  const {data:{user}}=await (await createClient()).auth.getUser();
+  if(!user)redirect("/login");
+  const {data:r}=await createAdminClient().from("store_orders").select("session_id")
+    .eq("id",id).eq("community_id",slug).eq("fan_id",user.id).eq("state","held").maybeSingle();
+  if(!r?.session_id)redirect(path);
+  let url:string|null=null;
+  try{
+    const session=await reconcile(r.session_id);
+    if(session.status==="open"){
+      if(release){
+        await getStripe().checkout.sessions.expire(r.session_id);
+        await transition(slug,id,"expire",r.session_id);
+      }else if(enabled())url=session.url;
+    }
+  }catch{redirect(path+"?status=failed");}
+  redirect(url??path);
+}

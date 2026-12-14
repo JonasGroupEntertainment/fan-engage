@@ -37,7 +37,7 @@ export async function createOfferAction(formData: FormData) {
   const pricePointsRaw = formData.get("price_points");
   const inventoryRaw = formData.get("inventory");
 
-  if (!title || !slug) return;
+  if (!title || !slug || slug.startsWith("fan-drop-")) return;
 
   const category = (CATEGORIES.includes(categoryRaw as OfferCategory)
     ? categoryRaw
@@ -77,7 +77,7 @@ export async function toggleOfferActiveAction(formData: FormData) {
     .maybeSingle();
   if (!offer) return;
   await requireCommunityAdmin(offer.community_id as string);
-  await admin.from("offers").update({ active }).eq("id", id);
+  await admin.from("offers").update({ active }).eq("id", id).not("slug","like","fan-drop-%");
 
   revalidatePath("/admin/offers");
   revalidatePath("/marketplace");

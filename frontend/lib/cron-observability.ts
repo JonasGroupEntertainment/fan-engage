@@ -54,6 +54,7 @@ export const VERCEL_CRON_JOBS = [
   "weekly-growth-advisor",
   "executive-growth",
   "reengagement-email",
+  "store-holds",
 ] as const;
 
 export type VercelCronJob = (typeof VERCEL_CRON_JOBS)[number];
