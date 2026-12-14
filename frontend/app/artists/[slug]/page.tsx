@@ -26,6 +26,7 @@ import ShareButton from "@/components/share-button";
 import InlineShareButton from "@/components/inline-share-button";
 import RsvpButton from "./rsvp-button";
 import { ExpandableEventGrid } from "./expandable-event-grid";
+import {isFoundingFanNumber,FOUNDING_FAN_CAP} from "@/lib/points/economy";
 import { viewerFoundingFanNumber, viewerManagesEventRsvps } from "@/lib/rsvp-access";
 import { evaluateRsvpWindow, rsvpWindowView } from "@/lib/rsvp-window";
 import { focalPointStyle } from "@/lib/images/focal-point";
@@ -312,6 +313,16 @@ export default async function ArtistPage({
         </section>
       )}
 
+      {isFoundingFanNumber(foundingFanNumber)?<section className="rounded-3xl border border-amber-200/30 bg-gradient-to-br from-amber-950 to-slate-950 p-6 text-amber-100">
+        <p className="text-xs uppercase tracking-widest">{artist.name} · Founding Fan</p>
+        <h2 className="my-2 text-3xl font-bold">You’re #{foundingFanNumber}</h2>
+        <p>You were here at the beginning. Your number is on your fan card.</p>
+        <Link className="mt-4 inline-block underline" href="/me/card">View your Founding Fan card →</Link>
+      </section>:!isSignedIn&&<section className="rounded-3xl border border-amber-100/20 p-6">
+        <h2 className="text-xl font-bold">Founding Fans · {artist.name}</h2>
+        <p className="my-3">The first {FOUNDING_FAN_CAP} eligible members receive a numbered Founding Fan card. If the edition is full, you can still join the community for free.</p>
+        <Link href={primaryCta.href} className="text-amber-200 underline">Create your fan profile →</Link>
+      </section>}
       {/* Campaign Unlock Goals — admin-configured in community_goals */}
       {campaignGoals.length > 0 && (
         <section className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur p-5 space-y-4">

@@ -1,3 +1,4 @@
+import {stages} from "@/lib/launch";
 import {failureMessage} from "@/lib/advisor-response";
 import {loadAdvisor} from "@/lib/growth-advisor-load";
 import {getAdminContext} from "@/lib/admin";
@@ -36,6 +37,7 @@ export default async function GrowthAdvisor({slug,portal=false,canRank=true,fail
       <h2 className="text-2xl font-bold">AI Artist Growth Advisor</h2>
       <span className="rounded-full border border-cyan-100/30 px-3 py-1 text-xs text-cyan-100">{ai?"AI ranked":"Rule-based priorities"}</span>
     </div>
+    <p className="font-semibold text-amber-200">{stages[result.stage]}{result.stage==="prelaunch"?" · Baseline only. Prepare and review drafts before launch.":""}</p>
     <p className="text-white/80">Completed week · {dates.start} to {dates.end} UTC · Compared with the week of {dates.prior}. Updates every Monday independently of dashboard filters.</p>
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {[
@@ -62,7 +64,7 @@ export default async function GrowthAdvisor({slug,portal=false,canRank=true,fail
         {failed && <p role="alert">{failureMessage(failed)} The rule-based order remains available.</p>}
         {canRank && configured && !issue && <form action={rank.bind(null,slug,portal)} className="space-y-3">
           <input type="hidden" name="days" value={days}/>
-          <p className="text-xs text-white/75">Send aggregate counts only to Anthropic to rank these actions for this week. No identities, market names, drafts or financial data are included. Nothing is published.</p>
+          <p className="text-xs text-white/75">Send lifecycle stage and aggregate counts to Anthropic to rank these actions for this week. No identities, market names, drafts or financial data are included. Nothing is published.</p>
           <button className="rounded-full bg-cyan-100 px-5 py-3 font-bold text-slate-950">Rank with AI</button>
         </form>}
       </>}

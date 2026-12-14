@@ -3,6 +3,8 @@ import Funnel from "./funnel";
 import GrowthAdvisor from "@/components/growth-advisor";
 import ChallengeReport from "./challenge-report";
 import Growth from "./growth";
+import {readPlan} from "@/lib/launch-data";
+import {canAdminCommunity as canPlanLaunch} from "@/lib/admin-authz";
 import { APP_URL } from "@/lib/app-url";
 import { resolveCityCoords } from "@/lib/geo/resolve";
 import {loadAcquisition} from "@/lib/fan-acquisition-load";
@@ -29,6 +31,7 @@ export default async function ArtistIntelligence({params,searchParams}:{
   const {data:artist} = await db.from("communities").select("display_name").eq("slug",slug).maybeSingle();
   if (!artist) notFound();
   const days = (await searchParams).days === "90" ? 90 : 30;
+  const launch=await readPlan(slug).catch(()=>null);
   const acquisition=await loadAcquisition(db,slug,days);
   const root = "/admin/analytics/" + encodeURIComponent(slug);
   const [stats, radar, brief] = await Promise.all([
@@ -61,15 +64,16 @@ export default async function ArtistIntelligence({params,searchParams}:{
           </div>)}
         </dl>}
     </header>
+    {canPlanLaunch(ctx,slug,"admin")&&<Link className="block rounded-2xl border border-amber-100/30 bg-amber-100/10 p-4 font-semibold text-amber-100" href={root+"/launch"}>Artist Launch Command Center →</Link>}
     <GrowthAdvisor slug={slug} days={days} failed={(await searchParams).advisor}/>
     {stats && <>
-      <section className={panel}>
+      {launch&&launch.stage!=="prelaunch"&&<section className={panel}>
         <h2 className="font-semibold">Retention opportunities</h2>
         <p className="mt-2 text-sm">{stats.dormant} previous earners had no qualifying points this period. {stats.dormant ?
           "Review an opt-in return invitation around a release or a live event." : "Track returning earners after the next release."}</p>
         <p className="mt-2 text-sm">{stats.joins < stats.earlierJoins ? "New member count fell. Compare signup links across artist channels." :
           "Review the first reward experience for new members."}</p>
-      </section>
+      </section>}
       <div className="grid gap-4 lg:grid-cols-2">
         <section className={panel}>
           <h2 className="font-semibold">Member purchases · Last {days} days</h2>
