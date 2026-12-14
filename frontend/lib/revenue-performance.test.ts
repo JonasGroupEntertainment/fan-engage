@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {money,demand,goals,renderBrief,nextTest,type Sales} from "./revenue-performance.ts";
-const s:Sales={sales:1250,previous:0,merch:0,tickets:1250,buyers:1,campaigns:[],markets:[]};
+import {money,offerStatus,demand,goals,renderBrief,nextTest,type Sales} from "./revenue-performance.ts";
+const s:Sales={offers:1,sales:1250,previous:0,merch:0,tickets:1250,buyers:1,campaigns:[],markets:[]};
 test("whole USD goals are bounded and stored as cents",()=>{
   assert.deepEqual(goals(["2","3","125"]),{joins:2,repeats:3,sales_cents:12500});
   for(const v of ["0","-1","2.5","1e5","100000001",null])assert.equal(goals(["2","3",v]),null);
@@ -23,4 +23,9 @@ test("brief describes source and escapes markup without combining attribution an
   assert.match(msg.text,/Rule-based priority/);
   assert.match(msg.text,/Fulfilled sales \$12.50/);
   assert.ok(msg.html.includes("&lt;Artist&gt;")&&!msg.html.includes("<Artist>"));
+});
+test("no offer is distinguished from lack of demand",()=>{
+  assert.match(offerStatus({...s,offers:0}),/No active paid offer/);
+  assert.match(nextTest({...s,offers:0}),/after launch/);
+  assert.match(offerStatus({...s,offers:null}),/could not be verified/);
 });

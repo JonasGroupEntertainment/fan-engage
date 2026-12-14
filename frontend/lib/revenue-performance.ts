@@ -1,6 +1,6 @@
 export type Campaign={campaign:string;channel:string;medium:string;visits:number;joins:number;buyers:number;cents:number;provisional:boolean};
 export type Market={market:string;members:number;active:number;buyers:number|null};
-export type Sales={sales:number;previous:number;merch:number;tickets:number;buyers:number;campaigns:Campaign[];markets:Market[]};
+export type Sales={offers:number|null;sales:number;previous:number;merch:number;tickets:number;buyers:number;campaigns:Campaign[];markets:Market[]};
 export type Goals={joins:number;repeats:number;sales_cents:number};
 export type BriefRow={name:string;joined:number;active:number;repeat:number;priority:string;ai:boolean;sales:Sales;goals:Goals|null};
 export const money=(n:number)=>(n/100).toLocaleString("en-US",{style:"currency",currency:"USD"});
@@ -18,7 +18,14 @@ export function demand(markets:Market[]){
 export function campaignLabel(c:Campaign){
   return [c.campaign,c.channel,c.medium].join(" / ");
 }
+export function offerStatus(s:Sales){
+  if(s.offers===null)return "Paid offer availability could not be verified.";
+  if(!s.offers)return "No active paid offer in the in-app catalog. Approve an offer and test checkout before evaluating sales conversion.";
+  return "Current paid offers in the catalog · "+s.offers+". Check tier and checkout eligibility before promotion.";
+}
 export function nextTest(s:Sales){
+  if(s.offers===0)return "Run a tracked signup test while preparing a paid offer. Measure sales only after launch.";
+  if(s.offers===null)return "Verify the catalog before promoting an offer.";
   const confirmed=s.campaigns.filter(c=>!c.provisional && c.cents>0).sort((a,b)=>b.cents-a.cents)[0];
   if(confirmed) return "Repeat "+campaignLabel(confirmed)+" on a comparable audience and check sales per visit.";
   if(s.campaigns.some(c=>c.joins)) return "Test one available offer after signup. Compare buyers per new member after 30 days.";
@@ -37,7 +44,7 @@ export function renderBrief(start:string,end:string,rows:BriefRow[],url:string){
       (r.ai?"AI ranked":"Rule-based")+" priority · "+r.priority,
       c?"Leading tracked placement · "+campaignLabel(c)+" · "+c.visits+" visits · "+c.joins+" joins · "+c.buyers+" buyers · "+money(c.cents)+(c.provisional?" (provisional)":""):"No tracked campaigns in the 90-day window.",
       m?"Market to investigate · "+m.market+" · "+m.members+" members · "+m.active+" active":"No market with five complete profiles.",
-      nextTest(s),""]}),
+      offerStatus(s),nextTest(s),""]}),
       "UTC weeks, current eligible memberships only. Campaign figures cover visits in the last 90 days and purchases fulfilled within 30 days of joining. They may overlap weekly sales. External sales are excluded.",
       "",url].join("\n");
   const safe=text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");

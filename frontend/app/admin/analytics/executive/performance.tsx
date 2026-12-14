@@ -3,7 +3,7 @@ import {getAdminContext} from "@/lib/admin";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {notFound,redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
-import {campaignLabel,demand,goals,money,nextTest,type Sales,type Goals} from "@/lib/revenue-performance";
+import {campaignLabel,offerStatus,demand,goals,money,nextTest,type Sales,type Goals} from "@/lib/revenue-performance";
 import {percent} from "@/lib/artist-intelligence";
 import type {Entry} from "@/lib/executive-growth";
 
@@ -39,6 +39,7 @@ export default function Performance({row,data,status}:{row:Entry;data:{sales:Sal
       {m.target?<><p>Target {m.cash?money(m.target):m.target} · {percent(m.actual,m.target)}</p>
         <progress className="w-full accent-emerald-300" aria-label={m.label} max={m.target} value={Math.min(m.target,m.actual)}/></>:<p>No target set</p>}
     </div>)}</div>
+    <p className={s.offers?"text-white/80":"rounded-xl bg-amber-200/10 p-3 text-amber-100"}>{offerStatus(s)} <Link className="underline" href="/admin/offers">Review offers</Link></p>
     <p>Prior week {money(s.previous)} · Change {money(s.sales-s.previous)} · {s.buyers} buyers · Tickets {money(s.tickets)} · Merchandise {money(s.merch)}</p>
     <p className="text-xs text-white/75">Positive cash amounts on fulfilled in-app purchases by current eligible members. Excludes points-only orders, external stores and outside box offices. Other offer types are included in the total.</p>
     {status&&<p role="status">{status==="saved"?"Targets saved.":status==="invalid"?"Enter positive whole numbers.":"Couldn’t save targets."}</p>}
