@@ -30,6 +30,7 @@ export type LandingNextEvent = {
 };
 
 export type LandingStats = {
+  rewards?: { id: string; title: string; point_cost: number }[];
   /** Community the founding-fan numbers and signup CTAs refer to. */
   communityId: string;
   activeArtists: number;
@@ -59,7 +60,7 @@ export async function getLandingStats(): Promise<LandingStats> {
   try {
     const admin = createAdminClient();
     const nowIso = new Date().toISOString();
-    const [artistsRes, eventsRes, founding, nextEventRes] = await Promise.all([
+    const [artistsRes, eventsRes, founding, rewards, nextEventRes] = await Promise.all([
       admin
         .from("artists")
         .select("slug", { count: "exact", head: true })
@@ -70,6 +71,7 @@ export async function getLandingStats(): Promise<LandingStats> {
         .eq("active", true)
         .or(`starts_at.gte.${nowIso},ends_at.gte.${nowIso}`),
       getFoundingFanClaimState(communityId),
+      publicRewards(communityId),
       admin
         .from("artist_events")
         .select("title, event_date, location, starts_at")
@@ -103,6 +105,7 @@ export async function getLandingStats(): Promise<LandingStats> {
       foundingTarget: founding.cap,
       foundingPctClaimed,
       foundingClosed: founding.closed,
+      rewards,
       nextEvent: nextRow
         ? {
             title: nextRow.title,
@@ -115,5 +118,26 @@ export async function getLandingStats(): Promise<LandingStats> {
   } catch (err) {
     console.warn("getLandingStats failed", err);
     return fallback;
+  }
+}
+
+async function publicRewards(communityId: string): Promise<{ id: string; title: string; point_cost: number }[]> {
+  try {
+    const client = createAdminClient();
+    const now = new Date().toISOString();
+    const { data, error } = await client.from("rewards_catalog")
+      .select("id,title,point_cost")
+      .eq("community_id", communityId)
+      .eq("active", true)
+      .eq("in_app_only", false)
+      .is("requires_tier", null)
+      .or("stock.is.null,stock.gt.0")
+      .or(`drops_at.is.null,drops_at.lte.${now}`)
+      .or(`expires_at.is.null,expires_at.gt.${now}`)
+      .order("point_cost", { ascending: true })
+      .limit(3);
+    return error ? [] : data ?? [];
+  } catch {
+    return [];
   }
 }

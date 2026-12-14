@@ -7,21 +7,19 @@ const SAMPLE_POINTS = 100;
 const SILVER_POINTS = TIER_MIN_POINTS.silver;
 const SAMPLE_PROGRESS_PCT = Math.round((SAMPLE_POINTS / SILVER_POINTS) * 100);
 
-const SAMPLE_REWARDS = [
-  { icon: "trophy", label: "Phone Wallpaper", pts: "250 pts" },
-  { icon: "ticket", label: "Lyric Wallpaper", pts: "500 pts" },
-  { icon: "handshake", label: "Fan Spotlight", pts: "1,000 pts" },
-] as const;
+
 
 /**
  * Phone mockup of the fan profile for the signed-out landing. Always
  * labeled "Sample preview" so it never reads as a real fan's account.
  */
 export default function FanProfilePhone({
+  rewards = [],
   foundingSpotsRemaining,
   foundingTarget,
   foundingClosed,
 }: {
+  rewards?: { id: string; title: string; point_cost: number }[];
   foundingSpotsRemaining: number;
   foundingTarget: number;
   foundingClosed: boolean;
@@ -71,7 +69,7 @@ export default function FanProfilePhone({
               </span>
               <div>
                 <p className="text-sm font-semibold text-white">Your fan profile</p>
-                <p className="text-xs text-white/55">Following RaeLynn</p>
+                <p className="text-xs text-white/55">Artist community</p>
               </div>
             </div>
 
@@ -111,18 +109,19 @@ export default function FanProfilePhone({
             )}
 
             <p className="mt-5 text-[10px] uppercase tracking-widest text-white/50">
-              Rewards to unlock
+              {rewards.length ? "Rewards to unlock" : "Your next step"}
             </p>
             <div className="mt-2 space-y-2">
-              {SAMPLE_REWARDS.map((r) => (
+              {!rewards.length && <p className="text-sm text-white/80">Follow an artist to see new drops and events.</p>}
+              {rewards.map((r) => (
                 <div
-                  key={r.label}
+                  key={r.id}
                   className="flex items-center justify-between rounded-xl bg-black/35 px-3 py-2 text-xs"
                 >
                   <span className="flex items-center gap-2">
-                    <Icon name={r.icon} size={16} /> {r.label}
+                    <Icon name="trophy" size={16} /> <span className="line-clamp-2 break-words">{r.title}</span>
                   </span>
-                  <span className="text-emerald-300">{r.pts}</span>
+                  <span className="shrink-0 pl-2 text-emerald-300">{r.point_cost.toLocaleString("en-US")} pts</span>
                 </div>
               ))}
             </div>
