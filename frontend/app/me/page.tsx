@@ -33,7 +33,7 @@ export default async function MeIndexPage() {
         <Row
           href="/me/profile"
           title="Edit profile"
-          body="Update your display name, city, and avatar."
+          body="Add your city and state to help artists plan shows near you. Location is optional."
         />
         <Row
           href="/inbox"

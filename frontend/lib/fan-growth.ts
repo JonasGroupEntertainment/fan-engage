@@ -19,3 +19,18 @@ export function sources(rows:Visit[]){
   }
   return [...groups.values()].sort((a,b)=>b.joins-a.joins||b.visits-a.visits);
 }
+
+const actions=new Set(["daily_checkin","challenge","event_rsvp","daily_drop","referral","social_share"]);
+export function journey(events:{source:string;created_at:string}[],now:number){
+  const dates=new Set<string>();
+  for(const e of events){
+    const time=Date.parse(e.created_at);
+    if(actions.has(e.source) && time>=now-90*86400000 && time<now)
+      dates.add(new Date(time).toISOString().slice(0,10));
+  }
+  const days=dates.size;
+  const steps=[{at:0,name:"Newcomer"},{at:1,name:"Participant"},{at:3,name:"Regular"},{at:7,name:"Superfan"}];
+  const next=steps.find(s=>s.at>days);
+  const stage=steps.filter(s=>s.at<=days).pop()!.name;
+  return {days,stage,next};
+}
