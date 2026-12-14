@@ -1,8 +1,7 @@
 import Growth from "./growth";
 import { APP_URL } from "@/lib/app-url";
 import { resolveCityCoords } from "@/lib/geo/resolve";
-import { readReport } from "@/lib/read-report";
-import { sources,type Visit } from "@/lib/fan-growth";
+import {loadAcquisition} from "@/lib/fan-acquisition-load";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAdminContext } from "@/lib/admin";
@@ -26,9 +25,7 @@ export default async function ArtistIntelligence({params,searchParams}:{
   const {data:artist} = await db.from("communities").select("display_name").eq("slug",slug).maybeSingle();
   if (!artist) notFound();
   const days = (await searchParams).days === "90" ? 90 : 30;
-  const visits=await readReport<Visit>((from,to)=>db.from("fan_acquisition_visits")
-    .select("channel,campaign,medium,fan_id",{count:"exact"}).eq("community_id",slug)
-    .gte("visited_at",new Date(Date.now()-days*86400000).toISOString()).order("id").range(from,to)).catch(()=>null);
+  const acquisition=await loadAcquisition(db,slug,days);
   const root = "/admin/analytics/" + encodeURIComponent(slug);
   const [stats, radar, brief] = await Promise.all([
     loadArtistIntelligence(db,slug,days).catch(()=>null),
@@ -105,7 +102,7 @@ export default async function ArtistIntelligence({params,searchParams}:{
           <li key={i} className="mt-3 text-sm"><strong>{action.title}</strong><p>{action.why}</p></li>)}</ol>
       </> : <p className="mt-2 text-sm">No saved artist brief available. No new requests or messages were sent.</p>}
     </section>
-    <Growth slug={slug} base={APP_URL} days={days} rows={visits?sources(visits):null}
+    <Growth slug={slug} base={APP_URL} days={days} rows={acquisition}
       markets={stats?.tour.map(m=>{
         const i=m.name.lastIndexOf(", ");
         const point=resolveCityCoords(m.name.slice(0,i),m.name.slice(i+2));

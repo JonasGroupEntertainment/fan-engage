@@ -278,7 +278,7 @@ export default async function RootLayout({
         {children}
         <Footer />
         {/* Phones, signed-in fans only: Home, Card, Rewards, Artists. */}
-        {user && (await sourceCookies()).has("fan_source") && <FanSource />}
+        {(await sourceCookies()).has("fan_source") && <FanSource />}
         {user && <MobileTabBar />}
         <CookieBanner />
         <InstallPrompt />
