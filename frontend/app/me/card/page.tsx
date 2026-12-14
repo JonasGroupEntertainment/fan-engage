@@ -1,3 +1,4 @@
+import {createAdminClient} from "@/lib/supabase/admin";
 import {journey} from "@/lib/fan-growth";
 import {readReport} from "@/lib/read-report";
 import {communityPath} from "@/lib/community-default";
@@ -61,6 +62,11 @@ export default async function FanCardPage() {
     supabase.from("points_ledger").select("community_id,source,created_at",{count:"exact"})
       .eq("fan_id",user.id).gt("delta",0).gte("created_at",new Date(+today-90*86400000).toISOString())
       .lt("created_at",today.toISOString()).order("id").range(from,to)).catch(()=>null);
+  const votes=await readReport<{community_id:string;created_at:string}>((from,to)=>
+    createAdminClient().from("artist_daily_votes").select("community_id,created_at",{count:"exact"})
+      .eq("fan_id",user.id).gte("created_at",new Date(+today-90*86400000).toISOString())
+      .lt("created_at",today.toISOString()).order("community_id").order("vote_day").range(from,to)).catch(()=>null);
+  if(activity && votes) activity.push(...votes.map(v=>({...v,source:"fan_vote"})));
   const passes = (memberships.data ?? []).flatMap((membership) => {
     const artist = artists.data?.find((a) => a.slug === membership.community_id);
     if (!artist || isUnpublishedArtistSlug(artist.slug)) return [];
@@ -145,8 +151,8 @@ export default async function FanCardPage() {
       )}
       <section className="space-y-4 rounded-3xl border border-white/15 bg-gradient-to-br from-indigo-950 to-black/30 p-5">
         <h2 className="text-xl font-bold">Your superfan journey</h2>
-        <p className="text-sm text-white/75">Last 90 days · Each UTC day with a check-in, challenge, RSVP, drop, referral or share earning points counts once. This private progress resets gradually and does not change your paid tier or points.</p>
-        {!activity ? <p>Progress temporarily unavailable.</p> : !memberships.data?.length ?
+        <p className="text-sm text-white/75">Last 90 days · Each UTC day with a daily fan vote or a check-in, challenge, RSVP, drop, referral or share earning points counts once. This private progress resets gradually and does not change your paid tier or points.</p>
+        {!activity || !votes ? <p>Progress temporarily unavailable.</p> : !memberships.data?.length ?
           <Link className="underline" href="/artists">Find your first artist</Link> :
           memberships.data.map(m=>{
             const artist=artists.data?.find(a=>a.slug===m.community_id);
@@ -158,7 +164,7 @@ export default async function FanCardPage() {
               <p className="text-sm">{days} active {days===1?"day":"days"} · {next?
                 (next.at-days)+" more to reach "+next.name : "Superfan milestone reached! Explore your rewards."}</p>
               <div className="flex flex-wrap gap-4 text-sm text-cyan-200 underline">
-                <Link href={communityPath(artist.slug,"community")}>Join a challenge</Link>
+                <Link href={communityPath(artist.slug)+"/challenges"}>Play daily challenges</Link>
                 <Link href={communityPath(artist.slug,"events")}>See events</Link>
                 <Link href={communityPath(artist.slug,"rewards")}>View rewards</Link>
               </div>

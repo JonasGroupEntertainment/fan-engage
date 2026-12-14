@@ -20,7 +20,7 @@ export function sources(rows:Visit[]){
   return [...groups.values()].sort((a,b)=>b.joins-a.joins||b.visits-a.visits);
 }
 
-const actions=new Set(["daily_checkin","challenge","event_rsvp","daily_drop","referral","social_share"]);
+const actions=new Set(["fan_vote","daily_checkin","challenge","event_rsvp","daily_drop","referral","social_share"]);
 export function journey(events:{source:string;created_at:string}[],now:number){
   const dates=new Set<string>();
   for(const e of events){

@@ -147,6 +147,11 @@ export default async function ArtistCommunityPage({
     <main className="mx-auto max-w-3xl space-y-6 px-6 py-10">
       {/* "+10 pts · 1,569 to Gold" after reactions, replies, votes, entries, posts. */}
       <PointsToastHost />
+      {fan && <Link href={"/artists/"+encodeURIComponent(slug)+"/challenges"}
+        className="block rounded-2xl border border-amber-200/25 bg-gradient-to-r from-purple-950 to-indigo-950 p-5 text-white">
+        <strong className="text-lg">Daily fan vote · Play now →</strong>
+        <p className="mt-1 text-sm text-white/80">Members can vote on three days this week to unlock a collectible. No points required.</p>
+      </Link>}
 
       {fan?.id && (
         <PickedForYou fanId={fan.id} artistSlug={slug} />
