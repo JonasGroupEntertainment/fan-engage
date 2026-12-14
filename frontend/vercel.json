@@ -1,6 +1,10 @@
 {
   "crons": [
     {
+      "path": "/api/cron/weekly-growth-advisor",
+      "schedule": "30 12 * * 1"
+    },
+    {
       "path": "/api/cron/send-event-reminders",
       "schedule": "*/15 * * * *"
     },

@@ -1,3 +1,4 @@
+import GrowthAdvisor from "@/components/growth-advisor";
 import { redirect } from "next/navigation";
 import { getPortalContext, roleAtLeast } from "@/lib/artist-portal/access";
 import { getLatestBrief, generateBrief } from "@/lib/copilot/generate";
@@ -5,7 +6,7 @@ import { refreshBriefAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function CopilotPage() {
+export default async function CopilotPage({searchParams}:{searchParams:Promise<{advisor?:string}>}) {
   const ctx = await getPortalContext();
   if (!ctx) redirect("/login?next=/artist-portal/copilot");
   if (!roleAtLeast(ctx.role, "viewer")) redirect("/artist-portal");
@@ -51,6 +52,8 @@ export default async function CopilotPage() {
           )}
         </div>
       </div>
+
+      <GrowthAdvisor slug={ctx.communityId} portal canRank={roleAtLeast(ctx.role,"editor")} failed={(await searchParams).advisor==="failed"}/>
 
       <div className="rounded-2xl border border-aurora/30 bg-aurora/10 px-5 py-4">
         <p className="text-lg font-semibold text-white">{brief.headline}</p>
