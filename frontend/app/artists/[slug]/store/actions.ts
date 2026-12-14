@@ -1,4 +1,8 @@
 "use server";
+import {phase} from "@/lib/demand";
+import {memberAccess} from "@/lib/demand-data";
+import {kinds} from "@/lib/store";
+import {revalidatePath} from "next/cache";
 import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import {createAdminClient} from "@/lib/supabase/admin";
@@ -18,7 +22,9 @@ export async function buy(slug:string,product:string){
   if(!enabled()||isUnpublishedArtistSlug(slug))redirect(path+"?status=closed");
   const p=(await catalog(slug)).find(r=>r.offer_id===product);
   if(!p)redirect(path+"?status=closed");
-  if(restricted(p.offer.title)&&!await superfan(slug,user.id).catch(()=>false))redirect(path+"?status=closed");
+  const state=phase(p,Date.now());
+  if(state!=="early"&&state!=="open")redirect(path+"?status=closed");
+  if((state==="early"||restricted(p.offer.title))&&!await superfan(slug,user.id).catch(()=>false))redirect(path+"?status=closed");
   const shipping=physical(p.kind);
   if(shipping&&!(await requirePremiumFeature(user.id,slug,"merch_drops")).allowed)redirect("/premium");
   const db=createAdminClient();
@@ -61,4 +67,21 @@ export async function resume(slug:string,id:string,release:boolean){
     }
   }catch{redirect(path+"?status=failed");}
   redirect(url??path);
+}
+
+export async function saveInterest(slug:string,target:string,add:boolean){
+ const path="/artists/"+encodeURIComponent(slug)+"/store";
+ const {data:{user}}=await (await createClient()).auth.getUser();
+ if(!user)redirect("/login");
+ if(isUnpublishedArtistSlug(slug)||!await memberAccess(slug,user.id))redirect(path+"?status=closed");
+ if(add&&!kinds.some(k=>k===target)){
+ const p=(await catalog(slug)).find(p=>p.offer_id===target);
+ if(!p||phase(p,Date.now())==="hidden"||(physical(p.kind)&&!(await requirePremiumFeature(user.id,slug,"merch_drops")).allowed))redirect(path+"?status=closed");
+ }
+ const db=createAdminClient();
+ const row={community_id:slug,fan_id:user.id,target};
+ const {error}=add?await db.from("store_interest").insert(row):await db.from("store_interest").delete().match(row);
+ if(error&&!(add&&error.code==="23505"))redirect(path+"?status=interest");
+ revalidatePath(path);
+ revalidatePath("/artists/"+encodeURIComponent(slug)+"/rewards");
 }

@@ -1,3 +1,4 @@
+import {alerts} from "@/lib/demand-data";
 import StoreLink from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { isUnpublishedArtistSlug } from "@/lib/artists";
@@ -77,6 +78,7 @@ export default async function RewardsPage({
     getFanPoints(user.id, slug),
     getViewerEntitlement(slug),
   ]);
+  const drops=await alerts(slug,user.id).catch(()=>0);
   const canRedeem = canUsePremiumFeature("rewards_redeem", entitlement);
   // What each card's share buttons send. A reward is named, and its own
   // share page linked, only when it may be shown publicly (the wallpapers).
@@ -90,7 +92,7 @@ export default async function RewardsPage({
           <h1 className="text-3xl font-bold" style={{ fontFamily: "var(--font-display)" }}>
             Rewards · {artist.name}
           </h1>
-          <StoreLink className="my-3 inline-block rounded-full border border-amber-100/40 px-4 py-2 text-amber-100" href={"/artists/"+encodeURIComponent(slug)+"/store"}>Fan store and purchases →</StoreLink>
+          <StoreLink className="my-3 inline-block rounded-full border border-amber-100/40 px-4 py-2 text-amber-100" href={"/artists/"+encodeURIComponent(slug)+"/store"}>{drops?drops+" followed releases available · Shop now →":"Fan store and purchases →"}</StoreLink>
           <p className="mt-2 mb-8 text-sm text-white/60">Spend your points on exclusive perks from {artist.name}.</p>
           <MarketplaceEmptyState scopeName={artist.name} />
         </div>
@@ -108,7 +110,7 @@ export default async function RewardsPage({
           <h1 className="text-3xl font-bold" style={{ fontFamily: "var(--font-display)" }}>
             Rewards · {artist.name}
           </h1>
-          <StoreLink className="my-3 inline-block rounded-full border border-amber-100/40 px-4 py-2 text-amber-100" href={"/artists/"+encodeURIComponent(slug)+"/store"}>Fan store and purchases →</StoreLink>
+          <StoreLink className="my-3 inline-block rounded-full border border-amber-100/40 px-4 py-2 text-amber-100" href={"/artists/"+encodeURIComponent(slug)+"/store"}>{drops?drops+" followed releases available · Shop now →":"Fan store and purchases →"}</StoreLink>
           <p className="mt-2 text-sm text-white/60">Spend your points on exclusive perks from {artist.name}</p>
         </div>
 

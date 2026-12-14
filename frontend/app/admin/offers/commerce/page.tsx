@@ -1,3 +1,5 @@
+import {Planning,Follows} from "./demand";
+import {interests} from "@/lib/demand-data";
 import {Pilot} from "./pilot";
 import {collection,margin,channelsForOrders,type Origin} from "@/lib/pilot";
 import {createAdminClient} from "@/lib/supabase/admin";
@@ -14,6 +16,7 @@ export const dynamic="force-dynamic";
 const field="mt-1 block w-full rounded-xl bg-slate-950 p-3 text-white";
 const button="rounded-full bg-amber-200 px-4 py-2 font-bold text-black disabled:opacity-40";
 const messages:Record<string,string>={
+  photo:"Use a JPEG, PNG or WebP up to 750 KB and no more than four images.",window:"Superfan early access needs a selling window longer than 24 hours.",
   invalid:"Check dates, prices and inventory. Bundles need at least two lines. VIP requires instructions and an event after sales close.",
   asset:"Upload a valid PDF up to 750 KB. Verify the private bucket is available.",
   draft:"Draft saved privately.",closed:"Checkout is disabled.",error:"Couldn’t complete this action. Refresh and verify the record.",
@@ -29,6 +32,7 @@ export default async function Commerce({searchParams}:{searchParams:Promise<{sta
   const data=await Promise.all([catalog(slug),orders(slug)]).catch(()=>null);
   if(!data)return <p>Store unavailable. Check database setup before launching.</p>;
   const [products,rows]=data;
+  const signals=await interests(slug).catch(()=>null);
   const stats=products.map(p=>profit(p,rows));
   const reserve=products.reduce((sum,p,i)=>sum+(!p.offer.active&&!stats[i].count?p.fixed_cost:0),0);
   const db=createAdminClient();
@@ -53,6 +57,7 @@ export default async function Commerce({searchParams}:{searchParams:Promise<{sta
       <p>Original enrollment source, not the last sales click. Contribution excludes setup and marketing spend.</p>
       {!channels?<p>Source report unavailable</p>:!channels.length?<p>No captured sales yet.</p>:channels.map(g=><p className="break-words" key={g.label}>{g.label} · {g.count} captured · {usd(g.revenue)} after refunds · {usd(g.contribution)} contribution</p>)}
     </section>
+    <Follows signals={signals}/>
     {slug==="raelynn"&&<Pilot/>}
     <details id="builder" key={sample?.kind??"blank"} open={!!sample} className="rounded-2xl border border-white/20 p-5">
       <summary className="cursor-pointer text-lg font-bold">Create a limited edition</summary>
@@ -84,6 +89,7 @@ export default async function Commerce({searchParams}:{searchParams:Promise<{sta
         <p className="whitespace-pre-wrap">{p.contents}</p>
         <p>{o.inventory} remaining / {p.units} · {held} held · {a.count} paid including refunds</p>
         <p>Captured {usd(a.gross)} · Refunds {usd(a.refunds)} · Costs {usd(a.costs)} · Contribution {usd(a.net)}</p>
+        <Planning p={p} rows={rows} signals={signals}/>
         <form action={publication.bind(null,slug,o.id,!o.active)}><button disabled={!enabled()&&!o.active} className={button}>{o.active?"Pause sales":"Publish edition"}</button></form>
       </article>;
     })}

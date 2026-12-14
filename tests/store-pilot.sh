@@ -22,7 +22,20 @@ insert into artists values ('test',true);
 insert into fans(id) values(gen_random_uuid()),(gen_random_uuid());
 insert into fan_community_memberships select 'test',id,'active' from fans;
 \i supabase/migrations/20261214180210_artist_store_editions.sql
+\i supabase/migrations/20261214190500_store_demand.sql
+insert into store_interest select 'test',id,'digital',now() from fans;
+do $$ begin
+ if has_table_privilege('authenticated','store_interest','select') or has_table_privilege('anon','store_interest','insert') then raise exception 'interest exposed'; end if;
+ if (select public from storage.buckets where id='store-gallery') then raise exception 'public gallery'; end if;
+ begin
+ insert into store_interest select 'test',id,'digital',now() from fans;
+ raise exception 'duplicate accepted';
+ exception when unique_violation then null; end;
+end $$;
 select store_draft('test','{"title":"Test","kind":"digital","contents":"Test","price":900,"units":1,"cost":0,"fee":60,"fixed":0,"delivery":"test/demo.pdf","start":"2020-01-01","end":"2099-01-01"}');
+do $$ begin
+ if exists(select 1 from store_editions where early_access or preview_visible or cardinality(photos)>0) then raise exception 'unsafe defaults'; end if;
+end $$;
 update offers set active=true;
 SQL
 hold() { db -c "select store_hold('test',(select id from offers),(select id from fans order by id offset $1 limit 1))"; }

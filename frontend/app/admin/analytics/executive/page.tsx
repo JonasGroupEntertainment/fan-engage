@@ -1,3 +1,4 @@
+import StoreReport from "./store-report";
 import {revenue} from "@/lib/revenue-load";
 import Performance from "./performance";
 import Link from "next/link";
@@ -88,5 +89,6 @@ export default async function Executive({searchParams}:{searchParams:Promise<{ta
         <Link href={detail(r.slug)} className="inline-block text-sm text-cyan-100 underline">Review actions and drafts →</Link>
       </article>)}</div>
     </>}
+  {ctx.isSuperAdmin&&<StoreReport artists={artists}/> }
   </main>;
 }

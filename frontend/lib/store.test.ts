@@ -58,3 +58,36 @@ test("sale closes at deadline and all concepts have positive illustrative contri
  assert.equal(collection.length,3);
  for(const p of collection)assert.ok((p.price-p.cost-p.fee)*p.units>p.fixed);
 });
+
+import {phase,day,priority,outlook,type Edition} from "./demand.ts";
+const edition={community_id:"a",offer_id:"id",kind:"digital",cost:100,fee:50,fixed_cost:500,early_access:true,preview_visible:false,offer:{active:true,starts_at:new Date(now).toISOString(),ends_at:new Date(now+2*day).toISOString(),inventory:1,price_cents:1000}} as Edition;
+test("preview is opt-in, early sales end exactly at 24h and close at deadline",()=>{
+ const draft={...edition,offer:{...edition.offer,active:false}};
+ assert.equal(phase(draft,now),"hidden");
+ assert.equal(phase({...draft,preview_visible:true},now),"preview");
+ assert.equal(phase(edition,now-1),"upcoming");
+ assert.equal(phase(edition,now),"early");
+ assert.equal(phase(edition,now+day),"open");
+ assert.equal(phase({...edition,early_access:false},now),"open");
+ assert.equal(phase(edition,now+2*day),"hidden");
+});
+test("explicit wishlist saves outrank follows, past purchases and inferred interest",()=>{
+ const past=new Set(["digital"]);
+ assert.equal(priority(edition,new Set(["id"]),past,true),4);
+ assert.equal(priority(edition,new Set(["digital"]),past,true),3);
+ assert.equal(priority(edition,new Set(),past,true),2);
+ assert.equal(priority(edition,new Set(),new Set(),true),1);
+ assert.equal(priority(edition,new Set(),new Set(),false),0);
+});
+test("forecast caps stock, excludes captured and refunded fans, and separates artists",()=>{
+ const signals=Array.from({length:10},(_,i)=>({fan_id:String(i),community_id:"a",target:"id"}));
+ const paid={offer_id:"id",community_id:"a",paid_at:"now",amount:1000,refund:100,fan_id:"0"} as Order;
+ const r=outlook(edition,[...signals,signals[0],{...signals[0],fan_id:"other",community_id:"b"}],[paid,{...paid,fan_id:"1",refund:1000},{...paid,community_id:"b"}],now);
+ assert.equal(r.saved,10);
+ assert.equal(r.converted,1);
+ assert.equal(r.remaining,8);
+ assert.equal(r.gross,900);
+ assert.equal(r.contribution,100);
+ assert.deepEqual(r.scenarios[1],{rate:25,units:1,revenue:1000,gain:850});
+ assert.equal(outlook(edition,signals,[],now+2*day).scenarios[1].revenue,0);
+});
