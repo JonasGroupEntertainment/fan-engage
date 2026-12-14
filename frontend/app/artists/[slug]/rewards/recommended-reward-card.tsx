@@ -7,7 +7,7 @@
  * page knows to skip the card on the next render of this session).
  */
 
-import Image from "next/image";
+import RewardCover from "@/components/reward-cover";
 import Link from "next/link";
 import type { RecommendedReward } from "@/lib/recs";
 import { reasonCopy } from "@/lib/recs";
@@ -28,22 +28,9 @@ export default function RecommendedRewardCard({
     >
       <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:gap-6">
         {/* Image */}
-        {reward.image_url ? (
-          <div className="relative h-32 w-full overflow-hidden rounded-xl sm:h-28 sm:w-40 sm:flex-shrink-0">
-            {/* Using <img> rather than Image to avoid configuring more
-                remote patterns just for the hero card. Image is small. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={reward.image_url}
-              alt=""
-              className="h-full w-full object-cover"
-            />
-          </div>
-        ) : (
-          <div className="flex h-32 w-full items-center justify-center rounded-xl bg-black/30 text-3xl sm:h-28 sm:w-40 sm:flex-shrink-0">
-            🎁
-          </div>
-        )}
+        <div className="w-full sm:w-40 sm:shrink-0">
+          <RewardCover title={reward.title} url={reward.image_url ?? null} />
+        </div>
 
         {/* Body */}
         <div className="flex-1 min-w-0">
@@ -91,6 +78,4 @@ export default function RecommendedRewardCard({
   );
 }
 
-// Suppress unused-import warning for Image; we left the import in place
-// in case we later switch to next/image after configuring remote patterns.
-void Image;
+

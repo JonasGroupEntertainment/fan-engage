@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import DropCountdown from "@/components/drop-countdown";
-import Image from "next/image";
+import RewardCover from "@/components/reward-cover";
+import { useRewardWindow } from "@/components/reward-window";
+import { useRouter } from "next/navigation";
 import { RedeemForm } from "./redeem-form";
 import type { RewardShareMessages } from "@/lib/reward-share";
 import InlineShareButton from "@/components/inline-share-button";
@@ -43,34 +45,45 @@ export default function RewardCardWithForm({
   fanPoints = 0,
   canRedeem = false,
 }: RewardCardProps) {
+  const router = useRouter();
+  const unavailable = useRewardWindow(reward);
   const [showForm, setShowForm] = useState(false);
   const merchDrop = isMerchDropReward(reward);
 
   return (
     <>
       <div className="glass-card group overflow-hidden rounded-2xl p-4 transition hover:border-white/20">
-        {reward.image_url && (
-          <div className="relative mb-3 h-32 w-full overflow-hidden rounded-lg bg-black/20">
-            <Image
-              src={reward.image_url}
-              alt={reward.title}
-              fill
-              className="object-cover"
-            />
-          </div>
-        )}
+        <div className="mb-4">
+          <RewardCover title={reward.title} url={reward.image_url} />
+        </div>
 
         <DropCountdown reward={reward} className="mb-2" />
-        <h3 className="line-clamp-2 text-sm font-semibold">{reward.title}</h3>
+        <h3 className="text-lg leading-snug font-semibold">{reward.title}</h3>
 
         {reward.description && (
-          <p className="mt-1 line-clamp-2 text-xs text-white/60">{reward.description}</p>
+          <p className="mt-1 text-sm text-white/60">{reward.description}</p>
         )}
 
         <div className="mt-3 flex items-baseline gap-2">
           <span className="text-2xl font-bold text-white">{reward.point_cost.toLocaleString()}</span>
           <span className="text-xs text-white/60">pts</span>
         </div>
+
+        {reward.point_cost > 0 && (
+          <div className="mt-3">
+            <div className="mb-1.5 flex flex-wrap justify-between gap-1 text-xs text-white/80">
+              <span>{fanPoints >= reward.point_cost ? "Points goal met" : "Points toward this reward"}</span>
+              <span>{Math.max(0, fanPoints).toLocaleString("en-US")} / {reward.point_cost.toLocaleString("en-US")}</span>
+            </div>
+            <div role="progressbar" aria-label={`Points toward ${reward.title}`}
+              aria-valuemin={0} aria-valuemax={reward.point_cost}
+              aria-valuenow={Math.min(reward.point_cost, Math.max(0, fanPoints))}
+              className="h-2 overflow-hidden rounded-full bg-white/15">
+              <div className="h-full rounded-full bg-gradient-to-r from-fuchsia-400 to-orange-300"
+                style={{ width: `${Math.min(100, Math.max(0, fanPoints * 100 / reward.point_cost))}%` }} />
+            </div>
+          </div>
+        )}
 
         {reward.requires_tier && (
           <div className="mt-2 inline-flex rounded-full bg-amber-500/20 px-2 py-1 text-xs uppercase tracking-wide text-amber-300">
@@ -83,11 +96,13 @@ export default function RewardCardWithForm({
           </div>
         )}
 
-        {reward.stock !== null && (
+        {!unavailable && reward.stock !== null && (
           <p className="mt-2 text-xs text-white/50">Only {reward.stock} left</p>
         )}
 
-        {!canRedeem ? (
+        {unavailable ? (
+          <p role="status" className="mt-4 rounded-xl bg-white/10 text-white px-4 py-3 text-center text-sm font-semibold">{unavailable}</p>
+        ) : !canRedeem ? (
           <div className="mt-4 space-y-2">
             <p className="text-center text-xs text-white/60">
               {PREMIUM_CTA.unlock}
@@ -97,7 +112,7 @@ export default function RewardCardWithForm({
         ) : fanPoints >= reward.point_cost ? (
           <button
             onClick={() => setShowForm(true)}
-            className="mt-4 w-full rounded-lg bg-gradient-to-r from-purple-500 to-blue-500 px-3 py-2 text-xs font-medium text-white hover:opacity-90"
+            className="mt-4 min-h-11 w-full rounded-xl bg-gradient-to-r from-purple-500 to-blue-500 px-3 py-2 text-xs font-medium text-white hover:opacity-90"
           >
             Redeem →
           </button>
@@ -136,7 +151,7 @@ export default function RewardCardWithForm({
           fanHandle={fanHandle ?? null}
           onSuccess={() => {
             setShowForm(false);
-            // TODO: trigger toast/refresh
+            router.refresh();
           }}
           onClose={() => setShowForm(false)}
         />
