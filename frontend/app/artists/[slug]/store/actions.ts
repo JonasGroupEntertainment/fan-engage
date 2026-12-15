@@ -97,7 +97,8 @@ export async function saveInterest(slug:string,target:string,add:boolean){
  if(isUnpublishedArtistSlug(slug)||!await memberAccess(slug,user.id))redirect(path+"?status=closed");
  if(add&&!kinds.some(k=>k===target)){
  const p=(await catalog(slug)).find(p=>p.offer_id===target);
- if(!p||phase(p,Date.now())==="hidden"||(physical(p.kind)&&!(await requirePremiumFeature(user.id,slug,"merch_drops")).allowed))redirect(path+"?status=closed");
+ if(!p||phase(p,Date.now())==="hidden"||
+   (physical(p.kind)&&!(await requirePremiumFeature(user.id,slug,"merch_drops")).allowed))redirect(path+"?status=closed");
  }
  const db=createAdminClient();
  const row={community_id:slug,fan_id:user.id,target};
