@@ -2,6 +2,7 @@
 -- Run only together with the app version that reads the title prefix.
 
 drop function public.store_publish(text,uuid);
+alter table public.store_editions drop column first_published_at;
 
 -- Put the "[Superfan] " prefix back on restricted products before the
 -- column that records the restriction is dropped.

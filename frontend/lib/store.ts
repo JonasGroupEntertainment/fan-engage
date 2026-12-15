@@ -1,7 +1,7 @@
 import { isoInstantToMs } from "./dates/iso-instant.ts";
 export const kinds=["merch","bundle","digital","vip"] as const;
 export type Kind=typeof kinds[number];
-export type Product={photos:string[];early_access:boolean;superfan_only:boolean;preview_visible:boolean;offer_id:string;community_id:string;kind:Kind;units:number;cost:number;fee:number;fixed_cost:number;contents:string;delivery:string;event_at:string|null};
+export type Product={photos:string[];early_access:boolean;superfan_only:boolean;first_published_at:string|null;preview_visible:boolean;offer_id:string;community_id:string;kind:Kind;units:number;cost:number;fee:number;fixed_cost:number;contents:string;delivery:string;event_at:string|null};
 export type Offer={id:string;title:string;price_cents:number;inventory:number;active:boolean;starts_at:string;ends_at:string};
 export type Order={id:string;offer_id:string;community_id:string;fan_id:string;amount:number;refund:number;state:"held"|"paid"|"fulfilled"|"refunded"|"expired";created_at:string;paid_at:string|null;session_id:string|null;intent:string|null;delivered_at:string|null};
 export const usd=(cents:number)=>(cents/100).toLocaleString("en-US",{style:"currency",currency:"USD"});

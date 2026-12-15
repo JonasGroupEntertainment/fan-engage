@@ -29,12 +29,14 @@ insert into fan_community_memberships select 'test',id,'active' from fans;
 select store_draft('test','{"title":"[Superfan] Legacy","kind":"digital","contents":"Test","price":900,"units":1,"cost":0,"fee":60,"fixed":0,"delivery":"test/a.pdf","start":"2020-01-01","end":"2099-01-01"}');
 select store_draft('test','{"title":"Open","kind":"digital","contents":"Test","price":900,"units":1,"cost":0,"fee":60,"fixed":0,"delivery":"test/b.pdf","start":"2020-01-01","end":"2099-01-01"}');
 select store_draft('test','{"title":"Tour [Superfan] poster","kind":"digital","contents":"Test","price":900,"units":1,"cost":0,"fee":60,"fixed":0,"delivery":"test/c.pdf","start":"2020-01-01","end":"2099-01-01"}');
+update offers set active=true where title='Open';
 \i supabase/migrations/20261215110814_store_superfan_flag.sql
 do $$ begin
  if (select count(*) from store_editions d join offers o on o.id=d.offer_id where d.superfan_only and o.title='Legacy')<>1 then raise exception 'restriction not carried over'; end if;
  if (select count(*) from store_editions where superfan_only)<>1 then raise exception 'open product restricted'; end if;
  if exists(select 1 from offers where title like '[Superfan] %') then raise exception 'prefix left on a title'; end if;
  if not exists(select 1 from offers where title='Tour [Superfan] poster') then raise exception 'title changed'; end if;
+ if (select count(*) from store_editions where first_published_at is not null)<>1 then raise exception 'published backfill'; end if;
  delete from store_editions; delete from offers;
  -- New drafts take the restriction from the form, never from the title.
  perform store_draft('test','{"title":"Members","superfan_only":true,"kind":"digital","contents":"Test","price":900,"units":1,"cost":0,"fee":60,"fixed":0,"delivery":"test/d.pdf","start":"2020-01-01","end":"2099-01-01"}');
@@ -79,24 +81,31 @@ begin
  k:=pg_temp.edition(true,original,now()+interval '5 days');
  opened:=store_publish('test',k);
  if opened<>now() or not exists(select 1 from offers where id=k and active and starts_at=opened) then raise exception 'window not moved to publish time'; end if;
+ if (select first_published_at from store_editions where offer_id=k) is distinct from now() then raise exception 'first publish not recorded'; end if;
  -- Publishing a product that is already on sale changes nothing.
  update offers set starts_at=original where id=k;
- if not exists(select 1 from offers where id=k and active) then raise exception 'setup'; end if;
  begin perform store_publish('test',k); raise exception 'republished while active';
  exception when others then if sqlerrm<>'unavailable' then raise; end if; end;
  if (select starts_at from offers where id=k)<>original then raise exception 'active product moved'; end if;
- -- Paused with an order on record, then published again: no second early window.
+ -- Paused and published again: the start stays put whatever the order history.
  update offers set active=false where id=k;
- insert into store_orders(community_id,offer_id,fan_id,amount,state) values('test',k,buyer,900,'refunded');
+ if store_publish('test',k)<>original then raise exception 'window reopened with no orders'; end if;
+ update offers set active=false where id=k;
+ insert into store_orders(community_id,offer_id,fan_id,amount,state) values('test',k,buyer,900,'expired');
+ if store_publish('test',k)<>original then raise exception 'window reopened after an expired hold'; end if;
+ update offers set active=false where id=k;
+ update store_orders set state='refunded';
  if store_publish('test',k)<>original then raise exception 'window reopened after a sale'; end if;
- -- An expired hold is not an order: the window may still start at publish time.
- update offers set active=false where id=k;
- update store_orders set state='expired';
- if store_publish('test',k)<>now() then raise exception 'expired hold blocked the window'; end if;
+ -- A second publish is never refused for a short window, because the start does not move.
+ update offers set active=false,ends_at=now()+interval '1 hour' where id=k;
+ if store_publish('test',k)<>original then raise exception 'republish refused for a short window'; end if;
  delete from store_orders;
  -- A start that is still ahead is kept.
  k:=pg_temp.edition(true,now()+interval '3 hours',now()+interval '5 days');
  if store_publish('test',k)<>now()+interval '3 hours' then raise exception 'future start moved'; end if;
+ -- A future start is not moved, so a short window is not refused either.
+ k:=pg_temp.edition(true,now()+interval '1 hour',now()+interval '2 hours');
+ if store_publish('test',k)<>now()+interval '1 hour' then raise exception 'unmoved start refused'; end if;
  -- Without early access the start is never touched.
  k:=pg_temp.edition(false,original,now()+interval '5 days');
  if store_publish('test',k)<>original then raise exception 'start moved without early access'; end if;

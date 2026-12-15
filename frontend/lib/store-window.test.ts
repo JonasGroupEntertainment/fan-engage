@@ -10,6 +10,7 @@ const hour = 3600000;
 function edition(startsAt: number, endsAt: number, isEarlyAccess = true) {
   return {
     early_access: isEarlyAccess,
+    first_published_at: null as string | null,
     offer: { starts_at: iso(startsAt), ends_at: iso(endsAt) },
   };
 }
@@ -63,6 +64,30 @@ describe("publishPlan", () => {
     assert.equal(justEnough.isWindowTooShort, false);
     const withOrders = publishPlan(edition(now - 2 * day, now + hour), true, now);
     assert.equal(withOrders.isWindowTooShort, false);
+  });
+
+  it("never moves the start on a second publish, whatever the order history", () => {
+    const published = {
+      ...edition(now - 2 * day, now + 5 * day),
+      first_published_at: iso(now - 2 * day),
+    };
+    for (const hasOrders of [false, true]) {
+      assert.deepEqual(publishPlan(published, hasOrders, now), {
+        opensAt: iso(now - 2 * day),
+        generalAccessAt: iso(now - day),
+        isRestartedAtPublish: false,
+        isWindowTooShort: false,
+      });
+    }
+  });
+
+  it("only refuses a short window when the start would actually move", () => {
+    const closesSoon = edition(now - 2 * day, now + hour);
+    assert.equal(publishPlan(closesSoon, false, now).isWindowTooShort, true);
+    const republished = { ...closesSoon, first_published_at: iso(now - day) };
+    assert.equal(publishPlan(republished, false, now).isWindowTooShort, false);
+    const futureStart = edition(now + hour, now + 2 * hour);
+    assert.equal(publishPlan(futureStart, false, now).isWindowTooShort, false);
   });
 
   it("gives Superfans a full early day once the planned start is stored", () => {

@@ -8,10 +8,10 @@ import type { PublishPlan } from "@/lib/store-window";
  */
 export function PublishTimes({
   plan,
-  hasOrders,
+  hasBeenOnSale,
 }: {
   plan: PublishPlan;
-  hasOrders: boolean;
+  hasBeenOnSale: boolean;
 }) {
   if (!plan.generalAccessAt) return null;
   if (plan.isWindowTooShort) {
@@ -26,8 +26,8 @@ export function PublishTimes({
   }
   const lead = plan.isRestartedAtPublish
     ? "The Superfan window opens the moment you publish. If you publish now: Superfan window opens "
-    : hasOrders
-      ? "This edition already has orders, so its original times stand. Superfan window opened "
+    : hasBeenOnSale
+      ? "This edition has been on sale before, so its original times stand. Superfan window opened "
       : "Superfan window opens ";
   return (
     <p className="text-amber-200">

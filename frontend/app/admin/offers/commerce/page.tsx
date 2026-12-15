@@ -99,7 +99,7 @@ export default async function Commerce({searchParams}:{searchParams:Promise<{sta
         <p>Captured {usd(a.gross)} · Refunds {usd(a.refunds)} · Costs {usd(a.costs)} · Contribution {usd(a.net)}</p>
         <Planning p={p} rows={rows} signals={signals}/>
         <form className="space-y-2" action={publication.bind(null,slug,o.id,!o.active)}>
-          {needsTimeCheck&&<PublishTimes plan={plan} hasOrders={hasOrders}/>}
+          {needsTimeCheck&&<PublishTimes plan={plan} hasBeenOnSale={hasOrders||p.first_published_at!=null}/>}
           {needsTimeCheck&&!plan.isWindowTooShort&&<label className="block"><input type="checkbox" name="confirm" required/> I have checked these access times</label>}
           <button disabled={!o.active&&(!enabled()||plan.isWindowTooShort)} className={button}>{o.active?"Pause sales":"Publish edition"}</button>
         </form>

@@ -5,14 +5,14 @@
  *
  * The rule:
  * - The early window is the first 24 hours after the product's start time.
- * - If that start time has already passed when the product is published,
- *   the start moves to the moment of publishing, so the window is not lost
- *   while a draft waits.
- * - A product that already has an order (held, paid, fulfilled or refunded)
- *   keeps its start time. Pausing and publishing again cannot give it a
- *   second early window.
- * - A start that moves must still leave time for everyone else: general
- *   access has to begin before sales close, or publishing is refused.
+ * - The first time a product is published, if that start time has already
+ *   passed, the start moves to the moment of publishing, so the window is
+ *   not lost while a draft waits.
+ * - A product that has been published before, or that has an order, keeps
+ *   its start time. Pausing and publishing again never gives it a second
+ *   early window.
+ * - When the start moves it must still leave time for everyone else:
+ *   general access has to begin before sales close, or publishing is refused.
  *
  * Pure: no React, no `@/` imports, so node tests can load it.
  */
@@ -31,6 +31,8 @@ export type PublishPlan = {
 
 type WindowInput = {
   early_access: boolean;
+  /** When the product first went on sale. Null or absent for a draft that never has. */
+  first_published_at?: string | null;
   offer: { starts_at: string; ends_at: string };
 };
 
@@ -54,7 +56,8 @@ export function publishPlan(
       isWindowTooShort: false,
     };
   }
-  const isRestartedAtPublish = !hasOrders && Date.parse(startsAt) <= now;
+  const isFirstPublish = edition.first_published_at == null && !hasOrders;
+  const isRestartedAtPublish = isFirstPublish && Date.parse(startsAt) <= now;
   const opensAt = isRestartedAtPublish ? new Date(now).toISOString() : startsAt;
   const generalAt = generalAccessAt(opensAt);
   return {
@@ -62,6 +65,6 @@ export function publishPlan(
     generalAccessAt: generalAt,
     isRestartedAtPublish,
     isWindowTooShort:
-      !hasOrders && Date.parse(generalAt) >= Date.parse(endsAt),
+      isRestartedAtPublish && Date.parse(generalAt) >= Date.parse(endsAt),
   };
 }
