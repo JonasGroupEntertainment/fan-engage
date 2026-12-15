@@ -4,6 +4,7 @@ import { gallery, interests, memberAccess } from "@/lib/demand-data";
 import { categories, phase, priority, reasons, day } from "@/lib/demand";
 import { kinds } from "@/lib/store";
 import { SaleWindow } from "./window";
+import { LocalTime } from "@/components/local-time";
 import { EditionArt } from "@/components/edition-art";
 import { superfan } from "@/lib/store-access";
 import { notFound, redirect } from "next/navigation";
@@ -247,13 +248,17 @@ export default async function Store({
             {state === "upcoming" && (
               <p>
                 {p.early_access ? "Superfans first" : "Opens"} ·{" "}
-                {new Date(p.offer.starts_at).toUTCString()}
+                <LocalTime iso={p.offer.starts_at} />
               </p>
             )}
             {p.early_access && state !== "open" && state !== "preview" && (
               <p>
                 General access ·{" "}
-                {new Date(Date.parse(p.offer.starts_at) + day).toUTCString()}
+                <LocalTime
+                  iso={new Date(
+                    Date.parse(p.offer.starts_at) + day,
+                  ).toISOString()}
+                />
               </p>
             )}
             <progress
@@ -274,11 +279,15 @@ export default async function Store({
             </h2>
             <p className="whitespace-pre-wrap break-words">{p.contents}</p>
             {physical(p.kind) && <p>US shipping included</p>}
-            {p.event_at && <p>Event · {new Date(p.event_at).toUTCString()}</p>}
+            {p.event_at && (
+              <p>
+                Event · <LocalTime iso={p.event_at} />
+              </p>
+            )}
             {state !== "preview" && (
               <>
                 <p className="text-sm text-white/70">
-                  Ends {new Date(p.offer.ends_at).toUTCString()}
+                  Ends <LocalTime iso={p.offer.ends_at} />
                 </p>
                 <SaleWindow initial={now} end={p.offer.ends_at}>
                   {owned ? (
@@ -342,7 +351,11 @@ export default async function Store({
             )}
             {paidState(o) && p.kind === "vip" && (
               <>
-                <p>{new Date(p.event_at!).toUTCString()}</p>
+                {p.event_at && (
+                  <p>
+                    <LocalTime iso={p.event_at} />
+                  </p>
+                )}
                 <p className="whitespace-pre-wrap break-words">{p.delivery}</p>
                 <p>
                   {o.delivered_at

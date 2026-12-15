@@ -4,19 +4,19 @@ import {checkoutReady,draft,paidState,profit,type Order,type Product} from "./st
 const now=Date.parse("2026-12-14T00:00:00Z");
 function setup(){
   const f=new FormData();
-  for(const [k,v] of Object.entries({kind:"bundle",title:"Tour",contents:"Poster\nPin",units:"10",price:"15.05",cost:"3",fee:"0.50",fixed:"10",end:"2026-12-20T10:00"}))f.set(k,v);
+  for(const [k,v] of Object.entries({kind:"bundle",title:"Tour",contents:"Poster\nPin",units:"10",price:"15.05",cost:"3",fee:"0.50",fixed:"10",end:"2026-12-20T10:00:00.000Z"}))f.set(k,v);
   return f;
 }
 test("bundles require components, whole units and bounded USD prices",()=>{
   assert.equal(draft(setup(),now)?.price,1505);
-  for(const [k,v] of Object.entries({contents:"One",units:"1.5",price:"15.001",end:"2026-12-01T10:00",fee:"-1"})){
+  for(const [k,v] of Object.entries({contents:"One",units:"1.5",price:"15.001",end:"2026-12-01T10:00:00.000Z",fee:"-1"})){
     const f=setup();f.set(k,v);assert.equal(draft(f,now),null);
   }
 });
 test("VIP dates and instructions required",()=>{
   const f=setup();f.set("kind","vip");assert.equal(draft(f,now),null);
-  f.set("instructions","Show order");f.set("event","2026-12-19T10:00");assert.equal(draft(f,now),null);
-  f.set("event","2026-12-21T10:00");assert.ok(draft(f,now));
+  f.set("instructions","Show order");f.set("event","2026-12-19T10:00:00.000Z");assert.equal(draft(f,now),null);
+  f.set("event","2026-12-21T10:00:00.000Z");assert.ok(draft(f,now));
 });
 test("checkout defaults off and separates environments",()=>{
   assert.equal(checkoutReady(undefined,"sk_live_x","secret","production"),false);
@@ -90,4 +90,36 @@ test("forecast caps stock, excludes captured and refunded fans, and separates ar
  assert.equal(r.contribution,100);
  assert.deepEqual(r.scenarios[1],{rate:25,units:1,revenue:1000,gain:850});
  assert.equal(outlook(edition,signals,[],now+2*day).scenarios[1].revenue,0);
+});
+
+test("sale times are kept as the exact instants the browser sent", () => {
+  const form = setup();
+  form.set("start", "2026-12-20T01:00:00.000Z");
+  form.set("end", "2026-12-22T01:00:00.000Z");
+  const item = draft(form, now);
+  assert.equal(item?.start, "2026-12-20T01:00:00.000Z");
+  assert.equal(item?.end, "2026-12-22T01:00:00.000Z");
+});
+test("a blank start means now, and a blank close is refused", () => {
+  const form = setup();
+  assert.equal(draft(form, now)?.start, new Date(now).toISOString());
+  form.set("end", "");
+  assert.equal(draft(form, now), null);
+});
+test("times with no zone or a malformed value are refused, never read as UTC", () => {
+  for (const [key, value] of [
+    ["end", "2026-12-20T10:00"],
+    ["end", "next week"],
+    ["start", "2026-12-15T10:00"],
+    ["start", "soon"],
+  ]) {
+    const form = setup();
+    form.set(key, value);
+    assert.equal(draft(form, now), null, key + " " + value);
+  }
+  const vip = setup();
+  vip.set("kind", "vip");
+  vip.set("instructions", "Show order");
+  vip.set("event", "2026-12-21T10:00");
+  assert.equal(draft(vip, now), null);
 });

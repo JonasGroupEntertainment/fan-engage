@@ -11,6 +11,8 @@ import {assertAdmin} from "@/lib/admin-guard";
 import {catalog,orders,enabled} from "@/lib/store-data";
 import {kinds,profit,usd} from "@/lib/store";
 import {createDrop,publication,reviewOrder} from "./actions";
+import LocalDateTimeField from "@/components/local-datetime-field";
+import {LocalTime} from "@/components/local-time";
 
 export const dynamic="force-dynamic";
 const field="mt-1 block w-full rounded-xl bg-slate-950 p-3 text-white";
@@ -69,9 +71,9 @@ export default async function Commerce({searchParams}:{searchParams:Promise<{sta
         <label>Edition size or seats<input required name="units" defaultValue={sample?.units} type="number" min={1} max={1000000} className={field}/></label>
         {[["price","Price including US shipping"],["cost","Unit cost including delivery"],["fee","Estimated fees per sale"],["fixed","Setup budget"]].map(([key,title])=>
           <label key={key}>{title} (USD)<input required name={key} defaultValue={sample?sample[key as "price"|"cost"|"fee"|"fixed"]/100:undefined} type="number" step="0.01" min={key==="price"?1:0} max="999999.99" className={field}/></label>)}
-        <label>Opens UTC · Blank for immediate start<input name="start" type="datetime-local" className={field}/></label>
-        <label>Sales close UTC<input name="end" required type="datetime-local" className={field}/></label>
-        <label>VIP event UTC<input name="event" type="datetime-local" className={field}/></label>
+        <label>Opens (your local time) · Blank for immediate start<LocalDateTimeField name="start" className={field}/></label>
+        <label>Sales close (your local time)<LocalDateTimeField name="end" required className={field}/></label>
+        <label>VIP event (your local time)<LocalDateTimeField name="event" className={field}/></label>
         <label>Private VIP instructions<textarea name="instructions" maxLength={2000} className={field}/></label>
         <label>Digital edition PDF · 750 KB maximum<input type="file" name="asset" accept="application/pdf" className={field}/></label>
         <p>One unit per member. Bundles reserve a complete prepacked set. Use a separate edition for different sizes. Price, supply, contents and dates are fixed at creation.</p>
@@ -85,7 +87,7 @@ export default async function Commerce({searchParams}:{searchParams:Promise<{sta
       const held=rows.filter(r=>r.offer_id===o.id&&r.state==="held").length;
       return <article className="space-y-2 rounded-2xl border border-white/15 p-4" key={o.id}>
         <h3 className="font-bold">{o.title} · {p.kind} · {usd(o.price_cents)}</h3>
-        <p>{o.active?"Published":"Offline"} · {new Date(o.starts_at).toUTCString()} to {new Date(o.ends_at).toUTCString()}</p>
+        <p>{o.active?"Published":"Offline"} · <LocalTime iso={o.starts_at}/> to <LocalTime iso={o.ends_at}/></p>
         <p className="whitespace-pre-wrap">{p.contents}</p>
         <p>{o.inventory} remaining / {p.units} · {held} held · {a.count} paid including refunds</p>
         <p>Captured {usd(a.gross)} · Refunds {usd(a.refunds)} · Costs {usd(a.costs)} · Contribution {usd(a.net)}</p>
@@ -100,7 +102,7 @@ export default async function Commerce({searchParams}:{searchParams:Promise<{sta
       const item=products.find(p=>p.offer_id===r.offer_id);
       return <article className="space-y-2 break-all rounded-xl border border-white/20 p-4" key={r.id}>
         <strong>{item?.offer.title} · {r.state} · {usd(r.amount-r.refund)}</strong>
-        <p>Order {r.id} · {new Date(r.created_at).toUTCString()}</p>
+        <p>Order {r.id} · <LocalTime iso={r.created_at}/></p>
         {r.intent&&<p>Stripe {r.intent}</p>}
         {r.session_id&&<form className="flex flex-wrap items-center gap-4" action={reviewOrder.bind(null,slug,r.id)}>
           <button name="operation" value="sync" className="underline">Sync payment</button>

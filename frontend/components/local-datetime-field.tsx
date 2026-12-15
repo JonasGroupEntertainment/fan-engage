@@ -15,9 +15,11 @@ import { localInputToIso } from "@/lib/dates/datetime-local";
 export default function LocalDateTimeField({
   name,
   className,
+  required = false,
 }: {
   name: string;
   className?: string;
+  required?: boolean;
 }) {
   const hidden = useRef<HTMLInputElement>(null);
   return (
@@ -26,6 +28,7 @@ export default function LocalDateTimeField({
       <input
         type="datetime-local"
         className={className}
+        required={required}
         onChange={(e) => {
           if (hidden.current) hidden.current.value = localInputToIso(e.target.value);
         }}

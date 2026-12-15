@@ -8,6 +8,7 @@ import {
 import { gallery } from "@/lib/demand-data";
 import { usd, restricted, kinds, type Order } from "@/lib/store";
 import { Gallery } from "@/components/store-gallery";
+import { LocalTime } from "@/components/local-time";
 import { displaySettings } from "./actions";
 
 export function Follows({ signals }: { signals: Interest[] | null }) {
@@ -57,7 +58,7 @@ export async function Planning({
       {p.early_access && (
         <p>
           Superfans first · General access{" "}
-          {new Date(Date.parse(o.starts_at) + day).toUTCString()}
+          <LocalTime iso={new Date(Date.parse(o.starts_at) + day).toISOString()} />
         </p>
       )}
       {!o.active && p.preview_visible && (

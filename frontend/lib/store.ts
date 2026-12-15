@@ -1,3 +1,4 @@
+import { isoInstantToMs } from "./dates/iso-instant.ts";
 export const kinds=["merch","bundle","digital","vip"] as const;
 export type Kind=typeof kinds[number];
 export type Product={photos:string[];early_access:boolean;preview_visible:boolean;offer_id:string;community_id:string;kind:Kind;units:number;cost:number;fee:number;fixed_cost:number;contents:string;delivery:string;event_at:string|null};
@@ -14,8 +15,11 @@ export function draft(form:FormData,now:number){
   const field=(key:string)=>String(form.get(key)??"").trim();
   const kind=field("kind") as Kind,title=(form.get("exclusive")==="on"?badge:"")+field("title"),contents=field("contents");
   const units=Number(field("units")),price=cents(field("price")),cost=cents(field("cost")),fee=cents(field("fee")),fixed=cents(field("fixed"));
-  const start=field("start")?Date.parse(field("start")+"Z"):now,end=Date.parse(field("end")+"Z");
-  const event=kind==="vip"?Date.parse(field("event")+"Z"):null;
+  // The browser converts each local time to a UTC instant before submit.
+  // A blank start means "now". Anything else that is not a real instant is refused.
+  const start=field("start")?isoInstantToMs(field("start")):now,end=isoInstantToMs(field("end"));
+  const event=kind==="vip"?isoInstantToMs(field("event")):null;
+  if(start===null||end===null||(kind==="vip"&&event===null))return null;
   if(!kinds.includes(kind)||!field("title")||/^\[superfan\]/i.test(field("title"))||title.length>100||!contents||contents.length>1500||
     !Number.isInteger(units)||units<1||units>1000000||price<100||Math.min(cost,fee,fixed)<0||
     !(end>Math.max(start,now))||(event!==null&&!(event>=end)))return null;
