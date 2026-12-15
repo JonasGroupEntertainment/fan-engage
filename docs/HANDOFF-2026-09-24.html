@@ -58,12 +58,62 @@ footer{border-top:1px solid var(--line);padding-top:1.2rem;font-size:.8rem;color
 <p class="kicker">Jonas Group Entertainment · Operations Handoff</p>
 <h1>Fan Engage Pro: what landed from 2026-09-24 to 2026-11-11, and what remains</h1>
 <ul class="meta">
-<li><b>Date</b> 2026-09-24, updated 2026-11-11 (twentieth update: the Mac checkout is on main and the merged forgot-password branch is deleted. Nineteenth update, same day: PR #161 merged, forgot password and the admin Events tab are live. Eighteenth update, same day: Hermes shortcut and launchers removed, added to Update 14. Seventeenth update, same day: Hermes data archived and removed, Syncnatra kept off, added to Update 14. Sixteenth update, same day: the stage0 branches, Hermes and the Mac checkout, Update 14. Fifteenth update, same day: three draft migrations in PR #166, Update 13. Fourteenth update, same day: artist status, hidden placeholder pages and community tag corrections, Update 12. Thirteenth update, same day: PRs #112 to #148 written up as Update 10b. Twelfth update, same day: launch-readiness review, share image and event time fixes, CI build retry, dependency fixes)</li>
+<li><b>Date</b> 2026-09-24, updated 2026-12-15 (review of the 2026-12-14 store and analytics batch and the changes that followed, PRs #265 to #274; read "Update 2026-12-15" first). Before that, updated 2026-11-11 (twentieth update: the Mac checkout is on main and the merged forgot-password branch is deleted. Nineteenth update, same day: PR #161 merged, forgot password and the admin Events tab are live. Eighteenth update, same day: Hermes shortcut and launchers removed, added to Update 14. Seventeenth update, same day: Hermes data archived and removed, Syncnatra kept off, added to Update 14. Sixteenth update, same day: the stage0 branches, Hermes and the Mac checkout, Update 14. Fifteenth update, same day: three draft migrations in PR #166, Update 13. Fourteenth update, same day: artist status, hidden placeholder pages and community tag corrections, Update 12. Thirteenth update, same day: PRs #112 to #148 written up as Update 10b. Twelfth update, same day: launch-readiness review, share image and event time fixes, CI build retry, dependency fixes)</li>
 <li><b>Prepared for</b> Kevin Jonas Sr. and the next agent session</li>
-<li><b>Status</b> <span class="status-good">Live on www.fanengagepro.com</span>, main at 40456d6 (PR #220) on 2026-11-27 before this docs change, no open pull requests from this work (checked with gh that day). See "Update 2026-11-22" and its blocks through "after wrap" for the latest. The rest of this line is the 2026-11-11 state and was not rechecked: last code change 2d1a046 (PR #161, forgot password and the admin Events tab), four draft PRs open (#122, #143, #152 and #166, the migration drafts), zero open Dependabot alerts. <span class="status-warn">Six must-fix items before launch, see Update 11.</span></li>
+<li><b>Status</b> <span class="status-good">Live on www.fanengagepro.com</span>, main at 9db7392 (PR #274) on 2026-12-15 before this docs change, no other open pull requests. The fan store is built and switched off. "Update 2026-12-15" below is the state to trust. The rest of this line is older and was not rechecked: main at 40456d6 (PR #220) on 2026-11-27 before this docs change, no open pull requests from this work (checked with gh that day). See "Update 2026-11-22" and its blocks through "after wrap" for the latest. The rest of this line is the 2026-11-11 state and was not rechecked: last code change 2d1a046 (PR #161, forgot password and the admin Events tab), four draft PRs open (#122, #143, #152 and #166, the migration drafts), zero open Dependabot alerts. <span class="status-warn">Six must-fix items before launch, see Update 11.</span></li>
 <li><b>Supersedes</b> the 2026-09-17 handoff for state and open items. The 2026-09-17 workflow recipe and the 2026-09-14 product overview still apply.</li>
 </ul>
 </header>
+
+<section>
+<p class="eyebrow">Latest</p>
+<h2>Update 2026-12-15 (review of the 2026-12-14 store and analytics batch, fixes and cleanup)</h2>
+<p>On 2026-12-14 Kevin built a large batch with ChatGPT (Codex): the fan store (Stripe Checkout, limited editions, stock holds), the fan value and intelligence pages, the Growth Advisor, campaign links (<code>/go/[slug]</code>) and the executive analytics pages. On 2026-12-15 one session reviewed that batch and made the changes below. This section covers that day only. Work merged between 2026-11-27 and 2026-12-14 is not written up here; read the pull requests.</p>
+<p>This repo is public. Open items that need care are kept in the private online copy of this handoff, not here.</p>
+
+<h3>Bottom line</h3>
+<p>Main was at 9db7392 (PR #274) before this docs change. Unit tests, type check and the Vercel deploy pass on main, and <code>/artists/raelynn</code> returns 200. There are no other open pull requests. GitHub holds <code>main</code> and <code>feat/stripe-connect-foundation</code> (never merged, kept as reference). <b>The store is off:</b> <code>FAN_STORE_MODE</code> is not set, and production has 0 products and 0 orders.</p>
+
+<h3>What merged on 2026-12-15</h3>
+<div class="tablewrap"><table class="items">
+<tr><th>PR</th><th>What it did</th></tr>
+<tr><td>#265</td><td>Purchases are recorded by the server. Migration <code>20261215102321_purchases_server_records</code>.</td></tr>
+<tr><td>#266</td><td>Role checks for three analytics actions (<code>lib/analytics-action-roles.ts</code>). A campaign link counts one visit per link per browser in 7 days (<code>lib/campaign-visit.ts</code>); credit stays with the last link touched.</td></tr>
+<tr><td>#267, #268</td><td>Store checkout: an adult buyer check, and a stock hold is released promptly when Stripe refuses the session (<code>lib/store-checkout.ts</code>, function <code>store_release</code>, migration <code>20261215103332</code>). #268 renamed the file to that version.</td></tr>
+<tr><td>#269</td><td>Totals on the admin analytics pages read every row (the database returns at most 1,000 rows to a single read) and show "Unavailable" when a read is incomplete (<code>lib/analytics-totals.ts</code>, <code>lib/read-report.ts</code>).</td></tr>
+<tr><td>#270</td><td>One definition of an active participant across dashboards (<code>lib/active-participant.ts</code>), no rates on samples under 5 (<code>lib/rate.ts</code>), test campaigns left out, and each sales window stated in the copy.</td></tr>
+<tr><td>#271, #272</td><td>Store times show in the viewer's local time and admins enter local time. Superfan-only is a column, <code>store_editions.superfan_only</code>, not a title prefix. The 24 hour Superfan window starts on the first publish only (<code>store_publish</code>, <code>first_published_at</code>), so a pause and republish never restarts it. Migration <code>20261215113015_store_superfan_flag</code>; #272 renamed the file to that version.</td></tr>
+<tr><td>#273</td><td>Readability only: <code>lib/fan-value.ts</code> split into <code>lib/fan-value/</code>, the fan value page split into small components, five analytics files laid out normally. A recorded snapshot pins the fan value report; set <code>UPDATE_FAN_VALUE_SNAPSHOT=1</code> to rewrite it on purpose.</td></tr>
+<tr><td>#274</td><td>Readability only: the store page, the admin commerce page and the store helpers laid out and split (<code>lib/store-shelf.ts</code>, <code>lib/store-report.ts</code>).</td></tr>
+</table></div>
+
+<h3>Production on 2026-12-15</h3>
+<ul>
+<li><b>Three migrations applied, each with Kevin's yes:</b> 20261215102321 (purchases_server_records), 20261215103332 (store_release) and 20261215113015 (store_superfan_flag). Each was checked afterwards. No rows changed, because the store is empty.</li>
+<li>The points ledger holds 2,173 rows. An earlier note of about 68,000 does not match production today.</li>
+<li>No data rows, environment variables or emails were changed or sent.</li>
+</ul>
+
+<h3>Things the next session should know</h3>
+<ul>
+<li><b>Migrations are named by timestamp since 2026-12-14.</b> The Supabase apply tool records its own timestamp as the version, so the repo file has to be renamed to match afterwards. Do the rename in the same pull request where possible; two rename-only pull requests were needed on 2026-12-15. The numbered series and "next free number" notes elsewhere in this document are history.</li>
+<li><b>"3 of 3 required status checks are expected"</b> on a pull request means its branch is behind main. Main requires an up-to-date branch, so merging one pull request leaves the others behind. <code>gh pr update-branch &lt;number&gt;</code> fixes it.</li>
+<li><b>The store has its own CI job, "inventory"</b> (<code>tests/store-pilot.sh</code>, needs Postgres). <code>tests/store-events.mjs</code> strips imports with a single-line pattern, so imports in the store <code>actions.ts</code> must stay one per line.</li>
+<li><b>Local checks:</b> from <code>frontend/</code>, <code>node --test --experimental-strip-types 'lib/**/*.test.ts'</code> (2,422 pass) and <code>npx tsc --noEmit</code>; from the repo root, <code>node --test frontend/lib/store.test.ts tests/store-events.mjs</code> (27 pass). There is no formatter in the repo.</li>
+<li><b>Deploy order for store changes:</b> the app first, then the migration. Without the migration the app treats every product as Superfan-only and refuses to publish.</li>
+<li><b>The Mac checkout</b> at <code>~/Developer/fan-engage</code> is on <code>main</code> but far behind GitHub; run <code>git pull</code> before reading code there. The work on 2026-12-15 used temporary worktrees, all removed. <code>~/Developer/fep-og-events</code> is older and was left alone. 44 merged branches were deleted on GitHub, each only when its tip matched its merged pull request.</li>
+</ul>
+
+<h3>Open items</h3>
+<div class="tablewrap"><table class="items">
+<tr><th>Item</th><th>Detail</th></tr>
+<tr><td>Before the store is switched on <span class="owner kevin">Kevin</span></td><td>Nobody has opened the store page or the admin commerce form in a signed-in browser. Do that, create a test product and walk one test purchase, before setting <code>FAN_STORE_MODE</code>.</td></tr>
+<tr><td>Campaign sales, four methods <span class="owner kevin">Kevin</span></td><td>Four pages attribute campaign sales in four different ways, so their numbers do not match. A comparison table was given to Kevin on 2026-12-15. Not unified.</td></tr>
+<tr><td>Signed-in look <span class="owner kevin">Kevin</span></td><td>Open <code>/admin/analytics</code> and <code>/admin/analytics/raelynn/value</code> and confirm they look right after the changes.</td></tr>
+<tr><td>AI rankings saved this week</td><td>Growth Advisor rankings saved before #270 predate the minimum sample rule.</td></tr>
+<tr><td>More in the private copy</td><td>The online copy of this handoff lists the remaining items.</td></tr>
+</table></div>
+</section>
 
 <section>
 <p class="eyebrow">Orientation</p>
