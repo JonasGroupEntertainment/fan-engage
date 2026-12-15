@@ -24,6 +24,28 @@ insert into fan_community_memberships select 'test',id,'active' from fans;
 \i supabase/migrations/20261214180210_artist_store_editions.sql
 \i supabase/migrations/20261214185655_store_demand.sql
 \i supabase/migrations/20261215103332_store_release.sql
+-- Products made before the Superfan-only column existed: one restricted by
+-- its title prefix, one open, and one that only mentions the word.
+select store_draft('test','{"title":"[Superfan] Legacy","kind":"digital","contents":"Test","price":900,"units":1,"cost":0,"fee":60,"fixed":0,"delivery":"test/a.pdf","start":"2020-01-01","end":"2099-01-01"}');
+select store_draft('test','{"title":"Open","kind":"digital","contents":"Test","price":900,"units":1,"cost":0,"fee":60,"fixed":0,"delivery":"test/b.pdf","start":"2020-01-01","end":"2099-01-01"}');
+select store_draft('test','{"title":"Tour [Superfan] poster","kind":"digital","contents":"Test","price":900,"units":1,"cost":0,"fee":60,"fixed":0,"delivery":"test/c.pdf","start":"2020-01-01","end":"2099-01-01"}');
+\i supabase/migrations/20261215110814_store_superfan_flag.sql
+do $$ begin
+ if (select count(*) from store_editions d join offers o on o.id=d.offer_id where d.superfan_only and o.title='Legacy')<>1 then raise exception 'restriction not carried over'; end if;
+ if (select count(*) from store_editions where superfan_only)<>1 then raise exception 'open product restricted'; end if;
+ if exists(select 1 from offers where title like '[Superfan] %') then raise exception 'prefix left on a title'; end if;
+ if not exists(select 1 from offers where title='Tour [Superfan] poster') then raise exception 'title changed'; end if;
+ delete from store_editions; delete from offers;
+ -- New drafts take the restriction from the form, never from the title.
+ perform store_draft('test','{"title":"Members","superfan_only":true,"kind":"digital","contents":"Test","price":900,"units":1,"cost":0,"fee":60,"fixed":0,"delivery":"test/d.pdf","start":"2020-01-01","end":"2099-01-01"}');
+ perform store_draft('test','{"title":"[Superfan] Typed","superfan_only":false,"kind":"digital","contents":"Test","price":900,"units":1,"cost":0,"fee":60,"fixed":0,"delivery":"test/e.pdf","start":"2020-01-01","end":"2099-01-01"}');
+ if not (select d.superfan_only from store_editions d join offers o on o.id=d.offer_id where o.title='Members') then raise exception 'flag not stored'; end if;
+ if (select d.superfan_only from store_editions d join offers o on o.id=d.offer_id where o.title='[Superfan] Typed') then raise exception 'title set the flag'; end if;
+ if has_function_privilege('authenticated','store_draft(text,jsonb)','execute') or has_function_privilege('anon','store_draft(text,jsonb)','execute')
+  or not has_function_privilege('service_role','store_draft(text,jsonb)','execute') then raise exception 'draft grants changed'; end if;
+ if (select proconfig from pg_proc where proname='store_draft') is distinct from array['search_path=""'] then raise exception 'search path changed'; end if;
+ delete from store_editions; delete from offers;
+end $$;
 insert into store_interest select 'test',id,'digital',now() from fans;
 do $$ begin
  if has_table_privilege('authenticated','store_interest','select') or has_table_privilege('anon','store_interest','insert') then raise exception 'interest exposed'; end if;
@@ -35,7 +57,7 @@ do $$ begin
 end $$;
 select store_draft('test','{"title":"Test","kind":"digital","contents":"Test","price":900,"units":1,"cost":0,"fee":60,"fixed":0,"delivery":"test/demo.pdf","start":"2020-01-01","end":"2099-01-01"}');
 do $$ begin
- if exists(select 1 from store_editions where early_access or preview_visible or cardinality(photos)>0) then raise exception 'unsafe defaults'; end if;
+ if exists(select 1 from store_editions where early_access or preview_visible or superfan_only or cardinality(photos)>0) then raise exception 'unsafe defaults'; end if;
 end $$;
 update offers set active=true;
 SQL

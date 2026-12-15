@@ -118,7 +118,7 @@ export async function Planning({
                 photos
               </label>
             )}
-            {!restricted(o.title) && (
+            {!restricted(p) && (
               <label>
                 <input
                   type="checkbox"

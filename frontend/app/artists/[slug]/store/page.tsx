@@ -79,7 +79,7 @@ export default async function Store({
       const state = phase(p, now);
       const owned = mine.some((o) => o.offer_id === p.offer_id);
       const locked =
-        (state === "early" || restricted(p.offer.title)) && !unlocked;
+        (state === "early" || restricted(p)) && !unlocked;
       const score =
         owned || !p.offer.inventory ? -1 : priority(p, saved, past, unlocked);
       const alert =
@@ -273,6 +273,7 @@ export default async function Store({
               )}
             <p className="text-xs uppercase tracking-widest text-amber-200">
               {p.kind} · {p.offer.inventory} of {p.units} left
+              {restricted(p) && " · Superfan only"}
             </p>
             <h2 className="break-words text-xl font-bold">
               {p.offer.title} · {usd(p.offer.price_cents)}

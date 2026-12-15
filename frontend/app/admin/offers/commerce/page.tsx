@@ -9,7 +9,7 @@ import {notFound} from "next/navigation";
 import {getAdminContext} from "@/lib/admin";
 import {assertAdmin} from "@/lib/admin-guard";
 import {catalog,orders,enabled} from "@/lib/store-data";
-import {kinds,profit,usd} from "@/lib/store";
+import {kinds,profit,restricted,usd} from "@/lib/store";
 import {createDrop,publication,reviewOrder} from "./actions";
 import LocalDateTimeField from "@/components/local-datetime-field";
 import {LocalTime} from "@/components/local-time";
@@ -65,8 +65,8 @@ export default async function Commerce({searchParams}:{searchParams:Promise<{sta
       <summary className="cursor-pointer text-lg font-bold">Create a limited edition</summary>
       <form action={createDrop.bind(null,slug)} className="mt-4 grid gap-4 sm:grid-cols-2">
         <label>Product type<select name="kind" defaultValue={sample?.kind} className={field}>{kinds.map(k=><option key={k}>{k}</option>)}</select></label>
-        <label>Title<input required maxLength={89} name="title" defaultValue={sample?.title} className={field}/></label>
-        <label className="sm:col-span-2"><input type="checkbox" name="exclusive" defaultChecked={sample?.kind==="vip"}/> Superfan purchase only · Adds a permanent [Superfan] title badge. Requires 7 active days in 90. Premium still required for physical items.</label>
+        <label>Title<input required maxLength={100} name="title" defaultValue={sample?.title} className={field}/></label>
+        <label className="sm:col-span-2"><input type="checkbox" name="exclusive" defaultChecked={sample?.kind==="vip"}/> Superfan purchase only · Fixed at creation and shown to fans as Superfan only. Requires 7 active days in 90. Premium still required for physical items.</label>
         <label className="sm:col-span-2">Public description · List each bundle component on a separate line<textarea required name="contents" defaultValue={sample?.contents} rows={3} maxLength={1500} className={field}/></label>
         <label>Edition size or seats<input required name="units" defaultValue={sample?.units} type="number" min={1} max={1000000} className={field}/></label>
         {[["price","Price including US shipping"],["cost","Unit cost including delivery"],["fee","Estimated fees per sale"],["fixed","Setup budget"]].map(([key,title])=>
@@ -86,7 +86,7 @@ export default async function Commerce({searchParams}:{searchParams:Promise<{sta
       const a=stats[i],o=p.offer;
       const held=rows.filter(r=>r.offer_id===o.id&&r.state==="held").length;
       return <article className="space-y-2 rounded-2xl border border-white/15 p-4" key={o.id}>
-        <h3 className="font-bold">{o.title} · {p.kind} · {usd(o.price_cents)}</h3>
+        <h3 className="font-bold">{o.title} · {p.kind} · {usd(o.price_cents)}{restricted(p)&&" · Superfan only"}</h3>
         <p>{o.active?"Published":"Offline"} · <LocalTime iso={o.starts_at}/> to <LocalTime iso={o.ends_at}/></p>
         <p className="whitespace-pre-wrap">{p.contents}</p>
         <p>{o.inventory} remaining / {p.units} · {held} held · {a.count} paid including refunds</p>

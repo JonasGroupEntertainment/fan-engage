@@ -37,10 +37,32 @@ test("profit excludes holds, separates artists and retains costs on refunds",()=
 
 import {restricted} from "./store.ts";
 import {channelsForOrders,margin,remaining,collection} from "./pilot.ts";
-test("exclusive drafts carry a reserved badge and reject empty or manually tagged titles",()=>{
- const f=setup();assert.equal(restricted(draft(f,now)!.title),false);
- f.set("exclusive","on");assert.ok(restricted(draft(f,now)!.title));
- for(const title of ["","[superfan] Tour","x".repeat(90)]){f.set("title",title);assert.equal(draft(f,now),null)}
+test("Superfan-only is a flag on the draft and leaves the title as typed", () => {
+  const form = setup();
+  assert.equal(draft(form, now)?.superfan_only, false);
+  form.set("exclusive", "on");
+  const item = draft(form, now);
+  assert.equal(item?.superfan_only, true);
+  assert.equal(item?.title, "Tour");
+  for (const title of ["", "x".repeat(101)]) {
+    form.set("title", title);
+    assert.equal(draft(form, now), null);
+  }
+});
+test("a product is open to everyone only when the flag is exactly false", () => {
+  assert.equal(restricted({ superfan_only: false }), false);
+  assert.equal(restricted({ superfan_only: true }), true);
+  // A missing column or an unexpected value must never open a product up.
+  for (const value of [undefined, null, "false", 0, ""]) {
+    assert.equal(restricted({ superfan_only: value }), true, String(value));
+  }
+  assert.equal(restricted({}), true);
+});
+test("renaming a product does not change who can buy it", () => {
+  const renamed = { superfan_only: true, title: "Tour" };
+  const prefixed = { superfan_only: false, title: "[Superfan] Tour" };
+  assert.equal(restricted(renamed), true);
+  assert.equal(restricted(prefixed), false);
 });
 test("campaign totals exclude holds and other artists, retain refund costs and ignore future visits",()=>{
  const p={community_id:"A",offer_id:"1",cost:200,fee:50,fixed_cost:500} as Product;

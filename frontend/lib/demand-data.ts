@@ -64,7 +64,7 @@ export async function alerts(slug: string, fan: string) {
       !mine.some((o) => o.offer_id === p.offer_id) &&
       (!physical(p.kind) || access.allowed) &&
       (state === "open" || state === "early") &&
-      (!(restricted(p.offer.title) || state === "early") || star)
+      (!(restricted(p) || state === "early") || star)
     );
   }).length;
 }
