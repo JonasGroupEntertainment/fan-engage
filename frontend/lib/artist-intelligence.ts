@@ -1,5 +1,7 @@
+import { isActiveSource, isCountedFan } from "./active-participant.ts";
+
 export type Member = { fan_id: string; joined_at: string | null };
-export type Fan = { id: string; is_internal: boolean | null; city: string | null; home_region: string | null };
+export type Fan = { id: string; is_internal: boolean | null; suspended: boolean | null; city: string | null; home_region: string | null };
 export type Earn = { source: string; fan_id: string; created_at: string };
 type Category = { category: string | null };
 export type Sale = { fan_id: string; cents_spent: number | null; offers: Category | Category[] | null; fulfilled_at: string };
@@ -21,15 +23,15 @@ export function artistMetrics(members: Member[], profiles: Fan[], events: Earn[]
   for (const row of members) {
     const fan = fans.get(row.fan_id);
     if (!fan || ids.has(row.fan_id)) return null;
-    if (fan.is_internal !== false) continue;
+    if (!isCountedFan(fan)) continue;
     ids.add(fan.id);
     const time = Date.parse(row.joined_at ?? "");
     if (time >= start && time < now) joins++;
     else if (time >= prior && time < start) earlierJoins++;
   }
   for (const e of events) {
-    // A badge rollout can credit the whole roster on one day.
-    if (!ids.has(e.fan_id) || !e.source || e.source === "badge" || e.source === "signup_bonus") continue;
+    // Shared definition: daily votes and participation points. Bulk awards such as badges do not count.
+    if (!ids.has(e.fan_id) || !isActiveSource(e.source)) continue;
     const time = Date.parse(e.created_at);
     if (time >= start && time < now) current.add(e.fan_id);
     else if (time >= prior && time < start) before.add(e.fan_id);

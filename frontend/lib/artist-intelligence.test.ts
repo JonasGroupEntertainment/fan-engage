@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { artistMetrics, percent, type Sale } from "./artist-intelligence.ts";
 const now = Date.parse("2026-12-14T00:00:00Z");
 const at = (days:number)=>new Date(now-days*86400000).toISOString();
-const fans = Array.from({length:7},(_,i)=>({id:String(i),city:i===5?"Small":"  Belmont ",home_region:"nc",is_internal:i===6}));
+const fans = Array.from({length:7},(_,i)=>({id:String(i),city:i===5?"Small":"  Belmont ",home_region:"nc",is_internal:i===6,suspended:false}));
 const members = fans.map(f=>({fan_id:f.id,joined_at:at(f.id==="0"?30:60)}));
 const events = [1,2,31,39].map(n=>({fan_id:"0",created_at:at(n)})).concat([{fan_id:"1",created_at:at(60)},{fan_id:"6",created_at:at(3)}]).map(e => ({...e,source:"daily_checkin"}));
 const sale:Sale={fan_id:"0",cents_spent:3000,offers:{category:"merch"},fulfilled_at:at(2)};
@@ -42,4 +42,19 @@ test("city-only profiles add to coverage diagnostics without inventing markets",
 test("tour markets conceal sparse buyers",()=>{
   const stats=artistMetrics(members,fans,events,[sale],now,30)!;
   assert.deepEqual(stats.tour,[{name:"BELMONT, NC",members:5,active:1,merch:null,ticket:0}]);
+});
+
+test("a fan who only votes is active, not dormant",()=>{
+  const votes=[{fan_id:"2",created_at:at(40),source:"fan_vote"},{fan_id:"2",created_at:at(4),source:"fan_vote"}];
+  const s=artistMetrics(members,fans,[...events,...votes],[],now,30)!;
+  assert.deepEqual([s.active,s.previous,s.retained,s.dormant],[2,3,2,1]);
+});
+test("points outside the shared activity list do not count as activity",()=>{
+  const other=["purchase","anniversary","admin_adjustment"].map(source=>({fan_id:"3",created_at:at(2),source}));
+  assert.equal(artistMetrics(members,fans,[...events,...other],[],now,30)!.active,1);
+});
+test("suspended fans leave the roster, activity and markets",()=>{
+  const roster=fans.map(f=>f.id==="0"?{...f,suspended:true}:f);
+  const s=artistMetrics(members,roster,events,[sale],now,30)!;
+  assert.deepEqual([s.members,s.active,s.previous,s.merchBuyers,s.markets.length],[5,0,1,0,0]);
 });

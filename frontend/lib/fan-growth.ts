@@ -1,3 +1,5 @@
+import { isActiveSource } from "./active-participant.ts";
+
 export const channels = ["instagram","tiktok","youtube","concert","other"];
 export function validSource(channel:string,campaign:string,medium:string){
   return channels.includes(channel) && /^[a-z0-9_-]{1,48}$/.test(campaign) && ["link","qr"].includes(medium);
@@ -20,12 +22,11 @@ export function sources(rows:Visit[]){
   return [...groups.values()].sort((a,b)=>b.joins-a.joins||b.visits-a.visits);
 }
 
-const actions=new Set(["fan_vote","daily_checkin","challenge","event_rsvp","daily_drop","referral","social_share"]);
 export function journey(events:{source:string;created_at:string}[],now:number){
   const dates=new Set<string>();
   for(const e of events){
     const time=Date.parse(e.created_at);
-    if(actions.has(e.source) && time>=now-90*86400000 && time<now)
+    if(isActiveSource(e.source) && time>=now-90*86400000 && time<now)
       dates.add(new Date(time).toISOString().slice(0,10));
   }
   const days=dates.size;

@@ -54,14 +54,14 @@ export default async function ArtistIntelligence({params,searchParams}:{
           aria-current={days===n?"page":undefined}
           className={days===n?"rounded-full bg-white px-4 py-2 text-sm text-black":"rounded-full border border-white/30 px-4 py-2 text-sm"}>{n} days</Link>)}
       </nav>
-      <p className="text-sm text-white/75">Current active memberships, excluding internal accounts. Compared with the preceding {days} days. Activity counts positive points other than badge and signup awards. New members reflect roster join dates, which may include bulk enrollments.</p>
+      <p className="text-sm text-white/75">Current active memberships, excluding internal and suspended accounts. Compared with the preceding {days} days. Active fans cast a daily vote or earned points from check-ins, challenges, RSVPs, drops, referrals or shares. Badge, signup and purchase points do not count. New members reflect roster join dates, which may include bulk enrollments.</p>
       {!stats ? <p className="mt-3">Incomplete artist data. Comparisons withheld.</p> :
         <dl className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {[
             ["Active memberships",stats.members,"Current roster"],
             ["New members",stats.joins,stats.earlierJoins+" in prior period"],
-            ["Point earners",stats.active,stats.previous+" in prior period"],
-            ["Returning earners",percent(stats.retained,stats.previous),stats.retained+" of "+stats.previous+" prior earners"],
+            ["Active fans",stats.active,stats.previous+" in prior period"],
+            ["Returning fans",percent(stats.retained,stats.previous),stats.retained+" of "+stats.previous+" previously active fans"],
           ].map(([label,n,note])=><div className="rounded-xl bg-white/10 p-4" key={label}>
             <dt className="text-sm">{label}</dt><dd className="my-2 text-2xl font-semibold">{n}</dd><dd className="text-xs text-white/75">{note}</dd>
           </div>)}
@@ -72,8 +72,8 @@ export default async function ArtistIntelligence({params,searchParams}:{
     {stats && <>
       {launch&&launch.stage!=="prelaunch"&&<section className={panel}>
         <h2 className="font-semibold">Retention opportunities</h2>
-        <p className="mt-2 text-sm">{stats.dormant} previous earners had no qualifying points this period. {stats.dormant ?
-          "Review an opt-in return invitation around a release or a live event." : "Track returning earners after the next release."}</p>
+        <p className="mt-2 text-sm">{stats.dormant} previously active fans had no votes or qualifying points this period. {stats.dormant ?
+          "Review an opt-in return invitation around a release or a live event." : "Track returning fans after the next release."}</p>
         <p className="mt-2 text-sm">{stats.joins < stats.earlierJoins ? "New member count fell. Compare signup links across artist channels." :
           "Review the first reward experience for new members."}</p>
       </section>}
@@ -92,7 +92,7 @@ export default async function ArtistIntelligence({params,searchParams}:{
           <p className="mt-2 text-sm text-white/75">{stats.located} of {stats.members} members have a city and region. {stats.cityOnly} have a city without a region. Ranking requires both fields and at least five members per market.</p>
           {!stats.markets.length && <p className="mt-4">No qualifying markets yet.</p>}
           {stats.markets.map(m=><div className="mt-4" key={m.name}>
-            <p className="flex flex-wrap justify-between gap-2 text-sm"><strong>{m.name}</strong>{m.active} earners / {m.members} members</p>
+            <p className="flex flex-wrap justify-between gap-2 text-sm"><strong>{m.name}</strong>{m.active} active / {m.members} members</p>
             <progress aria-label={m.name+" active share"} className="w-full accent-indigo-300" max={m.members} value={m.active}/>
           </div>)}
           <p className="mt-3 text-xs text-white/70">Compare with ticketing records before drawing conclusions about tour demand.</p>
