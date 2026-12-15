@@ -40,9 +40,10 @@ export default async function Funnel({
       <p>
         Visits in the past {days} days, counting a browser once per link every
         seven days. Test campaigns starting with pilot_qa_ are left out. Credit goes to the last tracked visit before enrollment,
-        within seven days. Sales
-        include later store purchases less refunds. Buyers retain a positive
-        payment. This excludes other revenue streams.
+        within seven days, whatever the membership status is today. Sales are
+        paid store orders placed at any time after joining, up to today, less
+        refunds. Buyers retain a positive payment. In-app purchases outside
+        the store and other revenue streams are not included.
       </p>
       {!rows ? (
         <p>Campaign results unavailable.</p>
