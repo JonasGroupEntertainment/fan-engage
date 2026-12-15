@@ -96,11 +96,13 @@ export async function displaySettings(slug:string,id:string,form:FormData){
  if(error)finish(slug,"photo");
  photos.push(uploaded);
  }
- const {error}=await db.from("store_editions").update({photos,early_access,preview_visible}).eq("community_id",slug).eq("offer_id",id).select("offer_id").single();
+ const {error}=await db.from("store_editions").update({photos,early_access,preview_visible})
+   .eq("community_id",slug).eq("offer_id",id).select("offer_id").single();
  if(error){
  if(uploaded)await db.storage.from("store-gallery").remove([uploaded]);
  finish(slug,"error");
  }
- if(form.get("clear")==="on"&&p.photos.length)await db.storage.from("store-gallery").remove(p.photos.filter(path=>path.startsWith(slug+"/"+id+"/")));
+ if(form.get("clear")==="on"&&p.photos.length)
+   await db.storage.from("store-gallery").remove(p.photos.filter(path=>path.startsWith(slug+"/"+id+"/")));
  finish(slug,"updated");
 }
