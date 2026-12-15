@@ -13,7 +13,7 @@ import {isUnpublishedArtistSlug} from "@/lib/artists";
 import {period} from "@/lib/growth-advisor";
 import {loadAdvisor} from "@/lib/growth-advisor-load";
 import {allowedArtists,briefing,type Entry} from "@/lib/executive-growth";
-import {percent} from "@/lib/artist-intelligence";
+import {rate,rateTile} from "@/lib/rate";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Executive Intelligence"};
@@ -57,13 +57,13 @@ export default async function Executive({searchParams}:{searchParams:Promise<{ta
         !entries.length?<p className="mt-4">No active artists in your scope.</p>:<>
         <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[["Memberships",b.members,b.joined+" new"],["Active",b.active,signed(delta)+" vs prior week"],
-            ["Weekly retention",percent(b.retained,b.previous),b.retained+" of "+b.previous+" returned"],
+            ["Weekly retention",...rateTile(b.retained,b.previous,b.retained+" of "+b.previous+" returned")],
             ["AI ranked",b.ai+" / "+entries.length,"Artist reports"]].map(([label,value,note])=>
               <div className="rounded-xl bg-black/25 p-4" key={label}><p className="text-sm">{label}</p>
                 <p className="my-1 text-2xl font-bold">{value}</p><p className="text-xs text-cyan-100">{note}</p></div>)}
         </div>
         <p className="mt-5">{b.repeat} of {b.active} active memberships participated on multiple days. {b.consent} have recorded email consent and {b.located} have city and region across {b.members} memberships.</p>
-        <p className="mt-2 text-sm text-white/80">{b.visits?b.joins+" attributed joins from "+b.visits+" tracked visits ("+percent(b.joins,b.visits)+").":"No tracked acquisition visits for this week."} Visits can repeat and joins may arrive up to seven days later.</p>
+        <p className="mt-2 text-sm text-white/80">{b.visits?b.joins+" attributed joins from "+b.visits+" tracked visits ("+rate(b.joins,b.visits,"visits")+").":"No tracked acquisition visits for this week."} Visits can repeat and joins may arrive up to seven days later.</p>
         {entries.length===1?<p className="mt-3 text-sm">One active artist. Comparisons appear when a second artist joins.</p>:<div className="mt-4 space-y-1">
           {b.rise&&<p>Largest participation gain · {b.rise.name} ({signed(b.rise.s.active-b.rise.s.previous)})</p>}
           {b.fall&&<p>Largest participation decline · {b.fall.name} ({signed(b.fall.s.active-b.fall.s.previous)})</p>}
@@ -78,11 +78,11 @@ export default async function Executive({searchParams}:{searchParams:Promise<{ta
           <thead className="bg-white/10"><tr>{["Artist","Members","New","Active","Change","Retention","Email opt-ins","City + region","Visits → joins"].map(h=><th key={h} className="p-3">{h}</th>)}</tr></thead>
           <tbody>{b.sorted.map(({slug,name,s})=><tr key={slug} className="border-t border-white/10">
             <th className="p-3"><Link className="text-cyan-200 underline" href={detail(slug)}>{name}</Link></th>
-            {[s.members,s.joined,s.active,signed(s.active-s.previous),percent(s.retained,s.previous),s.consent,s.located,s.visits+" → "+s.joins].map((n,i)=><td className="p-3" key={i}>{n}</td>)}
+            {[s.members,s.joined,s.active,signed(s.active-s.previous),rate(s.retained,s.previous),s.consent,s.located,s.visits+" → "+s.joins].map((n,i)=><td className="p-3" key={i}>{n}</td>)}
           </tr>)}</tbody>
         </table>
       </div>
-      <p className="text-xs text-white/70">Counts use current memberships excluding staff and suspended accounts. A fan in two communities counts twice. Activity includes daily votes and qualifying points. Retention uses prior active memberships. N/A means no prior activity. Refreshes each Monday UTC.</p>
+      <p className="text-xs text-white/70">Counts use current memberships excluding staff and suspended accounts. A fan in two communities counts twice. Activity includes daily votes and qualifying points. Retention uses prior active memberships. N/A means no prior activity. Rates appear once a group has at least five. Refreshes each Monday UTC.</p>
       {!unavailable.length && reports.every(Boolean) && <h2 className="text-xl font-bold">Weekly sales · {(totalSales/100).toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2,minimumFractionDigits:2})}</h2>}
       {b.sorted.map((row,i)=><Performance key={row.slug} row={row} data={reports[i]} canSetGoals={canRunAnalyticsAction(ctx,row.slug,"setWeeklyGoals")} status={params.target===row.slug?params.status:undefined}/>)}
       <h2 className="text-xl font-bold">This week’s decisions</h2>

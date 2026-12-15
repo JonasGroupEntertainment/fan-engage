@@ -17,7 +17,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getSuperFanRadarSummary } from "@/lib/data/superfan-radar";
 import { getLatestBrief } from "@/lib/copilot/generate";
 import { loadArtistIntelligence } from "@/lib/artist-intelligence-load";
-import { percent } from "@/lib/artist-intelligence";
+import { rate, rateTile } from "@/lib/rate";
 
 export const dynamic = "force-dynamic";
 const usd = (cents: number) => (cents / 100).toLocaleString("en-US",{style:"currency",currency:"USD"});
@@ -61,7 +61,7 @@ export default async function ArtistIntelligence({params,searchParams}:{
             ["Active memberships",stats.members,"Current roster"],
             ["New members",stats.joins,stats.earlierJoins+" in prior period"],
             ["Active fans",stats.active,stats.previous+" in prior period"],
-            ["Returning fans",percent(stats.retained,stats.previous),stats.retained+" of "+stats.previous+" previously active fans"],
+            ["Returning fans",...rateTile(stats.retained,stats.previous,stats.retained+" of "+stats.previous+" previously active fans")],
           ].map(([label,n,note])=><div className="rounded-xl bg-white/10 p-4" key={label}>
             <dt className="text-sm">{label}</dt><dd className="my-2 text-2xl font-semibold">{n}</dd><dd className="text-xs text-white/75">{note}</dd>
           </div>)}
@@ -83,7 +83,7 @@ export default async function ArtistIntelligence({params,searchParams}:{
           {([["Merchandise",stats.merchBuyers,stats.merchCents],["Tickets",stats.ticketBuyers,stats.ticketCents]] as const)
             .map(([label,buyers,cents])=><div key={label} className="mt-4 border-t border-white/15 pt-3">
               <p className="flex justify-between gap-2">{label} <strong>{usd(cents)}</strong></p>
-              <p className="text-sm text-white/75">{buyers} unique buyers · {percent(buyers,stats.members)} of members</p>
+              <p className="text-sm text-white/75">{buyers} unique buyers · {rate(buyers,stats.members,"members"," of members")}</p>
             </div>)}
           <p className="mt-4 text-xs text-white/70">Fulfilled cash purchases recorded here. Excludes points-only orders, outside stores and external box offices.</p>
         </section>

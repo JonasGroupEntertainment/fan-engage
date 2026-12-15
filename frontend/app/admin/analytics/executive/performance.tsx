@@ -5,7 +5,7 @@ import {createAdminClient} from "@/lib/supabase/admin";
 import {notFound,redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
 import {campaignLabel,offerStatus,demand,goals,money,nextTest,type Sales,type Goals} from "@/lib/revenue-performance";
-import {percent} from "@/lib/artist-intelligence";
+import {percent,rate} from "@/lib/rate";
 import type {Entry} from "@/lib/executive-growth";
 
 const path="/admin/analytics/executive";
@@ -59,7 +59,7 @@ export default function Performance({row,data,status,canSetGoals}:{row:Entry;dat
       <table className="w-full whitespace-nowrap text-left"><thead><tr>{["Campaign / source / type","Visits","Joins","Join rate","Buyers","Sales","Sales per visit"].map(h=><th key={h} className="p-2">{h}</th>)}</tr></thead>
         <tbody>{s.campaigns.map(c=><tr key={campaignLabel(c)} className="border-t border-white/15">
           <th className="p-2">{campaignLabel(c)}{c.provisional?" · provisional":""}</th>
-          {[c.visits,c.joins,percent(c.joins,c.visits),c.buyers,money(c.cents),money(c.cents/c.visits)].map((v,i)=><td key={i} className="p-2">{v}</td>)}
+          {[c.visits,c.joins,rate(c.joins,c.visits,"visits"),c.buyers,money(c.cents),money(c.cents/c.visits)].map((v,i)=><td key={i} className="p-2">{v}</td>)}
         </tr>)}</tbody>
       </table></div>}
     <p className="text-xs text-white/75">Visits through the completed week count a browser once per link every seven days and exclude pilot_qa_ tests. The last tracked invitation within seven days receives credit for a new membership. Sales include orders placed after joining and fulfilled within 30 days. Figures can overlap weekly sales and do not establish incremental lift. Provisional placements have visits less than 37 days old.</p>

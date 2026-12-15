@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { usd } from "@/lib/store";
-import { percent } from "@/lib/artist-intelligence";
+import { rate } from "@/lib/rate";
 import { withoutTestCampaigns } from "@/lib/fan-growth";
 import type { Board } from "@/lib/artist-invites";
 type Row = {
@@ -81,7 +81,7 @@ export default async function Funnel({
                   </td>
                   <td>{r.visits}</td>
                   <td>{r.joins}</td>
-                  <td>{percent(r.joins, r.visits)}</td>
+                  <td>{rate(r.joins, r.visits, "visits")}</td>
                   <td>{r.buyers}</td>
                   <td>{usd(r.sales)}</td>
                   <td>{usd(Math.round(r.sales / r.visits))}</td>

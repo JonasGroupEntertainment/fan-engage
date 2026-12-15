@@ -6,9 +6,7 @@ export type Earn = { source: string; fan_id: string; created_at: string };
 type Category = { category: string | null };
 export type Sale = { fan_id: string; cents_spent: number | null; offers: Category | Category[] | null; fulfilled_at: string };
 
-export function percent(part: number, total: number) {
-  return total ? (100 * part / total).toFixed(1) + "%" : "N/A";
-}
+export { percent } from "./rate.ts";
 
 export function artistMetrics(members: Member[], profiles: Fan[], events: Earn[], purchases: Sale[], now: number, days: 30 | 90) {
   const fans = new Map(profiles.map(f => [f.id, f]));

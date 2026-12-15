@@ -5,7 +5,7 @@ import type {Stage} from "./launch";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {COPILOT_MODEL} from "@/lib/copilot/generate";
 import {providerFailure,responseOrder,type Failure} from "./advisor-response";
-import {period,rankingInput,recommendations,validOrder,validSnapshot,type Snapshot} from "./growth-advisor";
+import {SMALL_SAMPLE_GUIDANCE,period,rankingInput,recommendations,validOrder,validSnapshot,type Snapshot} from "./growth-advisor";
 
 export async function loadAdvisor(slug:string,requestAI=false){
   const db=createAdminClient();
@@ -36,7 +36,7 @@ export async function loadAdvisor(slug:string,requestAI=false){
           tools:[{name:"rank_actions",description:"Return every action ID in priority order.",
             input_schema:{type:"object",properties:{order:{type:"array",items:{type:"string",enum:ids}}},required:["order"]}}],
           tool_choice:{type:"tool",name:"rank_actions"},
-          system:instructions[stage]+" Prioritize five actions for an artist manager. Use rank_actions with one key order, an array containing each ID exactly once: activation (repeat voting), permission (voluntary email enrollment), markets (location coverage or local interest), return (weekly retention), acquisition (tracked invitations). Rank by achievable impact this week. Data is aggregate. Active and previous are distinct participants in consecutive weeks. Retained participated both weeks. Repeat participated twice or more this week. Consent and location are current counts. Visits can repeat and joins can lag. Avoid speculation about tiny markets.",
+          system:instructions[stage]+" Prioritize five actions for an artist manager. Use rank_actions with one key order, an array containing each ID exactly once: activation (repeat voting), permission (voluntary email enrollment), markets (location coverage or local interest), return (weekly retention), acquisition (tracked invitations). Rank by achievable impact this week. Data is aggregate. Active and previous are distinct participants in consecutive weeks. Retained participated both weeks. Repeat participated twice or more this week. Consent and location are current counts. Visits can repeat and joins can lag. Avoid speculation about tiny markets. "+SMALL_SAMPLE_GUIDANCE,
           messages:[{role:"user",content:JSON.stringify(rankingInput(s))}]})
       });
       const result=await response.json().catch(()=>null);
