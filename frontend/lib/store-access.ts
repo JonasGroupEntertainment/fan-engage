@@ -43,11 +43,11 @@ export async function superfan(slug: string, id: string) {
 
 /**
  * Why this fan cannot buy from the store on age grounds, or null when the
- * fan is 18 or older. "failed" means the birth date could not be read.
+ * fan is 18 or older. "error" means the birth date could not be read.
  */
 export async function buyerAgeBlock(
   fanId: string,
-): Promise<AgeBlock | "failed" | null> {
+): Promise<AgeBlock | "error" | null> {
   const { data, error } = await createAdminClient()
     .from("fans")
     .select("birth_date")
@@ -58,7 +58,7 @@ export async function buyerAgeBlock(
       fanId,
       code: error.code,
     });
-    return "failed";
+    return "error";
   }
   return ageBlock(data?.birth_date);
 }

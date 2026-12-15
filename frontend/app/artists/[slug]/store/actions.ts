@@ -10,11 +10,12 @@ import {APP_URL} from "@/lib/app-url";
 import {isUnpublishedArtistSlug} from "@/lib/artists";
 import {requirePremiumFeature} from "@/lib/entitlements";
 import {getStripe} from "@/lib/stripe";
-import {enabled,catalog,transition,release} from "@/lib/store-data";
+import {enabled,catalog,transition,releaseHold} from "@/lib/store-data";
 import {superfan,buyerAgeBlock} from "@/lib/store-access";
 import {restricted,physical} from "@/lib/store";
 import {reconcile} from "@/lib/store-stripe";
 import {startCheckout} from "@/lib/store-checkout";
+import {isSessionRejected} from "@/lib/store-stripe-errors";
 
 export async function buy(slug:string,product:string){
   const path="/artists/"+encodeURIComponent(slug)+"/store";
@@ -47,11 +48,12 @@ export async function buy(slug:string,product:string){
   // startCheckout never throws, so both redirects below run outside any try.
   const url = await startCheckout({
     createSession,
+    isSessionRejected,
     bindSession: (sessionId) => transition(slug, id, "bind", sessionId),
     expireSession: async (sessionId) => {
       await getStripe().checkout.sessions.expire(sessionId);
     },
-    releaseUnbound: () => release(slug, id, buyer),
+    releaseUnbound: () => releaseHold(slug, id, buyer),
     releaseSession: (sessionId) => transition(slug, id, "expire", sessionId),
     report: (message, error) => {
       const detail = error instanceof Error ? error.message : String(error);
