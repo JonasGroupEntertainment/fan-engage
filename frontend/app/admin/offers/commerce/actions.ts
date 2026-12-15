@@ -10,6 +10,7 @@ import {draft,restricted} from "@/lib/store";
 import {enabled,transition} from "@/lib/store-data";
 import {reconcile} from "@/lib/store-stripe";
 import {isUnpublishedArtistSlug} from "@/lib/artists";
+import {isDatabaseUpdatePending} from "@/lib/store-setup";
 
 const path="/admin/offers/commerce";
 function finish(slug:string,status:string):never{
@@ -32,7 +33,10 @@ export async function createDrop(slug:string,form:FormData){
   }
   // A Superfan-only draft needs the flag column. If the database does not have
   // it yet, stop here so the product cannot be saved as open to everyone.
-  if(item.superfan_only&&(await db.from("store_editions").select("superfan_only").limit(1)).error)finish(slug,"error");
+  if(item.superfan_only){
+    const {error:probe}=await db.from("store_editions").select("superfan_only").limit(1);
+    if(probe)finish(slug,isDatabaseUpdatePending(probe)?"setup":"error");
+  }
   const {error}=await db.rpc("store_draft",{artist:slug,item});
   if(error)finish(slug,"error");
   finish(slug,"draft");
@@ -43,9 +47,9 @@ export async function publication(slug:string,id:string,active:boolean,form:Form
   if(active&&(!enabled()||isUnpublishedArtistSlug(slug)))finish(slug,"closed");
   // Publishing reads the Superfan-only column, so nothing can go on sale in a
   // database that does not have it yet. Pausing never needs it.
-  const {data:item}=await db.from("store_editions").select(active?"offer_id,early_access,superfan_only":"offer_id")
+  const {data:item,error:readError}=await db.from("store_editions").select(active?"offer_id,early_access,superfan_only":"offer_id")
     .eq("community_id",slug).eq("offer_id",id).maybeSingle<{offer_id:string;early_access?:boolean}>();
-  if(!item)finish(slug,"error");
+  if(!item)finish(slug,active&&isDatabaseUpdatePending(readError)?"setup":"error");
   if(!active){
     const {data,error}=await db.from("offers").update({active:false}).eq("community_id",slug).eq("id",id).select("id").single();
     finish(slug,data&&!error?"updated":"error");
@@ -54,7 +58,8 @@ export async function publication(slug:string,id:string,active:boolean,form:Form
   // store_publish activates the product and, in the same statement, starts the
   // Superfan window at publish time when the drafted start has already passed.
   const {error}=await db.rpc("store_publish",{artist:slug,product:id});
-  finish(slug,error?"error":"updated");
+  if(error)finish(slug,isDatabaseUpdatePending(error)?"setup":"error");
+  finish(slug,"updated");
 }
 export async function reviewOrder(slug:string,id:string,form:FormData){
   await assertAdmin({communityId:slug,minRole:"admin"});

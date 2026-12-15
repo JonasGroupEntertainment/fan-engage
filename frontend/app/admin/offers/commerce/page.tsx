@@ -24,6 +24,7 @@ const messages:Record<string,string>={
   invalid:"Check dates, prices and inventory. Bundles need at least two lines. VIP requires instructions and an event after sales close.",
   asset:"Upload a valid PDF up to 750 KB. Verify the private bucket is available.",
   draft:"Draft saved privately.",closed:"Checkout is disabled.",error:"Couldn’t complete this action. Refresh and verify the record.",
+  setup:"Store setup is not finished. Superfan-only drafts and publishing are unavailable until the latest database update is applied.",
   updated:"Record updated.",times:"Tick the box to confirm the access times before publishing.",confirm:"Confirm shipment or admission before marking an order complete."
 };
 export default async function Commerce({searchParams}:{searchParams:Promise<{status?:string;concept?:string}>}){
