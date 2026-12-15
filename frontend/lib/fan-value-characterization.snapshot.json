@@ -1,0 +1,3467 @@
+{
+ "empty": {
+  "fans": [],
+  "evidence": {
+   "rising": {
+    "sample": 0,
+    "hits": 0
+   },
+   "cooling": {
+    "sample": 0,
+    "hits": 0
+   }
+  },
+  "total": 0,
+  "buyers": 0,
+  "unattributed": 0,
+  "groups": [],
+  "sources": [],
+  "emerging": [],
+  "located": 0
+ },
+ "small": {
+  "fans": [
+   {
+    "id": "rising",
+    "joined": 1779976800000,
+    "name": "Ava",
+    "consent": true,
+    "days": 4,
+    "prior": 1,
+    "recent": 3,
+    "labels": {
+     "map": [
+      [
+       "Rising Superfans",
+       "4 active days · 3 more to seven"
+      ],
+      [
+       "Repeat buyers",
+       "2 paid orders"
+      ],
+      [
+       "Merchandise",
+       "Previous purchase"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 5000,
+    "purchases": [
+     {
+      "when": 1796306400000,
+      "ordered": 1796220000000,
+      "amount": 3500,
+      "kind": "merch"
+     },
+     {
+      "when": 1786888800000,
+      "ordered": 1786888800000,
+      "amount": 1500,
+      "kind": "ticket"
+     }
+    ]
+   },
+   {
+    "id": "cooling",
+    "joined": 1784296800000,
+    "name": "Ben",
+    "consent": false,
+    "days": 3,
+    "prior": 3,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Cooling off",
+       "3 days in prior month · none in last 30 days"
+      ],
+      [
+       "Merchandise",
+       "Category follow"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "newcomer",
+    "joined": 1796997600000,
+    "name": "Member",
+    "consent": true,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   }
+  ],
+  "evidence": {
+   "rising": {
+    "sample": 1,
+    "hits": 0
+   },
+   "cooling": {
+    "sample": 0,
+    "hits": 0
+   }
+  },
+  "total": 5000,
+  "buyers": 1,
+  "unattributed": 0,
+  "groups": [
+   {
+    "sample": 0,
+    "buyers": 0,
+    "cents": 0,
+    "current": 2,
+    "name": "Regular",
+    "benchmark": null
+   },
+   {
+    "sample": 2,
+    "buyers": 1,
+    "cents": 3500,
+    "current": 0,
+    "name": "Quiet",
+    "benchmark": null
+   },
+   {
+    "sample": 0,
+    "buyers": 0,
+    "cents": 0,
+    "current": 1,
+    "name": "Participant",
+    "benchmark": null
+   }
+  ],
+  "sources": [
+   {
+    "name": "instagram / fall-tour / link",
+    "visits": 2,
+    "joins": 1,
+    "buyers": 1,
+    "cents": 5000,
+    "repeat": 1,
+    "perVisit": 2500,
+    "test": false,
+    "action": "Collect more visits"
+   }
+  ],
+  "emerging": [],
+  "located": 2
+ },
+ "large": {
+  "fans": [
+   {
+    "id": "fan-000",
+    "joined": 1779976800000,
+    "name": "Member",
+    "consent": false,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Merchandise",
+       "Category follow"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-001",
+    "joined": 1779976800000,
+    "name": "Member",
+    "consent": false,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ],
+      [
+       "Merchandise",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 735,
+    "purchases": [
+     {
+      "when": 1795183200000,
+      "ordered": 1795183200000,
+      "amount": 735,
+      "kind": "merch"
+     }
+    ]
+   },
+   {
+    "id": "fan-002",
+    "joined": 1786888800000,
+    "name": "Fan2",
+    "consent": true,
+    "days": 2,
+    "prior": 0,
+    "recent": 2,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "Two active days in 90"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-003",
+    "joined": 1789048800000,
+    "name": "Fan3",
+    "consent": false,
+    "days": 3,
+    "prior": 0,
+    "recent": 3,
+    "labels": {
+     "map": [
+      [
+       "Rising Superfans",
+       "3 active days · 4 more to seven"
+      ],
+      [
+       "Repeat buyers",
+       "2 paid orders"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 3650,
+    "purchases": [
+     {
+      "when": 1796220000000,
+      "ordered": 1796133600000,
+      "amount": 1750,
+      "kind": "experience"
+     },
+     {
+      "when": 1794060000000,
+      "ordered": 1793973600000,
+      "amount": 1900,
+      "kind": "digital"
+     }
+    ]
+   },
+   {
+    "id": "fan-004",
+    "joined": 1789567200000,
+    "name": "Fan4",
+    "consent": false,
+    "days": 8,
+    "prior": 0,
+    "recent": 8,
+    "labels": {
+     "map": [
+      [
+       "VIP",
+       "Saved edition"
+      ],
+      [
+       "Merchandise",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-005",
+    "joined": 1793800800000,
+    "name": "Fan5",
+    "consent": false,
+    "days": 1,
+    "prior": 1,
+    "recent": 0,
+    "labels": {
+     "map": []
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-006",
+    "joined": 1795528800000,
+    "name": "Member",
+    "consent": false,
+    "days": 4,
+    "prior": 0,
+    "recent": 4,
+    "labels": {
+     "map": [
+      [
+       "Rising Superfans",
+       "4 active days · 3 more to seven"
+      ],
+      [
+       "Repeat buyers",
+       "3 paid orders"
+      ],
+      [
+       "Merchandise",
+       "Previous purchase"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 8150,
+    "purchases": [
+     {
+      "when": 1795960800000,
+      "ordered": 1795874400000,
+      "amount": 2500,
+      "kind": "bundle"
+     },
+     {
+      "when": 1793800800000,
+      "ordered": 1793714400000,
+      "amount": 2650,
+      "kind": "vip"
+     },
+     {
+      "when": 1791640800000,
+      "ordered": 1791554400000,
+      "amount": 3000,
+      "kind": "experience"
+     }
+    ]
+   },
+   {
+    "id": "fan-007",
+    "joined": 1779976800000,
+    "name": "Member",
+    "consent": true,
+    "days": 3,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": []
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-008",
+    "joined": 1779976800000,
+    "name": "Fan8",
+    "consent": false,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-009",
+    "joined": 1786888800000,
+    "name": "Fan9",
+    "consent": false,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Repeat buyers",
+       "2 paid orders"
+      ]
+     ]
+    },
+    "value": 2015,
+    "purchases": [
+     {
+      "when": 1796306400000,
+      "ordered": 1796220000000,
+      "amount": 1000,
+      "kind": "digital"
+     },
+     {
+      "when": 1788962400000,
+      "ordered": 1788962400000,
+      "amount": 1015,
+      "kind": ""
+     }
+    ]
+   },
+   {
+    "id": "fan-010",
+    "joined": 1789048800000,
+    "name": "Fan10",
+    "consent": true,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Merchandise",
+       "Saved edition"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-011",
+    "joined": 1789567200000,
+    "name": "Fan11",
+    "consent": true,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-012",
+    "joined": 1793800800000,
+    "name": "Member",
+    "consent": false,
+    "days": 2,
+    "prior": 0,
+    "recent": 2,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "Two active days in 90"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ],
+      [
+       "Merchandise",
+       "Category follow"
+      ]
+     ]
+    },
+    "value": 1750,
+    "purchases": [
+     {
+      "when": 1796047200000,
+      "ordered": 1795960800000,
+      "amount": 1750,
+      "kind": "vip"
+     }
+    ]
+   },
+   {
+    "id": "fan-013",
+    "joined": 1795528800000,
+    "name": "Member",
+    "consent": false,
+    "days": 3,
+    "prior": 0,
+    "recent": 3,
+    "labels": {
+     "map": [
+      [
+       "Rising Superfans",
+       "3 active days · 4 more to seven"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-014",
+    "joined": 1779976800000,
+    "name": "Fan14",
+    "consent": true,
+    "days": 8,
+    "prior": 0,
+    "recent": 8,
+    "labels": {
+     "map": [
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-015",
+    "joined": 1779976800000,
+    "name": "Fan15",
+    "consent": false,
+    "days": 2,
+    "prior": 2,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Cooling off",
+       "2 days in prior month · none in last 30 days"
+      ],
+      [
+       "Repeat buyers",
+       "2 paid orders"
+      ],
+      [
+       "Merchandise",
+       "Previous purchase"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 5650,
+    "purchases": [
+     {
+      "when": 1794232800000,
+      "ordered": 1794146400000,
+      "amount": 2650,
+      "kind": "bundle"
+     },
+     {
+      "when": 1792072800000,
+      "ordered": 1791986400000,
+      "amount": 3000,
+      "kind": "vip"
+     }
+    ]
+   },
+   {
+    "id": "fan-016",
+    "joined": 1786888800000,
+    "name": "Fan16",
+    "consent": false,
+    "days": 8,
+    "prior": 4,
+    "recent": 4,
+    "labels": {
+     "map": [
+      [
+       "VIP",
+       "Saved edition"
+      ],
+      [
+       "Merchandise",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-017",
+    "joined": 1789048800000,
+    "name": "Fan17",
+    "consent": false,
+    "days": 3,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": []
+    },
+    "value": 1295,
+    "purchases": [
+     {
+      "when": 1782741600000,
+      "ordered": 1782741600000,
+      "amount": 1295,
+      "kind": "ticket"
+     }
+    ]
+   },
+   {
+    "id": "fan-018",
+    "joined": 1789567200000,
+    "name": "Member",
+    "consent": false,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ],
+      [
+       "Repeat buyers",
+       "2 paid orders"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ],
+      [
+       "Merchandise",
+       "Category follow"
+      ]
+     ]
+    },
+    "value": 2150,
+    "purchases": [
+     {
+      "when": 1796133600000,
+      "ordered": 1796047200000,
+      "amount": 1000,
+      "kind": "experience"
+     },
+     {
+      "when": 1793973600000,
+      "ordered": 1793887200000,
+      "amount": 1150,
+      "kind": "digital"
+     }
+    ]
+   },
+   {
+    "id": "fan-019",
+    "joined": 1793800800000,
+    "name": "Member",
+    "consent": true,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": []
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-020",
+    "joined": 1795528800000,
+    "name": "Fan20",
+    "consent": false,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-021",
+    "joined": 1779976800000,
+    "name": "Fan21",
+    "consent": false,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ],
+      [
+       "Repeat buyers",
+       "2 paid orders"
+      ],
+      [
+       "Merchandise",
+       "Previous purchase"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 3650,
+    "purchases": [
+     {
+      "when": 1796479200000,
+      "ordered": 1796392800000,
+      "amount": 1750,
+      "kind": "bundle"
+     },
+     {
+      "when": 1794319200000,
+      "ordered": 1794232800000,
+      "amount": 1900,
+      "kind": "vip"
+     }
+    ]
+   },
+   {
+    "id": "fan-022",
+    "joined": 1779976800000,
+    "name": "Fan22",
+    "consent": true,
+    "days": 2,
+    "prior": 0,
+    "recent": 2,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "Two active days in 90"
+      ],
+      [
+       "Merchandise",
+       "Saved edition"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-023",
+    "joined": 1786888800000,
+    "name": "Fan23",
+    "consent": true,
+    "days": 3,
+    "prior": 0,
+    "recent": 3,
+    "labels": {
+     "map": [
+      [
+       "Rising Superfans",
+       "3 active days · 4 more to seven"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-024",
+    "joined": 1789048800000,
+    "name": "Member",
+    "consent": false,
+    "days": 8,
+    "prior": 0,
+    "recent": 8,
+    "labels": {
+     "map": [
+      [
+       "Merchandise",
+       "Category follow"
+      ]
+     ]
+    },
+    "value": 2500,
+    "purchases": [
+     {
+      "when": 1796220000000,
+      "ordered": 1796133600000,
+      "amount": 2500,
+      "kind": "digital"
+     }
+    ]
+   },
+   {
+    "id": "fan-025",
+    "joined": 1789567200000,
+    "name": "Member",
+    "consent": false,
+    "days": 2,
+    "prior": 2,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Cooling off",
+       "2 days in prior month · none in last 30 days"
+      ],
+      [
+       "Merchandise",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 1575,
+    "purchases": [
+     {
+      "when": 1792072800000,
+      "ordered": 1792072800000,
+      "amount": 1575,
+      "kind": "merch"
+     }
+    ]
+   },
+   {
+    "id": "fan-026",
+    "joined": 1793800800000,
+    "name": "Fan26",
+    "consent": true,
+    "days": 7,
+    "prior": 3,
+    "recent": 4,
+    "labels": {
+     "map": [
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-027",
+    "joined": 1795528800000,
+    "name": "Fan27",
+    "consent": false,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Repeat buyers",
+       "3 paid orders"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 3650,
+    "purchases": [
+     {
+      "when": 1795960800000,
+      "ordered": 1795874400000,
+      "amount": 1000,
+      "kind": "vip"
+     },
+     {
+      "when": 1793800800000,
+      "ordered": 1793714400000,
+      "amount": 1150,
+      "kind": "experience"
+     },
+     {
+      "when": 1791640800000,
+      "ordered": 1791554400000,
+      "amount": 1500,
+      "kind": "digital"
+     }
+    ]
+   },
+   {
+    "id": "fan-028",
+    "joined": 1779976800000,
+    "name": "Fan28",
+    "consent": false,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ],
+      [
+       "Merchandise",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-029",
+    "joined": 1779976800000,
+    "name": "Fan29",
+    "consent": false,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": []
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-030",
+    "joined": 1786888800000,
+    "name": "Member",
+    "consent": false,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Repeat buyers",
+       "2 paid orders"
+      ],
+      [
+       "Merchandise",
+       "Previous purchase"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 4150,
+    "purchases": [
+     {
+      "when": 1794146400000,
+      "ordered": 1794060000000,
+      "amount": 1900,
+      "kind": "bundle"
+     },
+     {
+      "when": 1791986400000,
+      "ordered": 1791900000000,
+      "amount": 2250,
+      "kind": "vip"
+     }
+    ]
+   },
+   {
+    "id": "fan-031",
+    "joined": 1789048800000,
+    "name": "Member",
+    "consent": true,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-032",
+    "joined": 1789567200000,
+    "name": "Fan32",
+    "consent": false,
+    "days": 2,
+    "prior": 0,
+    "recent": 2,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "Two active days in 90"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-033",
+    "joined": 1793800800000,
+    "name": "Fan33",
+    "consent": false,
+    "days": 3,
+    "prior": 0,
+    "recent": 3,
+    "labels": {
+     "map": [
+      [
+       "Rising Superfans",
+       "3 active days · 4 more to seven"
+      ],
+      [
+       "Repeat buyers",
+       "3 paid orders"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 7005,
+    "purchases": [
+     {
+      "when": 1796047200000,
+      "ordered": 1795960800000,
+      "amount": 2500,
+      "kind": "experience"
+     },
+     {
+      "when": 1793887200000,
+      "ordered": 1793800800000,
+      "amount": 2650,
+      "kind": "digital"
+     },
+     {
+      "when": 1785852000000,
+      "ordered": 1785852000000,
+      "amount": 1855,
+      "kind": ""
+     }
+    ]
+   },
+   {
+    "id": "fan-034",
+    "joined": 1795528800000,
+    "name": "Fan34",
+    "consent": true,
+    "days": 8,
+    "prior": 0,
+    "recent": 8,
+    "labels": {
+     "map": [
+      [
+       "Merchandise",
+       "Saved edition"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-035",
+    "joined": 1779976800000,
+    "name": "Fan35",
+    "consent": true,
+    "days": 2,
+    "prior": 2,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Cooling off",
+       "2 days in prior month · none in last 30 days"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-036",
+    "joined": 1779976800000,
+    "name": "Member",
+    "consent": false,
+    "days": 8,
+    "prior": 4,
+    "recent": 4,
+    "labels": {
+     "map": [
+      [
+       "Merchandise",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 1000,
+    "purchases": [
+     {
+      "when": 1796392800000,
+      "ordered": 1796306400000,
+      "amount": 1000,
+      "kind": "bundle"
+     }
+    ]
+   },
+   {
+    "id": "fan-037",
+    "joined": 1786888800000,
+    "name": "Member",
+    "consent": false,
+    "days": 3,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": []
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-038",
+    "joined": 1789048800000,
+    "name": "Fan38",
+    "consent": true,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-039",
+    "joined": 1789567200000,
+    "name": "Fan39",
+    "consent": false,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Repeat buyers",
+       "2 paid orders"
+      ],
+      [
+       "Merchandise",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 4000,
+    "purchases": [
+     {
+      "when": 1796133600000,
+      "ordered": 1796047200000,
+      "amount": 1750,
+      "kind": "digital"
+     },
+     {
+      "when": 1791813600000,
+      "ordered": 1791727200000,
+      "amount": 2250,
+      "kind": "bundle"
+     }
+    ]
+   },
+   {
+    "id": "fan-040",
+    "joined": 1793800800000,
+    "name": "Fan40",
+    "consent": false,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "VIP",
+       "Saved edition"
+      ],
+      [
+       "Merchandise",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-041",
+    "joined": 1795528800000,
+    "name": "Fan41",
+    "consent": false,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ]
+     ]
+    },
+    "value": 2135,
+    "purchases": [
+     {
+      "when": 1795183200000,
+      "ordered": 1795183200000,
+      "amount": 2135,
+      "kind": "ticket"
+     }
+    ]
+   },
+   {
+    "id": "fan-042",
+    "joined": 1779976800000,
+    "name": "Member",
+    "consent": false,
+    "days": 2,
+    "prior": 0,
+    "recent": 2,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "Two active days in 90"
+      ],
+      [
+       "Repeat buyers",
+       "3 paid orders"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ],
+      [
+       "Merchandise",
+       "Category follow"
+      ]
+     ]
+    },
+    "value": 8150,
+    "purchases": [
+     {
+      "when": 1796479200000,
+      "ordered": 1796392800000,
+      "amount": 2500,
+      "kind": "vip"
+     },
+     {
+      "when": 1794319200000,
+      "ordered": 1794232800000,
+      "amount": 2650,
+      "kind": "experience"
+     },
+     {
+      "when": 1792159200000,
+      "ordered": 1792072800000,
+      "amount": 3000,
+      "kind": "digital"
+     }
+    ]
+   },
+   {
+    "id": "fan-043",
+    "joined": 1779976800000,
+    "name": "Member",
+    "consent": true,
+    "days": 3,
+    "prior": 0,
+    "recent": 3,
+    "labels": {
+     "map": [
+      [
+       "Rising Superfans",
+       "3 active days · 4 more to seven"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-044",
+    "joined": 1786888800000,
+    "name": "Fan44",
+    "consent": false,
+    "days": 8,
+    "prior": 0,
+    "recent": 8,
+    "labels": {
+     "map": [
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-045",
+    "joined": 1789048800000,
+    "name": "Fan45",
+    "consent": false,
+    "days": 2,
+    "prior": 2,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Cooling off",
+       "2 days in prior month · none in last 30 days"
+      ],
+      [
+       "Merchandise",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 1150,
+    "purchases": [
+     {
+      "when": 1794060000000,
+      "ordered": 1793973600000,
+      "amount": 1150,
+      "kind": "bundle"
+     }
+    ]
+   },
+   {
+    "id": "fan-046",
+    "joined": 1789567200000,
+    "name": "Fan46",
+    "consent": true,
+    "days": 8,
+    "prior": 4,
+    "recent": 4,
+    "labels": {
+     "map": [
+      [
+       "Merchandise",
+       "Saved edition"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-047",
+    "joined": 1793800800000,
+    "name": "Fan47",
+    "consent": true,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": []
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-048",
+    "joined": 1795528800000,
+    "name": "Member",
+    "consent": false,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ],
+      [
+       "Merchandise",
+       "Category follow"
+      ]
+     ]
+    },
+    "value": 1750,
+    "purchases": [
+     {
+      "when": 1795960800000,
+      "ordered": 1795874400000,
+      "amount": 1750,
+      "kind": "experience"
+     }
+    ]
+   },
+   {
+    "id": "fan-049",
+    "joined": 1779976800000,
+    "name": "Member",
+    "consent": false,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Merchandise",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 2415,
+    "purchases": [
+     {
+      "when": 1788962400000,
+      "ordered": 1788962400000,
+      "amount": 2415,
+      "kind": "merch"
+     }
+    ]
+   },
+   {
+    "id": "fan-050",
+    "joined": 1779976800000,
+    "name": "Fan50",
+    "consent": true,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-051",
+    "joined": 1786888800000,
+    "name": "Fan51",
+    "consent": false,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ],
+      [
+       "Repeat buyers",
+       "3 paid orders"
+      ],
+      [
+       "Merchandise",
+       "Previous purchase"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 8150,
+    "purchases": [
+     {
+      "when": 1796306400000,
+      "ordered": 1796220000000,
+      "amount": 2500,
+      "kind": "bundle"
+     },
+     {
+      "when": 1794146400000,
+      "ordered": 1794060000000,
+      "amount": 2650,
+      "kind": "vip"
+     },
+     {
+      "when": 1791986400000,
+      "ordered": 1791900000000,
+      "amount": 3000,
+      "kind": "experience"
+     }
+    ]
+   },
+   {
+    "id": "fan-052",
+    "joined": 1789048800000,
+    "name": "Fan52",
+    "consent": false,
+    "days": 2,
+    "prior": 0,
+    "recent": 2,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "Two active days in 90"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ],
+      [
+       "Merchandise",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-053",
+    "joined": 1789567200000,
+    "name": "Fan53",
+    "consent": false,
+    "days": 3,
+    "prior": 0,
+    "recent": 3,
+    "labels": {
+     "map": [
+      [
+       "Rising Superfans",
+       "3 active days · 4 more to seven"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-054",
+    "joined": 1793800800000,
+    "name": "Member",
+    "consent": false,
+    "days": 8,
+    "prior": 0,
+    "recent": 8,
+    "labels": {
+     "map": [
+      [
+       "Repeat buyers",
+       "2 paid orders"
+      ],
+      [
+       "Merchandise",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 2500,
+    "purchases": [
+     {
+      "when": 1796047200000,
+      "ordered": 1795960800000,
+      "amount": 1000,
+      "kind": "digital"
+     },
+     {
+      "when": 1791727200000,
+      "ordered": 1791640800000,
+      "amount": 1500,
+      "kind": "bundle"
+     }
+    ]
+   },
+   {
+    "id": "fan-055",
+    "joined": 1795528800000,
+    "name": "Member",
+    "consent": true,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": []
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-056",
+    "joined": 1779976800000,
+    "name": "Fan56",
+    "consent": false,
+    "days": 8,
+    "prior": 4,
+    "recent": 4,
+    "labels": {
+     "map": [
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-057",
+    "joined": 1779976800000,
+    "name": "Fan57",
+    "consent": false,
+    "days": 3,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Repeat buyers",
+       "3 paid orders"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 6345,
+    "purchases": [
+     {
+      "when": 1796392800000,
+      "ordered": 1796306400000,
+      "amount": 1750,
+      "kind": "vip"
+     },
+     {
+      "when": 1794232800000,
+      "ordered": 1794146400000,
+      "amount": 1900,
+      "kind": "experience"
+     },
+     {
+      "when": 1782741600000,
+      "ordered": 1782741600000,
+      "amount": 2695,
+      "kind": ""
+     }
+    ]
+   },
+   {
+    "id": "fan-058",
+    "joined": 1786888800000,
+    "name": "Fan58",
+    "consent": true,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ],
+      [
+       "Merchandise",
+       "Saved edition"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-059",
+    "joined": 1789048800000,
+    "name": "Fan59",
+    "consent": true,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": []
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-060",
+    "joined": 1789567200000,
+    "name": "Member",
+    "consent": false,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Merchandise",
+       "Category follow"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-061",
+    "joined": 1793800800000,
+    "name": "Member",
+    "consent": false,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-062",
+    "joined": 1795528800000,
+    "name": "Fan62",
+    "consent": true,
+    "days": 2,
+    "prior": 0,
+    "recent": 2,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "Two active days in 90"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-063",
+    "joined": 1779976800000,
+    "name": "Fan63",
+    "consent": false,
+    "days": 3,
+    "prior": 0,
+    "recent": 3,
+    "labels": {
+     "map": [
+      [
+       "Rising Superfans",
+       "3 active days · 4 more to seven"
+      ],
+      [
+       "Repeat buyers",
+       "2 paid orders"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 2150,
+    "purchases": [
+     {
+      "when": 1796479200000,
+      "ordered": 1796392800000,
+      "amount": 1000,
+      "kind": "experience"
+     },
+     {
+      "when": 1794319200000,
+      "ordered": 1794232800000,
+      "amount": 1150,
+      "kind": "digital"
+     }
+    ]
+   },
+   {
+    "id": "fan-064",
+    "joined": 1779976800000,
+    "name": "Fan64",
+    "consent": false,
+    "days": 8,
+    "prior": 0,
+    "recent": 8,
+    "labels": {
+     "map": [
+      [
+       "VIP",
+       "Saved edition"
+      ],
+      [
+       "Merchandise",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-065",
+    "joined": 1786888800000,
+    "name": "Fan65",
+    "consent": false,
+    "days": 2,
+    "prior": 2,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Cooling off",
+       "2 days in prior month · none in last 30 days"
+      ]
+     ]
+    },
+    "value": 2975,
+    "purchases": [
+     {
+      "when": 1792072800000,
+      "ordered": 1792072800000,
+      "amount": 2975,
+      "kind": "ticket"
+     }
+    ]
+   },
+   {
+    "id": "fan-066",
+    "joined": 1789048800000,
+    "name": "Member",
+    "consent": false,
+    "days": 8,
+    "prior": 4,
+    "recent": 4,
+    "labels": {
+     "map": [
+      [
+       "Repeat buyers",
+       "3 paid orders"
+      ],
+      [
+       "Merchandise",
+       "Previous purchase"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 5900,
+    "purchases": [
+     {
+      "when": 1796220000000,
+      "ordered": 1796133600000,
+      "amount": 1750,
+      "kind": "bundle"
+     },
+     {
+      "when": 1794060000000,
+      "ordered": 1793973600000,
+      "amount": 1900,
+      "kind": "vip"
+     },
+     {
+      "when": 1791900000000,
+      "ordered": 1791813600000,
+      "amount": 2250,
+      "kind": "experience"
+     }
+    ]
+   },
+   {
+    "id": "fan-067",
+    "joined": 1789567200000,
+    "name": "Member",
+    "consent": true,
+    "days": 3,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": []
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-068",
+    "joined": 1793800800000,
+    "name": "Fan68",
+    "consent": false,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-069",
+    "joined": 1795528800000,
+    "name": "Fan69",
+    "consent": false,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": []
+    },
+    "value": 2500,
+    "purchases": [
+     {
+      "when": 1795960800000,
+      "ordered": 1795874400000,
+      "amount": 2500,
+      "kind": "digital"
+     }
+    ]
+   },
+   {
+    "id": "fan-070",
+    "joined": 1779976800000,
+    "name": "Fan70",
+    "consent": true,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Merchandise",
+       "Saved edition"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-071",
+    "joined": 1779976800000,
+    "name": "Fan71",
+    "consent": true,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-072",
+    "joined": 1786888800000,
+    "name": "Member",
+    "consent": false,
+    "days": 2,
+    "prior": 0,
+    "recent": 2,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "Two active days in 90"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ],
+      [
+       "Merchandise",
+       "Category follow"
+      ]
+     ]
+    },
+    "value": 1000,
+    "purchases": [
+     {
+      "when": 1796306400000,
+      "ordered": 1796220000000,
+      "amount": 1000,
+      "kind": "vip"
+     }
+    ]
+   },
+   {
+    "id": "fan-073",
+    "joined": 1789048800000,
+    "name": "Member",
+    "consent": false,
+    "days": 3,
+    "prior": 0,
+    "recent": 3,
+    "labels": {
+     "map": [
+      [
+       "Rising Superfans",
+       "3 active days · 4 more to seven"
+      ],
+      [
+       "Merchandise",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 3255,
+    "purchases": [
+     {
+      "when": 1785852000000,
+      "ordered": 1785852000000,
+      "amount": 3255,
+      "kind": "merch"
+     }
+    ]
+   },
+   {
+    "id": "fan-074",
+    "joined": 1789567200000,
+    "name": "Fan74",
+    "consent": true,
+    "days": 8,
+    "prior": 0,
+    "recent": 8,
+    "labels": {
+     "map": [
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-075",
+    "joined": 1793800800000,
+    "name": "Fan75",
+    "consent": false,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Repeat buyers",
+       "2 paid orders"
+      ],
+      [
+       "Merchandise",
+       "Previous purchase"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 4150,
+    "purchases": [
+     {
+      "when": 1793887200000,
+      "ordered": 1793800800000,
+      "amount": 1900,
+      "kind": "bundle"
+     },
+     {
+      "when": 1791727200000,
+      "ordered": 1791640800000,
+      "amount": 2250,
+      "kind": "vip"
+     }
+    ]
+   },
+   {
+    "id": "fan-076",
+    "joined": 1795528800000,
+    "name": "Fan76",
+    "consent": false,
+    "days": 4,
+    "prior": 0,
+    "recent": 4,
+    "labels": {
+     "map": [
+      [
+       "Rising Superfans",
+       "4 active days · 3 more to seven"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ],
+      [
+       "Merchandise",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-077",
+    "joined": 1779976800000,
+    "name": "Fan77",
+    "consent": false,
+    "days": 3,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": []
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-078",
+    "joined": 1779976800000,
+    "name": "Member",
+    "consent": false,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ],
+      [
+       "Repeat buyers",
+       "2 paid orders"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ],
+      [
+       "Merchandise",
+       "Category follow"
+      ]
+     ]
+    },
+    "value": 5150,
+    "purchases": [
+     {
+      "when": 1796392800000,
+      "ordered": 1796306400000,
+      "amount": 2500,
+      "kind": "experience"
+     },
+     {
+      "when": 1794232800000,
+      "ordered": 1794146400000,
+      "amount": 2650,
+      "kind": "digital"
+     }
+    ]
+   },
+   {
+    "id": "fan-079",
+    "joined": 1786888800000,
+    "name": "Member",
+    "consent": true,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": []
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-080",
+    "joined": 1789048800000,
+    "name": "Fan80",
+    "consent": false,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-081",
+    "joined": 1789567200000,
+    "name": "Fan81",
+    "consent": false,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ],
+      [
+       "Repeat buyers",
+       "3 paid orders"
+      ],
+      [
+       "Merchandise",
+       "Previous purchase"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 5685,
+    "purchases": [
+     {
+      "when": 1796133600000,
+      "ordered": 1796047200000,
+      "amount": 1000,
+      "kind": "bundle"
+     },
+     {
+      "when": 1793973600000,
+      "ordered": 1793887200000,
+      "amount": 1150,
+      "kind": "vip"
+     },
+     {
+      "when": 1795183200000,
+      "ordered": 1795183200000,
+      "amount": 3535,
+      "kind": ""
+     }
+    ]
+   },
+   {
+    "id": "fan-082",
+    "joined": 1793800800000,
+    "name": "Fan82",
+    "consent": true,
+    "days": 2,
+    "prior": 0,
+    "recent": 2,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "Two active days in 90"
+      ],
+      [
+       "Merchandise",
+       "Saved edition"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-083",
+    "joined": 1795528800000,
+    "name": "Fan83",
+    "consent": true,
+    "days": 3,
+    "prior": 0,
+    "recent": 3,
+    "labels": {
+     "map": [
+      [
+       "Rising Superfans",
+       "3 active days · 4 more to seven"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-084",
+    "joined": 1779976800000,
+    "name": "Member",
+    "consent": false,
+    "days": 8,
+    "prior": 0,
+    "recent": 8,
+    "labels": {
+     "map": [
+      [
+       "Merchandise",
+       "Category follow"
+      ]
+     ]
+    },
+    "value": 1750,
+    "purchases": [
+     {
+      "when": 1796479200000,
+      "ordered": 1796392800000,
+      "amount": 1750,
+      "kind": "digital"
+     }
+    ]
+   },
+   {
+    "id": "fan-085",
+    "joined": 1779976800000,
+    "name": "Member",
+    "consent": false,
+    "days": 2,
+    "prior": 2,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Cooling off",
+       "2 days in prior month · none in last 30 days"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-086",
+    "joined": 1786888800000,
+    "name": "Fan86",
+    "consent": true,
+    "days": 8,
+    "prior": 4,
+    "recent": 4,
+    "labels": {
+     "map": [
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-087",
+    "joined": 1789048800000,
+    "name": "Fan87",
+    "consent": false,
+    "days": 3,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Repeat buyers",
+       "3 paid orders"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 8150,
+    "purchases": [
+     {
+      "when": 1796220000000,
+      "ordered": 1796133600000,
+      "amount": 2500,
+      "kind": "vip"
+     },
+     {
+      "when": 1794060000000,
+      "ordered": 1793973600000,
+      "amount": 2650,
+      "kind": "experience"
+     },
+     {
+      "when": 1791900000000,
+      "ordered": 1791813600000,
+      "amount": 3000,
+      "kind": "digital"
+     }
+    ]
+   },
+   {
+    "id": "fan-088",
+    "joined": 1789567200000,
+    "name": "Fan88",
+    "consent": false,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ],
+      [
+       "Merchandise",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-089",
+    "joined": 1793800800000,
+    "name": "Fan89",
+    "consent": false,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": []
+    },
+    "value": 3815,
+    "purchases": [
+     {
+      "when": 1788962400000,
+      "ordered": 1788962400000,
+      "amount": 3815,
+      "kind": "ticket"
+     }
+    ]
+   },
+   {
+    "id": "fan-090",
+    "joined": 1795528800000,
+    "name": "Member",
+    "consent": false,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Repeat buyers",
+       "2 paid orders"
+      ],
+      [
+       "Merchandise",
+       "Previous purchase"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 2650,
+    "purchases": [
+     {
+      "when": 1793800800000,
+      "ordered": 1793714400000,
+      "amount": 1150,
+      "kind": "bundle"
+     },
+     {
+      "when": 1791640800000,
+      "ordered": 1791554400000,
+      "amount": 1500,
+      "kind": "vip"
+     }
+    ]
+   },
+   {
+    "id": "fan-091",
+    "joined": 1779976800000,
+    "name": "Member",
+    "consent": true,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-092",
+    "joined": 1779976800000,
+    "name": "Fan92",
+    "consent": false,
+    "days": 2,
+    "prior": 0,
+    "recent": 2,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "Two active days in 90"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-093",
+    "joined": 1786888800000,
+    "name": "Fan93",
+    "consent": false,
+    "days": 3,
+    "prior": 0,
+    "recent": 3,
+    "labels": {
+     "map": [
+      [
+       "Rising Superfans",
+       "3 active days · 4 more to seven"
+      ],
+      [
+       "Repeat buyers",
+       "2 paid orders"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 3650,
+    "purchases": [
+     {
+      "when": 1796306400000,
+      "ordered": 1796220000000,
+      "amount": 1750,
+      "kind": "experience"
+     },
+     {
+      "when": 1794146400000,
+      "ordered": 1794060000000,
+      "amount": 1900,
+      "kind": "digital"
+     }
+    ]
+   },
+   {
+    "id": "fan-094",
+    "joined": 1789048800000,
+    "name": "Fan94",
+    "consent": true,
+    "days": 8,
+    "prior": 0,
+    "recent": 8,
+    "labels": {
+     "map": [
+      [
+       "Merchandise",
+       "Saved edition"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-095",
+    "joined": 1789567200000,
+    "name": "Fan95",
+    "consent": true,
+    "days": 2,
+    "prior": 2,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Cooling off",
+       "2 days in prior month · none in last 30 days"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-096",
+    "joined": 1793800800000,
+    "name": "Member",
+    "consent": false,
+    "days": 7,
+    "prior": 3,
+    "recent": 4,
+    "labels": {
+     "map": [
+      [
+       "Merchandise",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 2500,
+    "purchases": [
+     {
+      "when": 1796047200000,
+      "ordered": 1795960800000,
+      "amount": 2500,
+      "kind": "bundle"
+     }
+    ]
+   },
+   {
+    "id": "fan-097",
+    "joined": 1795528800000,
+    "name": "Member",
+    "consent": false,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Merchandise",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 4095,
+    "purchases": [
+     {
+      "when": 1782741600000,
+      "ordered": 1782741600000,
+      "amount": 4095,
+      "kind": "merch"
+     }
+    ]
+   },
+   {
+    "id": "fan-098",
+    "joined": 1779976800000,
+    "name": "Fan98",
+    "consent": true,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-099",
+    "joined": 1779976800000,
+    "name": "Fan99",
+    "consent": false,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Repeat buyers",
+       "2 paid orders"
+      ],
+      [
+       "Merchandise",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 2500,
+    "purchases": [
+     {
+      "when": 1796392800000,
+      "ordered": 1796306400000,
+      "amount": 1000,
+      "kind": "digital"
+     },
+     {
+      "when": 1792072800000,
+      "ordered": 1791986400000,
+      "amount": 1500,
+      "kind": "bundle"
+     }
+    ]
+   },
+   {
+    "id": "fan-100",
+    "joined": 1786888800000,
+    "name": "Fan100",
+    "consent": false,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "VIP",
+       "Saved edition"
+      ],
+      [
+       "Merchandise",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-101",
+    "joined": 1789048800000,
+    "name": "Fan101",
+    "consent": false,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-102",
+    "joined": 1789567200000,
+    "name": "Member",
+    "consent": false,
+    "days": 2,
+    "prior": 0,
+    "recent": 2,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "Two active days in 90"
+      ],
+      [
+       "Repeat buyers",
+       "3 paid orders"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ],
+      [
+       "Merchandise",
+       "Category follow"
+      ]
+     ]
+    },
+    "value": 5900,
+    "purchases": [
+     {
+      "when": 1796133600000,
+      "ordered": 1796047200000,
+      "amount": 1750,
+      "kind": "vip"
+     },
+     {
+      "when": 1793973600000,
+      "ordered": 1793887200000,
+      "amount": 1900,
+      "kind": "experience"
+     },
+     {
+      "when": 1791813600000,
+      "ordered": 1791727200000,
+      "amount": 2250,
+      "kind": "digital"
+     }
+    ]
+   },
+   {
+    "id": "fan-103",
+    "joined": 1793800800000,
+    "name": "Member",
+    "consent": true,
+    "days": 3,
+    "prior": 0,
+    "recent": 3,
+    "labels": {
+     "map": [
+      [
+       "Rising Superfans",
+       "3 active days · 4 more to seven"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-104",
+    "joined": 1795528800000,
+    "name": "Fan104",
+    "consent": false,
+    "days": 8,
+    "prior": 0,
+    "recent": 8,
+    "labels": {
+     "map": [
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-105",
+    "joined": 1779976800000,
+    "name": "Fan105",
+    "consent": false,
+    "days": 2,
+    "prior": 2,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Cooling off",
+       "2 days in prior month · none in last 30 days"
+      ],
+      [
+       "Repeat buyers",
+       "2 paid orders"
+      ],
+      [
+       "Merchandise",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 7025,
+    "purchases": [
+     {
+      "when": 1794319200000,
+      "ordered": 1794232800000,
+      "amount": 2650,
+      "kind": "bundle"
+     },
+     {
+      "when": 1792072800000,
+      "ordered": 1792072800000,
+      "amount": 4375,
+      "kind": ""
+     }
+    ]
+   },
+   {
+    "id": "fan-106",
+    "joined": 1779976800000,
+    "name": "Fan106",
+    "consent": true,
+    "days": 8,
+    "prior": 4,
+    "recent": 4,
+    "labels": {
+     "map": [
+      [
+       "Merchandise",
+       "Saved edition"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-107",
+    "joined": 1786888800000,
+    "name": "Fan107",
+    "consent": true,
+    "days": 3,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": []
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-108",
+    "joined": 1789048800000,
+    "name": "Member",
+    "consent": false,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ],
+      [
+       "Merchandise",
+       "Category follow"
+      ]
+     ]
+    },
+    "value": 1000,
+    "purchases": [
+     {
+      "when": 1796220000000,
+      "ordered": 1796133600000,
+      "amount": 1000,
+      "kind": "experience"
+     }
+    ]
+   },
+   {
+    "id": "fan-109",
+    "joined": 1789567200000,
+    "name": "Member",
+    "consent": false,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": []
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-110",
+    "joined": 1793800800000,
+    "name": "Fan110",
+    "consent": true,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-111",
+    "joined": 1795528800000,
+    "name": "Fan111",
+    "consent": false,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ],
+      [
+       "Repeat buyers",
+       "3 paid orders"
+      ],
+      [
+       "Merchandise",
+       "Previous purchase"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 5900,
+    "purchases": [
+     {
+      "when": 1795960800000,
+      "ordered": 1795874400000,
+      "amount": 1750,
+      "kind": "bundle"
+     },
+     {
+      "when": 1793800800000,
+      "ordered": 1793714400000,
+      "amount": 1900,
+      "kind": "vip"
+     },
+     {
+      "when": 1791640800000,
+      "ordered": 1791554400000,
+      "amount": 2250,
+      "kind": "experience"
+     }
+    ]
+   },
+   {
+    "id": "fan-112",
+    "joined": 1779976800000,
+    "name": "Fan112",
+    "consent": false,
+    "days": 2,
+    "prior": 0,
+    "recent": 2,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "Two active days in 90"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ],
+      [
+       "Merchandise",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-113",
+    "joined": 1779976800000,
+    "name": "Fan113",
+    "consent": false,
+    "days": 3,
+    "prior": 0,
+    "recent": 3,
+    "labels": {
+     "map": [
+      [
+       "Rising Superfans",
+       "3 active days · 4 more to seven"
+      ]
+     ]
+    },
+    "value": 4655,
+    "purchases": [
+     {
+      "when": 1785852000000,
+      "ordered": 1785852000000,
+      "amount": 4655,
+      "kind": "ticket"
+     }
+    ]
+   },
+   {
+    "id": "fan-114",
+    "joined": 1786888800000,
+    "name": "Member",
+    "consent": false,
+    "days": 8,
+    "prior": 0,
+    "recent": 8,
+    "labels": {
+     "map": [
+      [
+       "Repeat buyers",
+       "2 paid orders"
+      ],
+      [
+       "Merchandise",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 5500,
+    "purchases": [
+     {
+      "when": 1796306400000,
+      "ordered": 1796220000000,
+      "amount": 2500,
+      "kind": "digital"
+     },
+     {
+      "when": 1791986400000,
+      "ordered": 1791900000000,
+      "amount": 3000,
+      "kind": "bundle"
+     }
+    ]
+   },
+   {
+    "id": "fan-115",
+    "joined": 1789048800000,
+    "name": "Member",
+    "consent": true,
+    "days": 2,
+    "prior": 2,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Cooling off",
+       "2 days in prior month · none in last 30 days"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-116",
+    "joined": 1789567200000,
+    "name": "Fan116",
+    "consent": false,
+    "days": 8,
+    "prior": 4,
+    "recent": 4,
+    "labels": {
+     "map": [
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-117",
+    "joined": 1793800800000,
+    "name": "Fan117",
+    "consent": false,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": [
+      [
+       "Repeat buyers",
+       "2 paid orders"
+      ],
+      [
+       "VIP",
+       "Previous purchase"
+      ]
+     ]
+    },
+    "value": 2150,
+    "purchases": [
+     {
+      "when": 1796047200000,
+      "ordered": 1795960800000,
+      "amount": 1000,
+      "kind": "vip"
+     },
+     {
+      "when": 1793887200000,
+      "ordered": 1793800800000,
+      "amount": 1150,
+      "kind": "experience"
+     }
+    ]
+   },
+   {
+    "id": "fan-118",
+    "joined": 1795528800000,
+    "name": "Fan118",
+    "consent": true,
+    "days": 1,
+    "prior": 0,
+    "recent": 1,
+    "labels": {
+     "map": [
+      [
+       "Early activity",
+       "First active day in 90"
+      ],
+      [
+       "Merchandise",
+       "Saved edition"
+      ],
+      [
+       "VIP",
+       "Saved edition"
+      ]
+     ]
+    },
+    "value": 0,
+    "purchases": []
+   },
+   {
+    "id": "fan-119",
+    "joined": 1779976800000,
+    "name": "Fan119",
+    "consent": true,
+    "days": 0,
+    "prior": 0,
+    "recent": 0,
+    "labels": {
+     "map": []
+    },
+    "value": 0,
+    "purchases": []
+   }
+  ],
+  "evidence": {
+   "rising": {
+    "sample": 10,
+    "hits": 10
+   },
+   "cooling": {
+    "sample": 6,
+    "hits": 6
+   }
+  },
+  "total": 179525,
+  "buyers": 48,
+  "unattributed": 81090,
+  "groups": [
+   {
+    "sample": 58,
+    "buyers": 21,
+    "cents": 81535,
+    "current": 30,
+    "name": "Quiet",
+    "benchmark": 1406
+   },
+   {
+    "sample": 3,
+    "buyers": 1,
+    "cents": 1000,
+    "current": 46,
+    "name": "Participant",
+    "benchmark": null
+   },
+   {
+    "sample": 4,
+    "buyers": 1,
+    "cents": 5150,
+    "current": 22,
+    "name": "Regular",
+    "benchmark": null
+   },
+   {
+    "sample": 4,
+    "buyers": 1,
+    "cents": 2500,
+    "current": 22,
+    "name": "Superfan",
+    "benchmark": null
+   }
+  ],
+  "sources": [
+   {
+    "name": "instagram / fall-tour / link",
+    "visits": 124,
+    "joins": 22,
+    "buyers": 21,
+    "cents": 88495,
+    "repeat": 10,
+    "perVisit": 713.6693548387096,
+    "test": true,
+    "action": "Test a small increase"
+   },
+   {
+    "name": "concert / arena-night / qr",
+    "visits": 152,
+    "joins": 51,
+    "buyers": 4,
+    "cents": 9940,
+    "repeat": 21,
+    "perVisit": 65.39473684210526,
+    "test": false,
+    "action": "Test an offer"
+   },
+   {
+    "name": "youtube / acoustic / link",
+    "visits": 6,
+    "joins": 6,
+    "buyers": 0,
+    "cents": 0,
+    "repeat": 3,
+    "perVisit": 0,
+    "test": false,
+    "action": "Collect more visits"
+   },
+   {
+    "name": "tiktok / duet / link",
+    "visits": 110,
+    "joins": 0,
+    "buyers": 0,
+    "cents": 0,
+    "repeat": 0,
+    "perVisit": 0,
+    "test": false,
+    "action": "Test signup copy"
+   }
+  ],
+  "emerging": [
+   {
+    "name": "AUSTIN, TX",
+    "size": 24,
+    "current": 24,
+    "previous": 10,
+    "joins": 4,
+    "intent": 17
+   },
+   {
+    "name": "DENVER, CO",
+    "size": 24,
+    "current": 12,
+    "previous": 0,
+    "joins": 3,
+    "intent": 17
+   }
+  ],
+  "located": 72
+ }
+}
