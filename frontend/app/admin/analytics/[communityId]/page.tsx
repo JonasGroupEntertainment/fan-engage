@@ -1,4 +1,5 @@
 import { readReport } from "@/lib/read-report";
+import { dailyPointsEarned, lastUtcDays, sumPointsIssued } from "@/lib/analytics-totals";
 import { orderTotals, recurring, invoiceTotals } from "@/lib/revenue-report";
 import { getAdminContext } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -25,8 +26,10 @@ interface DailyActivity {
   newMembers: number;
   newPosts: number;
   newRsvps: number;
-  pointsEarned: number;
+  pointsEarned: number | null;
 }
+
+const TREND_DAY_COUNT = 7;
 
 interface TopFan {
   fan_id: string;
@@ -122,16 +125,15 @@ async function getAnalyticsData(
   const payments = invoices ? invoiceTotals(invoices as unknown as Parameters<typeof invoiceTotals>[0], communityId) : null;
   const activeFansThisWeek = ledger ? new Set(ledger.filter((r) =>
     r.delta > 0 && r.fan_id && Date.parse(r.created_at) >= sevenDaysAgo.getTime()).map((r) => r.fan_id)).size : null;
-  const totalPointsThisMonth = ledger ? ledger.reduce((sum, row) => sum + Math.max(0, row.delta), 0) : null;
+  const totalPointsThisMonth = sumPointsIssued(ledger);
 
-  // 7. Last 7 days activity trend
+  // 7. Last 7 days activity trend, by whole UTC day. Points come from the complete
+  // 30-day ledger read above, with the same earned-only rule as the 30-day total.
+  const trendDays = lastUtcDays(now, TREND_DAY_COUNT);
+  const pointsByDay = dailyPointsEarned(ledger, trendDays.map((day) => day.date));
   const dailyData: DailyActivity[] = [];
-  for (let i = 6; i >= 0; i--) {
-    const date = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
-    const dateStr = date.toISOString().split("T")[0];
-    const nextDate = new Date(date.getTime() + 24 * 60 * 60 * 1000);
-
-    const [newMembersRes, newPostsRes, newRsvpsRes, pointsRes] =
+  for (const { date: dateStr, start: date, end: nextDate } of trendDays) {
+    const [newMembersRes, newPostsRes, newRsvpsRes] =
       await Promise.all([
         admin
           .from("fan_community_memberships")
@@ -151,26 +153,14 @@ async function getAnalyticsData(
           .eq("community_id", communityId)
           .gte("created_at", date.toISOString())
           .lt("created_at", nextDate.toISOString()),
-        admin
-          .from("points_ledger")
-          .select("delta")
-          .eq("community_id", communityId)
-          .gte("created_at", date.toISOString())
-          .lt("created_at", nextDate.toISOString()),
       ]);
-
-    const pointsEarned = (pointsRes.data ?? []).reduce(
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (sum: number, row: any) => sum + (row.delta ?? 0),
-      0
-    );
 
     dailyData.push({
       date: dateStr,
       newMembers: newMembersRes.count ?? 0,
       newPosts: newPostsRes.count ?? 0,
       newRsvps: newRsvpsRes.count ?? 0,
-      pointsEarned,
+      pointsEarned: pointsByDay ? pointsByDay[dateStr] : null,
     });
   }
 
@@ -451,7 +441,7 @@ export default async function AdminCommunityAnalyticsPage({
                   <td className="px-2 py-2 text-right font-mono tabular-nums">{row.newPosts}</td>
                   <td className="px-2 py-2 text-right font-mono tabular-nums">{row.newRsvps}</td>
                   <td className="px-2 py-2 text-right font-mono tabular-nums">
-                    {row.pointsEarned.toLocaleString()}
+                    {row.pointsEarned?.toLocaleString() ?? "Unavailable"}
                   </td>
                 </tr>
               ))}
