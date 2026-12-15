@@ -188,15 +188,20 @@ export default async function Store({
               ? "Checkout paused. Resume or release your hold below."
               : status === "failed"
                 ? "Checkout could not be confirmed. Check your orders before retrying. Unlinked holds release automatically."
-                : status === "adult"
-                  ? "Store purchases are for fans 18 and older."
-                  : status === "birthdate"
-                    ? "Store purchases are for fans 18 and older. Add your date of birth to continue."
-                    : "This item is unavailable. Check for an existing order below."}
+                : status === "error"
+                  ? "Something went wrong. Please try again."
+                  : status === "adult"
+                    ? "Store purchases are for fans 18 and older."
+                    : status === "birthdate"
+                      ? "Store purchases are for fans 18 and older. Add your date of birth to continue."
+                      : "This item is unavailable. Check for an existing order below."}
           {status === "birthdate" && (
             <>
               {" "}
-              <Link className="underline" href="/premium?age=required">
+              <Link
+                className="underline"
+                href={"/premium?age=required&c=" + encodeURIComponent(slug)}
+              >
                 Add date of birth
               </Link>
             </>
