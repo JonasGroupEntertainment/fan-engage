@@ -9,6 +9,7 @@ import {
   isoToLocalInput,
   isValidTimeZone,
   localInputToIso,
+  setLocalDateTimeField,
   withLocalDateTimesAsIso,
   zonedLocalToIso,
 } from "./datetime-local.ts";
@@ -138,5 +139,24 @@ describe("isValidTimeZone", () => {
     assert.equal(isValidTimeZone("Mars/Olympus"), false);
     assert.equal(isValidTimeZone(""), false);
     assert.equal(isValidTimeZone(null), false);
+  });
+});
+
+describe("setLocalDateTimeField", () => {
+  it("writes the visible value as an instant, replacing a stale or empty one", () => {
+    const formData = new FormData();
+    formData.set("starts_at", "");
+    formData.set("title", "Show");
+    setLocalDateTimeField(formData, "starts_at", "2027-01-10T19:30");
+    assert.equal(formData.get("starts_at"), localInputToIso("2027-01-10T19:30"));
+    assert.equal(formData.getAll("starts_at").length, 1);
+    assert.equal(formData.get("title"), "Show");
+  });
+
+  it("clears the field when the visible input is empty", () => {
+    const formData = new FormData();
+    formData.set("starts_at", "2027-01-11T01:30:00.000Z");
+    setLocalDateTimeField(formData, "starts_at", "");
+    assert.equal(formData.get("starts_at"), "");
   });
 });

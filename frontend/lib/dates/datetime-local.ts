@@ -60,6 +60,20 @@ export function withLocalDateTimesAsIso(
   return copy;
 }
 
+/**
+ * Sets `name` in a form's outgoing data to the instant for the visible
+ * datetime-local value. For a form's "formdata" event, whose FormData has to
+ * be changed in place: that is how the browser lets a field correct what is
+ * about to be submitted.
+ */
+export function setLocalDateTimeField(
+  formData: FormData,
+  name: string,
+  visibleValue: string | null | undefined,
+): void {
+  formData.set(name, localInputToIso(visibleValue));
+}
+
 /** True for an IANA zone name this runtime knows ("America/Chicago"). */
 export function isValidTimeZone(timeZone: string | null | undefined): boolean {
   if (!timeZone) return false;
