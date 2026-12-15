@@ -9,10 +9,18 @@ export function qualifies(visit:string,join:string,now:number){
   const start = Date.parse(visit), joined = Date.parse(join);
   return start <= joined && joined <= now && now-start < windowSeconds*1000;
 }
+// Staff rehearsals use campaign codes with this prefix. They are never real fan traffic.
+export const TEST_CAMPAIGN_PREFIX = "pilot_qa_";
+export function isTestCampaign(campaign: string): boolean {
+  return campaign.startsWith(TEST_CAMPAIGN_PREFIX);
+}
+export function withoutTestCampaigns<T extends { campaign: string }>(rows: readonly T[]): T[] {
+  return rows.filter((row) => !isTestCampaign(row.campaign));
+}
 export type Visit = {channel:string;campaign:string;medium:string;fan_id:string|null};
 export function sources(rows:Visit[]){
   const groups = new Map<string,{label:string;visits:number;joins:number}>();
-  for(const row of rows){
+  for(const row of withoutTestCampaigns(rows)){
     const label=[row.channel,row.campaign,row.medium].join(" / ");
     const g=groups.get(label)??{label,visits:0,joins:0};
     g.visits++;

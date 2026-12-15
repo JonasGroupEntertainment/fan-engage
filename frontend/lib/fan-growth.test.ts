@@ -1,6 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {journey,qualifies,validSource,sources} from "./fan-growth.ts";
+import {readFileSync} from "node:fs";
+import {journey,qualifies,validSource,sources,TEST_CAMPAIGN_PREFIX,isTestCampaign,withoutTestCampaigns} from "./fan-growth.ts";
 import {chooseFocus} from "./digest/return-focus.ts";
 import {buildLapsedEmail} from "./digest/lapsed-email.ts";
 const now=Date.parse("2026-12-14T12:00:00Z");
@@ -31,4 +32,19 @@ test("public content timing and safe event CTA",()=>{
   const mail=buildLapsedEmail({focus,artistSlug:"one",artistName:"One",firstName:"Fan",daysSinceActivity:20,baseHref:"https://example.org"});
   assert.match(mail.html,/&lt;Live&gt;/);
   assert.equal(mail.ctaPath,"/artists/one/events");
+});
+test("test campaigns are left out of acquisition reporting",()=>{
+  const visit={channel:"instagram",campaign:"spring",medium:"link",fan_id:"a"};
+  const trial={...visit,campaign:TEST_CAMPAIGN_PREFIX+"sample"};
+  assert.equal(TEST_CAMPAIGN_PREFIX,"pilot_qa_");
+  assert.ok(isTestCampaign(trial.campaign));
+  assert.ok(!isTestCampaign("pilot-qa-real"));
+  const rows=[visit,trial];
+  assert.deepEqual(withoutTestCampaigns(rows),[visit]);
+  assert.equal(rows.length,2);
+  assert.deepEqual(sources(rows),[{label:"instagram / spring / link",visits:1,joins:1}]);
+});
+test("the funnel removes test campaigns from the source sales rows",()=>{
+  const page=readFileSync(new URL("../app/admin/analytics/[communityId]/intelligence/funnel.tsx",import.meta.url),"utf8");
+  assert.match(page,/withoutTestCampaigns\(report\.data/);
 });
