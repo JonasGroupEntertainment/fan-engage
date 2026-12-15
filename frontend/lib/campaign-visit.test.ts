@@ -25,31 +25,61 @@ describe("isVisitId", () => {
   });
 });
 
+const incoming = {
+  community_id: "raelynn",
+  channel: "instagram",
+  campaign: "spring-tour",
+  medium: "link",
+  ambassador_token: null,
+};
+const earlierAt = (visitedAt: string) => ({ ...incoming, visited_at: visitedAt });
+
 describe("hasCountedVisit", () => {
-  it("is true for an earlier visit to the same community inside the window", () => {
-    const earlier = { community_id: "raelynn", visited_at: daysAgo(2) };
-    assert.equal(hasCountedVisit(earlier, "raelynn", now), true);
+  it("is true for an earlier open of the same link inside the window", () => {
+    assert.equal(hasCountedVisit(earlierAt(daysAgo(2)), incoming, now), true);
   });
 
   it("is false when the browser has no earlier visit on record", () => {
-    assert.equal(hasCountedVisit(null, "raelynn", now), false);
+    assert.equal(hasCountedVisit(null, incoming, now), false);
   });
 
   it("is false when the earlier visit was to a different community", () => {
-    const earlier = { community_id: "other-artist", visited_at: daysAgo(1) };
-    assert.equal(hasCountedVisit(earlier, "raelynn", now), false);
+    const earlier = { ...earlierAt(daysAgo(1)), community_id: "other-artist" };
+    assert.equal(hasCountedVisit(earlier, incoming, now), false);
+  });
+
+  it("is false when the channel, campaign or medium differs, so the latest link gets credit", () => {
+    const earlier = earlierAt(daysAgo(1));
+    assert.equal(hasCountedVisit({ ...earlier, channel: "tiktok" }, incoming, now), false);
+    assert.equal(hasCountedVisit({ ...earlier, campaign: "fall-tour" }, incoming, now), false);
+    assert.equal(hasCountedVisit({ ...earlier, medium: "qr" }, incoming, now), false);
+  });
+
+  it("is false when the ambassador differs and true when it is the same ambassador", () => {
+    const tokenA = "11111111-1111-4111-8111-111111111111";
+    const tokenB = "22222222-2222-4222-8222-222222222222";
+    const fromA = { ...incoming, channel: "other", campaign: "ambassadors", ambassador_token: tokenA };
+    const earlierFromA = { ...fromA, visited_at: daysAgo(1) };
+    assert.equal(hasCountedVisit(earlierFromA, fromA, now), true);
+    assert.equal(hasCountedVisit(earlierFromA, { ...fromA, ambassador_token: tokenB }, now), false);
+    assert.equal(hasCountedVisit(earlierFromA, { ...fromA, ambassador_token: null }, now), false);
+  });
+
+  it("treats a missing ambassador on the stored row as no ambassador", () => {
+    const earlier = { ...earlierAt(daysAgo(1)), ambassador_token: undefined };
+    assert.equal(hasCountedVisit(earlier, incoming, now), true);
   });
 
   it("is false once the attribution window has passed", () => {
-    const justInside = { community_id: "raelynn", visited_at: new Date(now - windowSeconds * 1000 + 1000).toISOString() };
-    const justOutside = { community_id: "raelynn", visited_at: new Date(now - windowSeconds * 1000).toISOString() };
-    assert.equal(hasCountedVisit(justInside, "raelynn", now), true);
-    assert.equal(hasCountedVisit(justOutside, "raelynn", now), false);
+    const justInside = earlierAt(new Date(now - windowSeconds * 1000 + 1000).toISOString());
+    const justOutside = earlierAt(new Date(now - windowSeconds * 1000).toISOString());
+    assert.equal(hasCountedVisit(justInside, incoming, now), true);
+    assert.equal(hasCountedVisit(justOutside, incoming, now), false);
   });
 
   it("is false for an unreadable or future visit time", () => {
-    assert.equal(hasCountedVisit({ community_id: "raelynn", visited_at: "nonsense" }, "raelynn", now), false);
-    assert.equal(hasCountedVisit({ community_id: "raelynn", visited_at: daysAgo(-1) }, "raelynn", now), false);
+    assert.equal(hasCountedVisit(earlierAt("nonsense"), incoming, now), false);
+    assert.equal(hasCountedVisit(earlierAt(daysAgo(-1)), incoming, now), false);
   });
 });
 
@@ -99,6 +129,10 @@ describe("campaign link route wiring", () => {
     assert.ok(src.indexOf("shouldRecordVisit(") > 0 && src.indexOf("shouldRecordVisit(") < insertAt);
     assert.match(src, /checkSharedRateLimit\(/);
     assert.equal(src.split('.from("fan_acquisition_visits").insert(').length, 2, "one insert site");
+  });
+
+  it("compares the earlier visit on community, link and ambassador", () => {
+    assert.match(src, /\.select\("community_id,channel,campaign,medium,ambassador_token,visited_at"\)/);
   });
 
   it("always answers with the redirect", () => {

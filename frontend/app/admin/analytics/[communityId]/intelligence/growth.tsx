@@ -33,7 +33,7 @@ export default function Growth({slug,base,days,rows,markets}:{
         }}>Copy link</button> <span role="status">{feedback}</span>
         <p>Print the QR for in-person placements. Scans are counted separately.</p>
       </div></div>:<p>Enter a public campaign code using letters, digits, hyphens or underscores. Leave out personal details.</p>}
-    <p className="text-white/75">Visits include repeat opens. Joins use the last tracked link on this browser within seven days, once per fan and artist. Recent totals can grow.</p>
+    <p className="text-white/75">Visits count a browser once per link every seven days. Joins use the last tracked link on this browser within seven days, once per fan and artist. Recent totals can grow.</p>
     {rows===null?"Reporting unavailable":!rows.length?"No tracked visits yet.":rows.map(r=><div key={r.label} className="flex flex-wrap justify-between gap-2 border-t border-white/15 pt-2">
       <strong className="break-all">{r.label}</strong><span>{r.visits} visits · {r.joins} joins · {percent(r.joins,r.visits)}</span>
     </div>)}

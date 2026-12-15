@@ -9,6 +9,7 @@ import {
   CAMPAIGN_VISIT_RATE_LIMIT,
   VISIT_COOKIE,
   hasCountedVisit,
+  type VisitLink,
   isVisitId,
   isWithinVisitBudget,
   shouldRecordVisit,
@@ -18,20 +19,20 @@ import { checkSharedRateLimit } from "@/lib/shared-rate-limit";
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 
-/** True when this browser's cookie points at a visit already counted for this community. */
+/** True when this browser's cookie points at a counted visit for this same link. */
 async function isBrowserAlreadyCounted(
   db: AdminClient,
   req: NextRequest,
-  communityId: string,
+  incoming: VisitLink,
 ): Promise<boolean> {
   const earlierVisitId = req.cookies.get(VISIT_COOKIE)?.value;
   if (!isVisitId(earlierVisitId)) return false;
   const { data: earlierVisit } = await db
     .from("fan_acquisition_visits")
-    .select("community_id,visited_at")
+    .select("community_id,channel,campaign,medium,ambassador_token,visited_at")
     .eq("id", earlierVisitId)
     .maybeSingle();
-  return hasCountedVisit(earlierVisit, communityId, Date.now());
+  return hasCountedVisit(earlierVisit, incoming, Date.now());
 }
 
 /** Spends one unit of the caller's hourly visit budget and reports whether any was left. */
@@ -76,8 +77,9 @@ export async function GET(req:NextRequest,{params}:{params:Promise<{slug:string}
       if(!owner.data?.referral_code||!member.data)return res;
       res.headers.set("Location",buildInviteLink({origin:req.nextUrl.origin,code:owner.data.referral_code,artistSlug:slug}));
     }
-    // Count a browser once per community per window. The budget is only spent on visits that would be counted.
-    const alreadyCounted = await isBrowserAlreadyCounted(db, req, slug);
+    // Count a browser once per link per window. The budget is only spent on visits that would be counted.
+    const incoming: VisitLink = { community_id: slug, channel, campaign, medium, ambassador_token: token };
+    const alreadyCounted = await isBrowserAlreadyCounted(db, req, incoming);
     const withinBudget = alreadyCounted || (await isAddressWithinBudget(req));
     if (!shouldRecordVisit({ alreadyCounted, withinBudget })) return res;
     const {data}=await db.from("fan_acquisition_visits").insert({community_id:slug,channel,campaign,medium,...(token?{ambassador_token:token}:{})}).select("id").single();

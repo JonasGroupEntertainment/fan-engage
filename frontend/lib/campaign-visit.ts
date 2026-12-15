@@ -5,9 +5,12 @@ import type { SharedRateLimitDecision } from "./shared-rate-limit.ts";
  * Rules for counting opens of a tracked campaign link (/go/[slug]).
  * No I/O here so the rules can be unit tested directly.
  *
- * A browser is counted once per community per attribution window. The
- * cookie set on the first counted visit holds that visit's id, so a repeat
- * open is recognised by looking the id up again.
+ * A browser is counted once per link per attribution window, where a link
+ * is the community, channel, campaign, medium and ambassador together. The
+ * cookie holds the id of the browser's latest counted visit, so a repeat
+ * open of the same link is recognised by looking the id up again. Opening
+ * a different link is counted and becomes the latest visit, which keeps
+ * credit with the last tracked invitation.
  */
 
 /** Cookie holding the id of the browser's counted visit. */
@@ -29,18 +32,37 @@ export function isVisitId(value: string | null | undefined): value is string {
   return typeof value === "string" && VISIT_ID_PATTERN.test(value);
 }
 
-export type EarlierVisit = { community_id: string; visited_at: string };
+/** The fields that make two opens the same tracked link. */
+export type VisitLink = {
+  community_id: string;
+  channel: string;
+  campaign: string;
+  medium: string;
+  ambassador_token?: string | null;
+};
+
+export type EarlierVisit = VisitLink & { visited_at: string };
+
+function isSameLink(earlier: VisitLink, incoming: VisitLink): boolean {
+  return (
+    earlier.community_id === incoming.community_id &&
+    earlier.channel === incoming.channel &&
+    earlier.campaign === incoming.campaign &&
+    earlier.medium === incoming.medium &&
+    (earlier.ambassador_token ?? null) === (incoming.ambassador_token ?? null)
+  );
+}
 
 /**
- * Has this browser already been counted for `communityId` in the current
- * attribution window? `earlierVisit` is the row its cookie points at.
+ * Has this browser already been counted for the incoming link in the
+ * current attribution window? `earlierVisit` is the row its cookie points at.
  */
 export function hasCountedVisit(
   earlierVisit: EarlierVisit | null | undefined,
-  communityId: string,
+  incoming: VisitLink,
   now: number,
 ): boolean {
-  if (!earlierVisit || earlierVisit.community_id !== communityId) return false;
+  if (!earlierVisit || !isSameLink(earlierVisit, incoming)) return false;
   const visitedAt = Date.parse(earlierVisit.visited_at);
   if (Number.isNaN(visitedAt) || visitedAt > now) return false;
   return now - visitedAt < windowSeconds * 1000;

@@ -50,7 +50,7 @@ export default async function GrowthAdvisor({slug,portal=false,canRank=true,fail
         <p className="text-xs text-white/75">{label}</p><strong className="text-2xl">{n}</strong><p className="text-xs text-cyan-100">{caption}</p>
       </div>)}
     </div>
-    <p className="text-xs leading-5 text-white/75">Current active roster excluding internal and suspended accounts. Participation includes daily votes and points from check-ins, challenges, RSVPs, drops, referrals and shares. Visit counts exclude pilot_qa_ campaigns, include repeat opens and can gain joins for seven days. N/A means no denominator.</p>
+    <p className="text-xs leading-5 text-white/75">Current active roster excluding internal and suspended accounts. Participation includes daily votes and points from check-ins, challenges, RSVPs, drops, referrals and shares. Visit counts exclude pilot_qa_ campaigns, count a browser once per link every seven days and can gain joins for seven days. N/A means no denominator.</p>
     {!ranked.length?<p>No eligible members yet. Start with a tracked invitation.</p>:<>
       <h3 className="text-lg font-semibold">Priorities for this week</h3>
       {ranked.map((idea,index)=><details key={idea.id} open={index===0} className="rounded-2xl border border-white/15 bg-black/15 p-4">
