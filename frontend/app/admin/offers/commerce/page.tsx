@@ -9,8 +9,12 @@ import {notFound} from "next/navigation";
 import {getAdminContext} from "@/lib/admin";
 import {assertAdmin} from "@/lib/admin-guard";
 import {catalog,orders,enabled} from "@/lib/store-data";
-import {kinds,profit,usd} from "@/lib/store";
+import {kinds,profit,restricted,usd} from "@/lib/store";
 import {createDrop,publication,reviewOrder} from "./actions";
+import LocalDateTimeField from "@/components/local-datetime-field";
+import {LocalTime} from "@/components/local-time";
+import {publishPlan} from "@/lib/store-window";
+import {PublishTimes} from "./publish-times";
 
 export const dynamic="force-dynamic";
 const field="mt-1 block w-full rounded-xl bg-slate-950 p-3 text-white";
@@ -20,7 +24,8 @@ const messages:Record<string,string>={
   invalid:"Check dates, prices and inventory. Bundles need at least two lines. VIP requires instructions and an event after sales close.",
   asset:"Upload a valid PDF up to 750 KB. Verify the private bucket is available.",
   draft:"Draft saved privately.",closed:"Checkout is disabled.",error:"Couldn’t complete this action. Refresh and verify the record.",
-  updated:"Record updated.",confirm:"Confirm shipment or admission before marking an order complete."
+  setup:"Store setup is not finished. Superfan-only drafts and publishing are unavailable until the latest database update is applied.",
+  updated:"Record updated.",times:"Tick the box to confirm the access times before publishing.",confirm:"Confirm shipment or admission before marking an order complete."
 };
 export default async function Commerce({searchParams}:{searchParams:Promise<{status?:string;concept?:string}>}){
   const ctx=await getAdminContext();
@@ -40,6 +45,7 @@ export default async function Commerce({searchParams}:{searchParams:Promise<{sta
     .select("fan_id,channel,campaign,medium,visited_at",{count:"exact"}).eq("community_id",slug).not("fan_id","is",null).order("id").range(a,b)).catch(()=>null):[];
   const channels=visits?channelsForOrders(slug,products,rows,visits):null;
   const total=(key:"gross"|"refunds"|"costs"|"net")=>stats.reduce((n,r)=>n+r[key],0);
+  const now=+new Date();
   const cards=[["Captured",total("gross")],["Refunds",total("refunds")],["Estimated costs",total("costs")],["Projected contribution",total("net")]] as const;
   return <main className="space-y-6 text-sm text-white">
     <header className="space-y-3 rounded-3xl bg-gradient-to-br from-indigo-950 to-slate-950 p-6">
@@ -63,15 +69,15 @@ export default async function Commerce({searchParams}:{searchParams:Promise<{sta
       <summary className="cursor-pointer text-lg font-bold">Create a limited edition</summary>
       <form action={createDrop.bind(null,slug)} className="mt-4 grid gap-4 sm:grid-cols-2">
         <label>Product type<select name="kind" defaultValue={sample?.kind} className={field}>{kinds.map(k=><option key={k}>{k}</option>)}</select></label>
-        <label>Title<input required maxLength={89} name="title" defaultValue={sample?.title} className={field}/></label>
-        <label className="sm:col-span-2"><input type="checkbox" name="exclusive" defaultChecked={sample?.kind==="vip"}/> Superfan purchase only · Adds a permanent [Superfan] title badge. Requires 7 active days in 90. Premium still required for physical items.</label>
+        <label>Title<input required maxLength={100} name="title" defaultValue={sample?.title} className={field}/></label>
+        <label className="sm:col-span-2"><input type="checkbox" name="exclusive" defaultChecked={sample?.kind==="vip"}/> Superfan purchase only · Fixed at creation and shown to fans as Superfan only. Requires 7 active days in 90. Premium still required for physical items.</label>
         <label className="sm:col-span-2">Public description · List each bundle component on a separate line<textarea required name="contents" defaultValue={sample?.contents} rows={3} maxLength={1500} className={field}/></label>
         <label>Edition size or seats<input required name="units" defaultValue={sample?.units} type="number" min={1} max={1000000} className={field}/></label>
         {[["price","Price including US shipping"],["cost","Unit cost including delivery"],["fee","Estimated fees per sale"],["fixed","Setup budget"]].map(([key,title])=>
           <label key={key}>{title} (USD)<input required name={key} defaultValue={sample?sample[key as "price"|"cost"|"fee"|"fixed"]/100:undefined} type="number" step="0.01" min={key==="price"?1:0} max="999999.99" className={field}/></label>)}
-        <label>Opens UTC · Blank for immediate start<input name="start" type="datetime-local" className={field}/></label>
-        <label>Sales close UTC<input name="end" required type="datetime-local" className={field}/></label>
-        <label>VIP event UTC<input name="event" type="datetime-local" className={field}/></label>
+        <label>Opens (your local time) · Blank for immediate start<LocalDateTimeField name="start" className={field}/></label>
+        <label>Sales close (your local time)<LocalDateTimeField name="end" required className={field}/></label>
+        <label>VIP event (your local time)<LocalDateTimeField name="event" className={field}/></label>
         <label>Private VIP instructions<textarea name="instructions" maxLength={2000} className={field}/></label>
         <label>Digital edition PDF · 750 KB maximum<input type="file" name="asset" accept="application/pdf" className={field}/></label>
         <p>One unit per member. Bundles reserve a complete prepacked set. Use a separate edition for different sizes. Price, supply, contents and dates are fixed at creation.</p>
@@ -83,14 +89,21 @@ export default async function Commerce({searchParams}:{searchParams:Promise<{sta
     {products.map((p,i)=>{
       const a=stats[i],o=p.offer;
       const held=rows.filter(r=>r.offer_id===o.id&&r.state==="held").length;
+      const hasOrders=rows.some(r=>r.offer_id===o.id);
+      const plan=publishPlan(p,hasOrders,now);
+      const needsTimeCheck=!o.active&&p.early_access;
       return <article className="space-y-2 rounded-2xl border border-white/15 p-4" key={o.id}>
-        <h3 className="font-bold">{o.title} · {p.kind} · {usd(o.price_cents)}</h3>
-        <p>{o.active?"Published":"Offline"} · {new Date(o.starts_at).toUTCString()} to {new Date(o.ends_at).toUTCString()}</p>
+        <h3 className="font-bold">{o.title} · {p.kind} · {usd(o.price_cents)}{restricted(p)&&" · Superfan only"}</h3>
+        <p>{o.active?"Published":"Offline"} · <LocalTime iso={o.starts_at}/> to <LocalTime iso={o.ends_at}/></p>
         <p className="whitespace-pre-wrap">{p.contents}</p>
         <p>{o.inventory} remaining / {p.units} · {held} held · {a.count} paid including refunds</p>
         <p>Captured {usd(a.gross)} · Refunds {usd(a.refunds)} · Costs {usd(a.costs)} · Contribution {usd(a.net)}</p>
         <Planning p={p} rows={rows} signals={signals}/>
-        <form action={publication.bind(null,slug,o.id,!o.active)}><button disabled={!enabled()&&!o.active} className={button}>{o.active?"Pause sales":"Publish edition"}</button></form>
+        <form className="space-y-2" action={publication.bind(null,slug,o.id,!o.active)}>
+          {needsTimeCheck&&<PublishTimes plan={plan} hasBeenOnSale={hasOrders||p.first_published_at!=null}/>}
+          {needsTimeCheck&&!plan.isWindowTooShort&&<label className="block"><input type="checkbox" name="confirm" required/> I have checked these access times</label>}
+          <button disabled={!o.active&&(!enabled()||plan.isWindowTooShort)} className={button}>{o.active?"Pause sales":"Publish edition"}</button>
+        </form>
       </article>;
     })}
     <h2 className="text-xl font-semibold">Orders and VIP check-in</h2>
@@ -100,7 +113,7 @@ export default async function Commerce({searchParams}:{searchParams:Promise<{sta
       const item=products.find(p=>p.offer_id===r.offer_id);
       return <article className="space-y-2 break-all rounded-xl border border-white/20 p-4" key={r.id}>
         <strong>{item?.offer.title} · {r.state} · {usd(r.amount-r.refund)}</strong>
-        <p>Order {r.id} · {new Date(r.created_at).toUTCString()}</p>
+        <p>Order {r.id} · <LocalTime iso={r.created_at}/></p>
         {r.intent&&<p>Stripe {r.intent}</p>}
         {r.session_id&&<form className="flex flex-wrap items-center gap-4" action={reviewOrder.bind(null,slug,r.id)}>
           <button name="operation" value="sync" className="underline">Sync payment</button>

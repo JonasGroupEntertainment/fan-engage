@@ -26,7 +26,7 @@ export async function buy(slug:string,product:string){
   if(!p)redirect(path+"?status=closed");
   const state=phase(p,Date.now());
   if(state!=="early"&&state!=="open")redirect(path+"?status=closed");
-  if((state==="early"||restricted(p.offer.title))&&!await superfan(slug,user.id).catch(()=>false))redirect(path+"?status=closed");
+  if((state==="early"||restricted(p))&&!await superfan(slug,user.id).catch(()=>false))redirect(path+"?status=closed");
   const ageBlock = await buyerAgeBlock(user.id);
   if (ageBlock) redirect(path + "?status=" + ageBlock);
   const shipping=physical(p.kind);

@@ -10,6 +10,7 @@ import {draft,restricted} from "@/lib/store";
 import {enabled,transition} from "@/lib/store-data";
 import {reconcile} from "@/lib/store-stripe";
 import {isUnpublishedArtistSlug} from "@/lib/artists";
+import {isDatabaseUpdatePending} from "@/lib/store-setup";
 
 const path="/admin/offers/commerce";
 function finish(slug:string,status:string):never{
@@ -30,20 +31,35 @@ export async function createDrop(slug:string,form:FormData){
     const {error}=await db.storage.from("fan-paid-assets").upload(item.delivery,file,{contentType:"application/pdf",upsert:false});
     if(error)finish(slug,"asset");
   }
+  // A Superfan-only draft needs the flag column. If the database does not have
+  // it yet, stop here so the product cannot be saved as open to everyone.
+  if(item.superfan_only){
+    const {error:probe}=await db.from("store_editions").select("superfan_only").limit(1);
+    if(probe)finish(slug,isDatabaseUpdatePending(probe)?"setup":"error");
+  }
   const {error}=await db.rpc("store_draft",{artist:slug,item});
   if(error)finish(slug,"error");
   finish(slug,"draft");
 }
-export async function publication(slug:string,id:string,active:boolean){
+export async function publication(slug:string,id:string,active:boolean,form:FormData){
   await assertAdmin({communityId:slug,minRole:"admin"});
   const db=createAdminClient();
   if(active&&(!enabled()||isUnpublishedArtistSlug(slug)))finish(slug,"closed");
-  const {data:item}=await db.from("store_editions").select("offer_id").eq("community_id",slug).eq("offer_id",id).maybeSingle();
-  if(!item)finish(slug,"error");
-  const q=db.from("offers").update({active}).eq("community_id",slug).eq("id",id);
-  if(active)q.gt("ends_at",new Date().toISOString()).gt("inventory",0);
-  const {data,error}=await q.select("id").single();
-  finish(slug,data&&!error?"updated":"error");
+  // Publishing reads the Superfan-only column, so nothing can go on sale in a
+  // database that does not have it yet. Pausing never needs it.
+  const {data:item,error:readError}=await db.from("store_editions").select(active?"offer_id,early_access,superfan_only":"offer_id")
+    .eq("community_id",slug).eq("offer_id",id).maybeSingle<{offer_id:string;early_access?:boolean}>();
+  if(!item)finish(slug,active&&isDatabaseUpdatePending(readError)?"setup":"error");
+  if(!active){
+    const {data,error}=await db.from("offers").update({active:false}).eq("community_id",slug).eq("id",id).select("id").single();
+    finish(slug,data&&!error?"updated":"error");
+  }
+  if(item.early_access&&form.get("confirm")!=="on")finish(slug,"times");
+  // store_publish activates the product and, in the same statement, starts the
+  // Superfan window at publish time when the drafted start has already passed.
+  const {error}=await db.rpc("store_publish",{artist:slug,product:id});
+  if(error)finish(slug,isDatabaseUpdatePending(error)?"setup":"error");
+  finish(slug,"updated");
 }
 export async function reviewOrder(slug:string,id:string,form:FormData){
   await assertAdmin({communityId:slug,minRole:"admin"});
@@ -64,7 +80,7 @@ export async function displaySettings(slug:string,id:string,form:FormData){
  const p=(await catalog(slug)).find(p=>p.offer_id===id);
  if(!p||p.offer.active||isUnpublishedArtistSlug(slug))finish(slug,"error");
  const early_access=form.get("early")==="on",preview_visible=form.get("preview")==="on";
- if(early_access&&(restricted(p.offer.title)||Date.parse(p.offer.ends_at)-Date.parse(p.offer.starts_at)<=day))finish(slug,"window");
+ if(early_access&&(restricted(p)||Date.parse(p.offer.ends_at)-Date.parse(p.offer.starts_at)<=day))finish(slug,"window");
  const photos=form.get("clear")==="on"?[]:[...p.photos];
  const file=form.get("photo");
  let uploaded="";
