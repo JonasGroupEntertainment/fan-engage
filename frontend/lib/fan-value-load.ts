@@ -12,6 +12,7 @@ import {
   type Payment,
   type Entry,
 } from "./fan-value";
+import { withVoteSource } from "./active-participant";
 export async function loadValue(artist: string) {
   const db = createAdminClient();
   const now = Date.now(),
@@ -126,7 +127,7 @@ export async function loadValue(artist: string) {
   return intelligence(
     {
       members,
-      events: [...events, ...votes.map((v) => ({ ...v, source: "fan_vote" }))],
+      events: [...events, ...withVoteSource(votes)],
       signals,
       editions,
       sales,

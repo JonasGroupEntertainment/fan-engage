@@ -1,3 +1,5 @@
+import { isTestCampaign } from "./fan-growth.ts";
+
 export const stages = {
   prelaunch: "Pre-launch",
   growth: "Active growth",
@@ -55,7 +57,7 @@ export function parsePlan(slug: string, f: FormData): Plan | null {
   if (
     !Object.hasOwn(stages, stage) ||
     !/^[a-z0-9][a-z0-9_-]{0,37}$/.test(campaign) ||
-    campaign.startsWith("pilot_qa_") ||
+    isTestCampaign(campaign) ||
     campaign === "ambassadors" ||
     caption.length > 500
   )

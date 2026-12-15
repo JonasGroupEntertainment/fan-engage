@@ -2,7 +2,7 @@ import {authorizeAdmin} from "@/lib/admin-guard";
 import {ANALYTICS_ACTION_MIN_ROLE} from "@/lib/analytics-action-roles";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {week,type Board} from "@/lib/challenge-week";
-import {percent} from "@/lib/artist-intelligence";
+import {rate} from "@/lib/rate";
 import {redirect,notFound} from "next/navigation";
 import {revalidatePath} from "next/cache";
 
@@ -46,9 +46,9 @@ export default async function ChallengeReport({slug,status,days,canPublish}:{slu
     {!b?<p>Challenge metrics unavailable.</p>:<>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          ["Voters",b.players+" / "+b.members,percent(b.players,b.members)+" activation"],
+          ["Voters",b.players+" / "+b.members,rate(b.players,b.members,"members"," activation")],
           ["Returning voters",b.repeaters,"2+ days"],
-          ["Weekly finishers",b.finishers,percent(b.finishers,b.players)+" of voters"],
+          ["Weekly finishers",b.finishers,rate(b.finishers,b.players,"voters"," of voters")],
           ["Referrers",b.referrers,"Credited this week"]
         ].map(([label,value,sub])=><div key={label} className="rounded-xl bg-black/20 p-3">
           <p>{label}</p><strong className="text-xl">{value}</strong><p>{sub}</p>

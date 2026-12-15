@@ -6,7 +6,7 @@ import {ANALYTICS_ACTION_MIN_ROLE} from "@/lib/analytics-action-roles";
 import {getPortalContext,roleAtLeast} from "@/lib/artist-portal/access";
 import {notFound,redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
-import {percent} from "@/lib/artist-intelligence";
+import {rateTile} from "@/lib/rate";
 
 async function rank(slug:string,portal:boolean,form:FormData){
   "use server";
@@ -43,14 +43,14 @@ export default async function GrowthAdvisor({slug,portal=false,canRank=true,fail
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {[
         ["Active fans",s.active,(change>0?"+":"")+change+" vs. prior week"],
-        ["Weekly retention",percent(s.retained,s.previous),s.retained+" of "+s.previous+" returned"],
+        ["Weekly retention",...rateTile(s.retained,s.previous,s.retained+" of "+s.previous+" returned")],
         ["New memberships",s.joined,s.members+" current members"],
-        ["Visit conversion",percent(s.joins,s.visits),s.joins+" joins / "+s.visits+" visits"]
+        ["Visit conversion",...rateTile(s.joins,s.visits,s.joins+" joins / "+s.visits+" visits","visits")]
       ].map(([label,n,caption])=><div key={label} className="rounded-xl bg-black/25 p-3">
         <p className="text-xs text-white/75">{label}</p><strong className="text-2xl">{n}</strong><p className="text-xs text-cyan-100">{caption}</p>
       </div>)}
     </div>
-    <p className="text-xs leading-5 text-white/75">Current active roster excluding internal and suspended accounts. Participation includes daily votes and points from check-ins, challenges, RSVPs, drops, referrals and shares. Visit counts exclude pilot_qa_ campaigns, count a browser once per link every seven days and can gain joins for seven days. N/A means no denominator.</p>
+    <p className="text-xs leading-5 text-white/75">Current active roster excluding internal and suspended accounts. Participation includes daily votes and points from check-ins, challenges, RSVPs, drops, referrals and shares. Visit counts exclude pilot_qa_ campaigns, count a browser once per link every seven days and can gain joins for seven days. N/A means no denominator. Rates appear once a group has at least five.</p>
     {!ranked.length?<p>No eligible members yet. Start with a tracked invitation.</p>:<>
       <h3 className="text-lg font-semibold">Priorities for this week</h3>
       {ranked.map((idea,index)=><details key={idea.id} open={index===0} className="rounded-2xl border border-white/15 bg-black/15 p-4">

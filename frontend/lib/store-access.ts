@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { journey } from "@/lib/fan-growth";
+import { withVoteSource } from "@/lib/active-participant";
 import { readReport } from "@/lib/read-report";
 import { ageBlock, type AgeBlock } from "@/lib/store-checkout";
 
@@ -35,7 +36,7 @@ export async function superfan(slug: string, id: string) {
     !!votes &&
     !!ledger &&
     journey(
-      [...ledger, ...votes.map((v) => ({ ...v, source: "fan_vote" }))],
+      [...ledger, ...withVoteSource(votes)],
       now,
     ).stage === "Superfan"
   );

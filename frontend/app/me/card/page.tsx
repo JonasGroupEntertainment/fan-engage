@@ -1,5 +1,6 @@
 import {createAdminClient} from "@/lib/supabase/admin";
 import {journey} from "@/lib/fan-growth";
+import {withVoteSource} from "@/lib/active-participant";
 import {readReport} from "@/lib/read-report";
 import {communityPath} from "@/lib/community-default";
 import { Collection, ProfileCode } from "./collection";
@@ -66,7 +67,7 @@ export default async function FanCardPage() {
     createAdminClient().from("artist_daily_votes").select("community_id,created_at",{count:"exact"})
       .eq("fan_id",user.id).gte("created_at",new Date(+today-90*86400000).toISOString())
       .lt("created_at",today.toISOString()).order("community_id").order("vote_day").range(from,to)).catch(()=>null);
-  if(activity && votes) activity.push(...votes.map(v=>({...v,source:"fan_vote"})));
+  if(activity && votes) activity.push(...withVoteSource(votes));
   const passes = (memberships.data ?? []).flatMap((membership) => {
     const artist = artists.data?.find((a) => a.slug === membership.community_id);
     if (!artist || isUnpublishedArtistSlug(artist.slug)) return [];

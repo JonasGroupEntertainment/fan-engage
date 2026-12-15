@@ -5,6 +5,7 @@ import { APP_URL } from "@/lib/app-url";
 import { buildInviteLink } from "@/lib/onboarding/artist-param";
 import { readReport } from "@/lib/read-report";
 import { journey } from "@/lib/fan-growth";
+import { withVoteSource } from "@/lib/active-participant";
 import { challengeAccess } from "@/lib/challenge-access";
 import { challengeProgress,week,type Board,type Vote } from "@/lib/challenge-week";
 import Collectible from "./collectible";
@@ -32,7 +33,7 @@ export default async function Challenges({params,searchParams}:{
   if(!history||!ledger) return <main className="p-8">Progress unavailable. Please refresh before voting.</main>;
   const board=report.data as Board|null;
   const {count,streak,choice,complete}=challengeProgress(history,now);
-  const {days,stage}=journey([...ledger,...history.map(v=>({...v,source:"fan_vote"}))],+now);
+  const {days,stage}=journey([...ledger,...withVoteSource(history)],+now);
   const referral=ledger.some(e=>e.source==="referral" && e.created_at.slice(0,10)>=start);
   const unlocked=complete||days>=7;
   const note=unlocked?await db.from("artist_challenge_notes").select("body").eq("community_id",slug).maybeSingle():null;

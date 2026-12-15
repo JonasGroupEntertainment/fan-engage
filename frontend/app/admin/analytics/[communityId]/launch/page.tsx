@@ -106,10 +106,13 @@ export default async function Launch({
           Launch performance · {plan.campaign}
         </h2>
         <p className="text-sm">
-          Tracked visits include repeats. Joins require an active, nonstaff,
-          nonsuspended membership linked within seven days and before each
-          cutoff. Store payments after enrollment are reduced by current
-          refunds. Membership changes can revise results.
+          Each window runs from the launch time to its cutoff: 24 hours, 30,
+          60 or 90 days. It counts visits on this campaign code and its
+          concert poster codes inside the window. Tracked visits include
+          repeats. Joins require an active, nonstaff, nonsuspended membership
+          linked within seven days and before each cutoff. Sales are store
+          orders placed after enrollment and paid before the cutoff, reduced
+          by current refunds. Membership changes can revise results.
         </p>
         <Performance plan={plan} rows={rows} now={now} />
         {plan.launch_at && <Live />}
