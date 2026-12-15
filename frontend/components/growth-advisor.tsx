@@ -1,7 +1,8 @@
 import {stages} from "@/lib/launch";
 import {failureMessage} from "@/lib/advisor-response";
 import {loadAdvisor} from "@/lib/growth-advisor-load";
-import {getAdminContext} from "@/lib/admin";
+import {authorizeAdmin} from "@/lib/admin-guard";
+import {ANALYTICS_ACTION_MIN_ROLE} from "@/lib/analytics-action-roles";
 import {getPortalContext,roleAtLeast} from "@/lib/artist-portal/access";
 import {notFound,redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
@@ -13,8 +14,8 @@ async function rank(slug:string,portal:boolean,form:FormData){
     const ctx=await getPortalContext();
     if(!ctx||ctx.communityId!==slug||!roleAtLeast(ctx.role,"editor")) notFound();
   }else{
-    const ctx=await getAdminContext();
-    if(!ctx||(!ctx.isSuperAdmin&&!ctx.communities.includes(slug))) notFound();
+    const guard=await authorizeAdmin({communityId:slug, minRole: ANALYTICS_ACTION_MIN_ROLE.requestAdvisorRanking});
+    if(!guard.ok) notFound();
   }
   const result=await loadAdvisor(slug,true).catch(()=>null);
   const path=portal?"/artist-portal/copilot":"/admin/analytics/"+encodeURIComponent(slug)+"/intelligence";
@@ -49,7 +50,7 @@ export default async function GrowthAdvisor({slug,portal=false,canRank=true,fail
         <p className="text-xs text-white/75">{label}</p><strong className="text-2xl">{n}</strong><p className="text-xs text-cyan-100">{caption}</p>
       </div>)}
     </div>
-    <p className="text-xs leading-5 text-white/75">Current active roster excluding internal and suspended accounts. Participation includes daily votes and points from check-ins, challenges, RSVPs, drops, referrals and shares. Visit counts exclude pilot_qa_ campaigns, include repeat opens and can gain joins for seven days. N/A means no denominator.</p>
+    <p className="text-xs leading-5 text-white/75">Current active roster excluding internal and suspended accounts. Participation includes daily votes and points from check-ins, challenges, RSVPs, drops, referrals and shares. Visit counts exclude pilot_qa_ campaigns, count a browser once per link every seven days and can gain joins for seven days. N/A means no denominator.</p>
     {!ranked.length?<p>No eligible members yet. Start with a tracked invitation.</p>:<>
       <h3 className="text-lg font-semibold">Priorities for this week</h3>
       {ranked.map((idea,index)=><details key={idea.id} open={index===0} className="rounded-2xl border border-white/15 bg-black/15 p-4">

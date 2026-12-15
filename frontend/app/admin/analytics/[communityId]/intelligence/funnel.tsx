@@ -37,8 +37,9 @@ export default async function Funnel({
           : "Ambassador counts unavailable"}
       </p>
       <p>
-        Visits in the past {days} days, including repeat opens. Credit goes to
-        the last tracked visit before enrollment, within seven days. Sales
+        Visits in the past {days} days, counting a browser once per link every
+        seven days. Credit goes to the last tracked visit before enrollment,
+        within seven days. Sales
         include later store purchases less refunds. Buyers retain a positive
         payment. This excludes other revenue streams.
       </p>

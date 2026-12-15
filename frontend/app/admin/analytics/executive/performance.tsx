@@ -1,5 +1,6 @@
 import Link from "next/link";
-import {getAdminContext} from "@/lib/admin";
+import {authorizeAdmin} from "@/lib/admin-guard";
+import {ANALYTICS_ACTION_MIN_ROLE} from "@/lib/analytics-action-roles";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {notFound,redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
@@ -10,8 +11,8 @@ import type {Entry} from "@/lib/executive-growth";
 const path="/admin/analytics/executive";
 async function setGoals(slug:string,form:FormData){
   "use server";
-  const ctx=await getAdminContext();
-  if(!ctx||(!ctx.isSuperAdmin&&!ctx.communities.includes(slug))) notFound();
+  const guard=await authorizeAdmin({communityId:slug, minRole: ANALYTICS_ACTION_MIN_ROLE.setWeeklyGoals});
+  if(!guard.ok) notFound();
   const input=goals(["joins","repeats","sales"].map(k=>form.get(k)));
   const result=(status:string)=>path+"?target="+encodeURIComponent(slug)+"&status="+status+"#sales-"+encodeURIComponent(slug);
   if(!input)redirect(result("invalid"));
@@ -23,7 +24,7 @@ async function setGoals(slug:string,form:FormData){
   redirect(result("saved"));
 }
 
-export default function Performance({row,data,status}:{row:Entry;data:{sales:Sales;goals:Goals|null}|null;status?:string}){
+export default function Performance({row,data,status,canSetGoals}:{row:Entry;data:{sales:Sales;goals:Goals|null}|null;status?:string;canSetGoals:boolean}){
   if(!data)return <p>{row.name} · Sales report unavailable. Figures withheld.</p>;
   const {sales:s,goals:g}=data;
   const markets=demand(s.markets);
@@ -43,7 +44,7 @@ export default function Performance({row,data,status}:{row:Entry;data:{sales:Sal
     <p>Prior week {money(s.previous)} · Change {money(s.sales-s.previous)} · {s.buyers} buyers · Tickets {money(s.tickets)} · Merchandise {money(s.merch)}</p>
     <p className="text-xs text-white/75">Positive cash amounts on fulfilled in-app purchases by current eligible members. Excludes points-only orders, external stores and outside box offices. Other offer types are included in the total.</p>
     {status&&<p role="status">{status==="saved"?"Targets saved.":status==="invalid"?"Enter positive whole numbers.":"Couldn’t save targets."}</p>}
-    <details><summary className="cursor-pointer font-semibold text-emerald-200">Set ongoing weekly targets</summary>
+    {canSetGoals&&<details><summary className="cursor-pointer font-semibold text-emerald-200">Set ongoing weekly targets</summary>
       <form className="mt-3 grid gap-3 sm:grid-cols-3" action={setGoals.bind(null,row.slug)}>
         {metrics.map((m,i)=><label key={m.label}>{m.label}{m.cash?" (USD)":""}
           <input className="mt-1 w-full rounded-lg bg-black/50 p-3" type="number" min="1" max={m.cash?100000000:1000000} step="1" required
@@ -52,7 +53,7 @@ export default function Performance({row,data,status}:{row:Entry;data:{sales:Sal
         <button className="rounded-full bg-emerald-200 px-4 py-2 font-bold text-black">Save targets</button>
       </form>
       <p className="mt-2 text-xs">Current goals apply to the displayed week and future weeks until changed.</p>
-    </details>
+    </details>}
     <h3 className="text-lg font-semibold">Campaign comparison · 90 days</h3>
     {!s.campaigns.length?<p>No tracked placements yet.</p>:<div className="overflow-x-auto">
       <table className="w-full whitespace-nowrap text-left"><thead><tr>{["Campaign / source / type","Visits","Joins","Join rate","Buyers","Sales","Sales per visit"].map(h=><th key={h} className="p-2">{h}</th>)}</tr></thead>
@@ -61,7 +62,7 @@ export default function Performance({row,data,status}:{row:Entry;data:{sales:Sal
           {[c.visits,c.joins,percent(c.joins,c.visits),c.buyers,money(c.cents),money(c.cents/c.visits)].map((v,i)=><td key={i} className="p-2">{v}</td>)}
         </tr>)}</tbody>
       </table></div>}
-    <p className="text-xs text-white/75">Visits through the completed week include repeat opens and exclude pilot_qa_ tests. The last tracked invitation within seven days receives credit for a new membership. Sales include orders placed after joining and fulfilled within 30 days. Figures can overlap weekly sales and do not establish incremental lift. Provisional placements have visits less than 37 days old.</p>
+    <p className="text-xs text-white/75">Visits through the completed week count a browser once per link every seven days and exclude pilot_qa_ tests. The last tracked invitation within seven days receives credit for a new membership. Sales include orders placed after joining and fulfilled within 30 days. Figures can overlap weekly sales and do not establish incremental lift. Provisional placements have visits less than 37 days old.</p>
     <aside className="rounded-xl bg-white/10 p-4"><strong>Next test</strong><p className="my-2">{nextTest(s)}</p>
       <Link className="text-emerald-200 underline" href={"/admin/analytics/"+encodeURIComponent(row.slug)+"/intelligence#growth"}>Create tracked links and QR codes</Link></aside>
     <h3 className="text-lg font-semibold">Tour demand · 90 days</h3>
