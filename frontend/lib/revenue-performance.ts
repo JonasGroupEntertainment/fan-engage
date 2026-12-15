@@ -165,7 +165,9 @@ export function renderBrief(
         "",
       ];
     }),
-    "UTC weeks, current eligible memberships only. Campaign figures cover visits in the last 90 days and purchases fulfilled within 30 days of joining. They may overlap weekly sales. External sales are excluded.",
+    "UTC weeks, current eligible memberships only. Campaign figures cover visits in the last 90 days " +
+      "and purchases fulfilled within 30 days of joining. They may overlap weekly sales. " +
+      "External sales are excluded.",
     "",
     url,
   ].join("\n");

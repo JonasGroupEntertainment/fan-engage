@@ -13,6 +13,11 @@ type Market = {
   lat?: number;
   lng?: number;
 };
+// Outline of the contiguous United States for the 620 by 290 market map.
+const US_OUTLINE =
+  "M25 20L88 30H300L350 50L385 64L418 96L477 79L525 55L548 20L580 53L550 78L520 100L505 142L505 167L465 " +
+  "207L490 260L463 268L436 225L385 218L350 230L325 218L285 238L270 268L243 252L225 218L200 231L170 " +
+  "208L130 208L65 180L30 140L20 90L37 49Z";
 export default function Growth({
   slug,
   base,
@@ -162,7 +167,7 @@ export default function Growth({
             <path
               fill="#293957"
               stroke="#8195bc"
-              d="M25 20L88 30H300L350 50L385 64L418 96L477 79L525 55L548 20L580 53L550 78L520 100L505 142L505 167L465 207L490 260L463 268L436 225L385 218L350 230L325 218L285 238L270 268L243 252L225 218L200 231L170 208L130 208L65 180L30 140L20 90L37 49Z"
+              d={US_OUTLINE}
             />
             {dots.map((m) => (
               <g
