@@ -1,4 +1,4 @@
-import { journey } from "./fan-growth.ts";
+import { isTestCampaign, journey } from "./fan-growth.ts";
 
 export const day = 86400000;
 type Profile = {
@@ -264,7 +264,7 @@ export function intelligence(input: Inputs, now: number) {
   >();
   let credited = 0;
   for (const v of input.visits) {
-    if (v.campaign.startsWith("pilot_qa_")) continue;
+    if (isTestCampaign(v.campaign)) continue;
     const name = [v.channel, v.campaign, v.medium].join(" / ");
     const c = campaigns.get(name) ?? {
       name,

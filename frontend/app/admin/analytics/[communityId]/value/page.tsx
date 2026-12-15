@@ -343,8 +343,11 @@ export default async function Value({
             : "Hold budget increases until a campaign has enough buyer evidence."}
         </p>
         <p className={subtitle}>
-          Lifetime tracked visits and current members acquired within seven
-          days. Sales count orders placed after enrollment. Repeat engagement
+          All tracked visits to date, leaving out pilot_qa_ test campaigns.
+          A join is a current member who enrolled within seven days of their
+          tracked visit. Sales are every store payment less refunds, plus
+          fulfilled in-app cash purchases, on orders placed at any time after
+          enrollment, with no end date. Repeat engagement
           means at least two active days in the last 30. A budget test requires
           100 visits, 20 joins and 5 buyers. Candidates rank by sales per visit.
           Review campaign cost and margin before increasing spend.

@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { usd } from "@/lib/store";
-import { percent } from "@/lib/artist-intelligence";
+import { rate } from "@/lib/rate";
+import { withoutTestCampaigns } from "@/lib/fan-growth";
 import type { Board } from "@/lib/artist-invites";
 type Row = {
   campaign: string;
@@ -23,7 +24,7 @@ export default async function Funnel({
     db.rpc("artist_source_sales", { artist_key: slug, lookback: days }),
     db.rpc("artist_ambassador_rank", { artist_key: slug, viewer: null }),
   ]);
-  const rows = report.data as Row[] | null,
+  const rows = Array.isArray(report.data) ? withoutTestCampaigns(report.data as Row[]) : null,
     team = crew.data as Board | null;
   return (
     <section className="space-y-3 rounded-3xl border border-cyan-200/20 p-5 text-sm">
@@ -38,10 +39,11 @@ export default async function Funnel({
       </p>
       <p>
         Visits in the past {days} days, counting a browser once per link every
-        seven days. Credit goes to the last tracked visit before enrollment,
-        within seven days. Sales
-        include later store purchases less refunds. Buyers retain a positive
-        payment. This excludes other revenue streams.
+        seven days. Test campaigns starting with pilot_qa_ are left out. Credit goes to the last tracked visit before enrollment,
+        within seven days, whatever the membership status is today. Sales are
+        paid store orders placed at any time after joining, up to today, less
+        refunds. Buyers retain a positive payment. In-app purchases outside
+        the store and other revenue streams are not included.
       </p>
       {!rows ? (
         <p>Campaign results unavailable.</p>
@@ -80,7 +82,7 @@ export default async function Funnel({
                   </td>
                   <td>{r.visits}</td>
                   <td>{r.joins}</td>
-                  <td>{percent(r.joins, r.visits)}</td>
+                  <td>{rate(r.joins, r.visits, "visits")}</td>
                   <td>{r.buyers}</td>
                   <td>{usd(r.sales)}</td>
                   <td>{usd(Math.round(r.sales / r.visits))}</td>

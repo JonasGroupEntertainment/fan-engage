@@ -2,7 +2,7 @@
 import {useState} from "react";
 import QR from "@/components/invite-qr";
 import {channels,validSource,type sources} from "@/lib/fan-growth";
-import {percent} from "@/lib/artist-intelligence";
+import {percent,rate} from "@/lib/rate";
 
 type Market={name:string;members:number;active:number;merch:number|null;ticket:number|null;lat?:number;lng?:number};
 export default function Growth({slug,base,days,rows,markets}:{
@@ -33,9 +33,9 @@ export default function Growth({slug,base,days,rows,markets}:{
         }}>Copy link</button> <span role="status">{feedback}</span>
         <p>Print the QR for in-person placements. Scans are counted separately.</p>
       </div></div>:<p>Enter a public campaign code using letters, digits, hyphens or underscores. Leave out personal details.</p>}
-    <p className="text-white/75">Visits count a browser once per link every seven days. Joins use the last tracked link on this browser within seven days, once per fan and artist. Recent totals can grow.</p>
+    <p className="text-white/75">Visits count a browser once per link every seven days and leave out pilot_qa_ test campaigns. Joins use the last tracked link on this browser within seven days, once per fan and artist. Recent totals can grow.</p>
     {rows===null?"Reporting unavailable":!rows.length?"No tracked visits yet.":rows.map(r=><div key={r.label} className="flex flex-wrap justify-between gap-2 border-t border-white/15 pt-2">
-      <strong className="break-all">{r.label}</strong><span>{r.visits} visits · {r.joins} joins · {percent(r.joins,r.visits)}</span>
+      <strong className="break-all">{r.label}</strong><span>{r.visits} visits · {r.joins} joins · {rate(r.joins,r.visits,"visits")}</span>
     </div>)}
     <h2 className="pt-4 text-xl font-semibold">Tour markets</h2>
     <p>Ranked by active fans. Only cities with a region and at least five members appear. Buyer counts from one to four are hidden.</p>

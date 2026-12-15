@@ -1,3 +1,11 @@
+import {MIN_RATE_SAMPLE,hasRateSample,tooFewNote} from "./rate.ts";
+
+// Sent with the ranking request so the model applies the same floor as the rule-based order.
+export const SMALL_SAMPLE_GUIDANCE="Treat any ratio with fewer than "+MIN_RATE_SAMPLE+" in its denominator as too small to judge.";
+// Added to an idea's evidence when its counts are too small to support a rate.
+function smallSampleNote(total:number,unit="fans"){
+  return total>0&&!hasRateSample(total)?" "+tooFewNote(unit)+".":"";
+}
 export type Snapshot={
   members:number;consent:number;located:number;joined:number;active:number;previous:number;
   retained:number;repeat:number;visits:number;joins:number;voters:number;best:string|null;
@@ -21,13 +29,13 @@ export function recommendations(s:Snapshot){
   const lost=s.previous-s.retained;
   const market=s.market;
   const ideas=[
-    {id:"activation",score:s.active===0?100:s.repeat*2<s.active?90:46,
-      title:"Turn one visit into a weekly habit",evidence:s.repeat+" of "+s.active+" active members participated on multiple days. "+s.voters+" voted.",
+    {id:"activation",score:s.active===0?100:hasRateSample(s.active)&&s.repeat*2<s.active?90:46,
+      title:"Turn one visit into a weekly habit",evidence:s.repeat+" of "+s.active+" active members participated on multiple days. "+s.voters+" voted."+smallSampleNote(s.active),
       action:"Feature the daily vote on Monday and remind fans in the community on Wednesday. Preview the three-day collectible.",
       draft:"What should we play next? Make your pick in the daily vote. Vote on three days this week to unlock your collectible.",
       measure:"Members active on two or more days",baseline:s.repeat},
-    {id:"permission",score:s.consent*10<s.members?94:38,
-      title:"Invite fans to choose artist emails",evidence:s.consent+" of "+s.members+" current members have a recorded email opt-in.",
+    {id:"permission",score:hasRateSample(s.members)&&s.consent*10<s.members?94:38,
+      title:"Invite fans to choose artist emails",evidence:s.consent+" of "+s.members+" current members have a recorded email opt-in."+smallSampleNote(s.members),
       action:"Explain the benefits in the community and link to Email settings. Keep enrollment optional and separate from rewards.",
       draft:"Want artist news and show updates in your inbox? Choose marketing email in your notification settings whenever you like.",
       measure:"Current recorded opt-ins",baseline:s.consent},
@@ -37,14 +45,14 @@ export function recommendations(s:Snapshot){
       action:market?"Ask about interest in a local show before making routing decisions. Compare participation with other markets.":"Ask fans in the app to add city and state voluntarily. Avoid booking decisions until markets have enough participation.",
       draft:market?"Would you come to a show in "+market.market+"? Tell us which night works best.":"Where should we play next? Add your home city and state in Edit profile to help us plan future stops.",
       measure:"Members with city and region",baseline:s.located},
-    {id:"return",score:lost>0&&lost*2>=s.previous?86:35,
-      title:"Give returning fans a reason to come back",evidence:s.retained+" of "+s.previous+" previous active members returned. "+lost+" did not.",
+    {id:"return",score:hasRateSample(s.previous)&&lost*2>=s.previous?86:35,
+      title:"Give returning fans a reason to come back",evidence:s.retained+" of "+s.previous+" previous active members returned. "+lost+" did not."+smallSampleNote(s.previous),
       action:"Post a behind-the-scenes question in the community. Follow up with the answer later in the week.",
       draft:"Which part of putting on a show would you like to see up close? Leave your question here.",
       measure:"Members active in consecutive weeks",baseline:s.retained},
-    {id:"acquisition",score:s.visits===0?75:s.joins===0?89:55,
+    {id:"acquisition",score:s.visits===0?75:hasRateSample(s.visits)&&s.joins===0?89:55,
       title:s.best?"Repeat the leading placement":"Test two tracked invitations",
-      evidence:s.visits+" tracked visits and "+s.joins+" attributed joins from those visits."+(s.best?" Most joins from "+s.best+".":""),
+      evidence:s.visits+" tracked visits and "+s.joins+" attributed joins from those visits."+(s.best?" Most joins from "+s.best+".":"")+smallSampleNote(s.visits,"visits"),
       action:"Compare two channel links with the same invitation. Allow seven days for joins before comparing conversion.",
       draft:"Join the fan community and cast your first daily vote. Which song belongs in the encore?",
       measure:"Attributed joins by visit week",baseline:s.joins}
