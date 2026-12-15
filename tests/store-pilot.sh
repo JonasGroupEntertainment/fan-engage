@@ -23,7 +23,7 @@ insert into fans(id) values(gen_random_uuid()),(gen_random_uuid());
 insert into fan_community_memberships select 'test',id,'active' from fans;
 \i supabase/migrations/20261214180210_artist_store_editions.sql
 \i supabase/migrations/20261214185655_store_demand.sql
-\i supabase/migrations/20261215120000_store_release.sql
+\i supabase/migrations/20261215103332_store_release.sql
 insert into store_interest select 'test',id,'digital',now() from fans;
 do $$ begin
  if has_table_privilege('authenticated','store_interest','select') or has_table_privilege('anon','store_interest','insert') then raise exception 'interest exposed'; end if;
