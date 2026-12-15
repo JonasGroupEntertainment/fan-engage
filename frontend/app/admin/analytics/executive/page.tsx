@@ -1,4 +1,5 @@
 import {canAdminCommunity} from "@/lib/admin-authz";
+import {canRunAnalyticsAction} from "@/lib/analytics-action-roles";
 import StoreReport from "./store-report";
 import {revenue} from "@/lib/revenue-load";
 import LaunchBoard from "./launch-board";
@@ -83,7 +84,7 @@ export default async function Executive({searchParams}:{searchParams:Promise<{ta
       </div>
       <p className="text-xs text-white/70">Counts use current memberships excluding staff and suspended accounts. A fan in two communities counts twice. Activity includes daily votes and qualifying points. Retention uses prior active memberships. N/A means no prior activity. Refreshes each Monday UTC.</p>
       {!unavailable.length && reports.every(Boolean) && <h2 className="text-xl font-bold">Weekly sales · {(totalSales/100).toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2,minimumFractionDigits:2})}</h2>}
-      {b.sorted.map((row,i)=><Performance key={row.slug} row={row} data={reports[i]} status={params.target===row.slug?params.status:undefined}/>)}
+      {b.sorted.map((row,i)=><Performance key={row.slug} row={row} data={reports[i]} canSetGoals={canRunAnalyticsAction(ctx,row.slug,"setWeeklyGoals")} status={params.target===row.slug?params.status:undefined}/>)}
       <h2 className="text-xl font-bold">This week’s decisions</h2>
       <div className="grid gap-4 lg:grid-cols-2">{b.sorted.map(r=><article key={r.slug} className="space-y-3 rounded-2xl border border-white/15 bg-white/5 p-5">
         <p className="text-sm text-cyan-200">{r.name} · {r.ai?"AI ranked":"Rule-based"}</p>

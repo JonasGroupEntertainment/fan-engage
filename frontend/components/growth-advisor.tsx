@@ -1,7 +1,8 @@
 import {stages} from "@/lib/launch";
 import {failureMessage} from "@/lib/advisor-response";
 import {loadAdvisor} from "@/lib/growth-advisor-load";
-import {getAdminContext} from "@/lib/admin";
+import {authorizeAdmin} from "@/lib/admin-guard";
+import {ANALYTICS_ACTION_MIN_ROLE} from "@/lib/analytics-action-roles";
 import {getPortalContext,roleAtLeast} from "@/lib/artist-portal/access";
 import {notFound,redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
@@ -13,8 +14,8 @@ async function rank(slug:string,portal:boolean,form:FormData){
     const ctx=await getPortalContext();
     if(!ctx||ctx.communityId!==slug||!roleAtLeast(ctx.role,"editor")) notFound();
   }else{
-    const ctx=await getAdminContext();
-    if(!ctx||(!ctx.isSuperAdmin&&!ctx.communities.includes(slug))) notFound();
+    const guard=await authorizeAdmin({communityId:slug, minRole: ANALYTICS_ACTION_MIN_ROLE.requestAdvisorRanking});
+    if(!guard.ok) notFound();
   }
   const result=await loadAdvisor(slug,true).catch(()=>null);
   const path=portal?"/artist-portal/copilot":"/admin/analytics/"+encodeURIComponent(slug)+"/intelligence";

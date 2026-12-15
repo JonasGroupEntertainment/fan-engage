@@ -1,4 +1,5 @@
-import {getAdminContext} from "@/lib/admin";
+import {authorizeAdmin} from "@/lib/admin-guard";
+import {ANALYTICS_ACTION_MIN_ROLE} from "@/lib/analytics-action-roles";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {week,type Board} from "@/lib/challenge-week";
 import {percent} from "@/lib/artist-intelligence";
@@ -7,8 +8,8 @@ import {revalidatePath} from "next/cache";
 
 async function saveNote(slug:string,form:FormData){
   "use server";
-  const ctx=await getAdminContext();
-  if(!ctx||(!ctx.isSuperAdmin&&!ctx.communities.includes(slug))) notFound();
+  const guard=await authorizeAdmin({communityId:slug, minRole: ANALYTICS_ACTION_MIN_ROLE.publishChallengeNote});
+  if(!guard.ok) notFound();
   const table=createAdminClient().from("artist_challenge_notes");
   const path="/admin/analytics/"+encodeURIComponent(slug)+"/intelligence";
   const body=String(form.get("note")??"").trim();
@@ -24,7 +25,14 @@ async function saveNote(slug:string,form:FormData){
   redirect(url+(remove?"removed":"published")+"#challenges");
 }
 
-export default async function ChallengeReport({slug,status,days}:{slug:string;status?:string;days:number}){
+function NoteReadOnly({body}:{body?:string}){
+  return <>
+    <p className="whitespace-pre-wrap rounded-xl bg-black/40 p-3">{body||"No note published."}</p>
+    <p className="text-xs text-white/75">Your role can view this note. Publishing needs an editor, admin or owner.</p>
+  </>;
+}
+
+export default async function ChallengeReport({slug,status,days,canPublish}:{slug:string;status?:string;days:number;canPublish:boolean}){
   const db=createAdminClient();
   const {today,start,question,answers}=week(new Date());
   const [report,note]=await Promise.all([
@@ -54,7 +62,7 @@ export default async function ChallengeReport({slug,status,days}:{slug:string;st
     <h3 className="border-t border-white/15 pt-4 font-bold">Exclusive artist note</h3>
     <p>Visible immediately to this artist’s weekly finishers and current superfans. Stays available until replaced or removed. Plain text only.</p>
     {status && <p role="status">{status==="published"?"Published.":status==="removed"?"Removed.":status==="invalid"?"Use 1 to 1,500 characters.":"Save failed. Try again."}</p>}
-    {note.error?<p>Note unavailable.</p>:<form action={saveNote.bind(null,slug)} className="space-y-3">
+    {note.error?<p>Note unavailable.</p>:!canPublish?<NoteReadOnly body={note.data?.body}/>:<form action={saveNote.bind(null,slug)} className="space-y-3">
       <input type="hidden" name="days" value={days}/>
       <textarea key={note.data?.body??""} name="note" aria-label="Exclusive artist note" rows={4} maxLength={1500}
         className="w-full rounded-xl bg-black/40 p-3" defaultValue={note.data?.body??""}/>

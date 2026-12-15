@@ -1,4 +1,5 @@
 import {canAdminCommunity} from "@/lib/admin-authz";
+import {canRunAnalyticsAction} from "@/lib/analytics-action-roles";
 import Concert from "./concert";
 import Funnel from "./funnel";
 import GrowthAdvisor from "@/components/growth-advisor";
@@ -67,7 +68,7 @@ export default async function ArtistIntelligence({params,searchParams}:{
         </dl>}
     </header>
     {canPlanLaunch(ctx,slug,"admin")&&<Link className="block rounded-2xl border border-amber-100/30 bg-amber-100/10 p-4 font-semibold text-amber-100" href={root+"/launch"}>Artist Launch Command Center →</Link>}
-    <GrowthAdvisor slug={slug} days={days} failed={(await searchParams).advisor}/>
+    <GrowthAdvisor slug={slug} days={days} canRank={canRunAnalyticsAction(ctx,slug,"requestAdvisorRanking")} failed={(await searchParams).advisor}/>
     {stats && <>
       {launch&&launch.stage!=="prelaunch"&&<section className={panel}>
         <h2 className="font-semibold">Retention opportunities</h2>
@@ -113,7 +114,7 @@ export default async function ArtistIntelligence({params,searchParams}:{
           <li key={i} className="mt-3 text-sm"><strong>{action.title}</strong><p>{action.why}</p></li>)}</ol>
       </> : <p className="mt-2 text-sm">No saved artist brief available. No new requests or messages were sent.</p>}
     </section>
-    <ChallengeReport slug={slug} status={(await searchParams).note} days={days}/>
+    <ChallengeReport slug={slug} status={(await searchParams).note} days={days} canPublish={canRunAnalyticsAction(ctx,slug,"publishChallengeNote")}/>
     <Concert slug={slug} base={APP_URL} artist={artist.display_name||slug}/>
     {ctx.isSuperAdmin&&<Funnel slug={slug} days={days}/>}
     <Growth slug={slug} base={APP_URL} days={days} rows={acquisition}
