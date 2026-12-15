@@ -1,4 +1,4 @@
--- Restores the state before 20261215110814_store_superfan_flag.sql.
+-- Restores the state before 20261215113015_store_superfan_flag.sql.
 -- Run only together with the app version that reads the title prefix.
 
 drop function public.store_publish(text,uuid);

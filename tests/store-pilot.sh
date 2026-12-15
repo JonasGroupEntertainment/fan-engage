@@ -31,7 +31,7 @@ select store_draft('test','{"title":"Open","kind":"digital","contents":"Test","p
 select store_draft('test','{"title":"Tour [Superfan] poster","kind":"digital","contents":"Test","price":900,"units":1,"cost":0,"fee":60,"fixed":0,"delivery":"test/c.pdf","start":"2020-01-01","end":"2099-01-01"}');
 select store_draft('test','{"title":"[Superfan] ","kind":"digital","contents":"Test","price":900,"units":1,"cost":0,"fee":60,"fixed":0,"delivery":"test/f.pdf","start":"2020-01-01","end":"2099-01-01"}');
 update offers set active=true where title='Open';
-\i supabase/migrations/20261215110814_store_superfan_flag.sql
+\i supabase/migrations/20261215113015_store_superfan_flag.sql
 do $$ begin
  if (select count(*) from store_editions d join offers o on o.id=d.offer_id where d.superfan_only and o.title='Legacy')<>1 then raise exception 'restriction not carried over'; end if;
  if (select count(*) from store_editions where superfan_only)<>2 then raise exception 'open product restricted'; end if;
