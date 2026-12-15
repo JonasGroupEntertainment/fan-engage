@@ -29,12 +29,16 @@ insert into fan_community_memberships select 'test',id,'active' from fans;
 select store_draft('test','{"title":"[Superfan] Legacy","kind":"digital","contents":"Test","price":900,"units":1,"cost":0,"fee":60,"fixed":0,"delivery":"test/a.pdf","start":"2020-01-01","end":"2099-01-01"}');
 select store_draft('test','{"title":"Open","kind":"digital","contents":"Test","price":900,"units":1,"cost":0,"fee":60,"fixed":0,"delivery":"test/b.pdf","start":"2020-01-01","end":"2099-01-01"}');
 select store_draft('test','{"title":"Tour [Superfan] poster","kind":"digital","contents":"Test","price":900,"units":1,"cost":0,"fee":60,"fixed":0,"delivery":"test/c.pdf","start":"2020-01-01","end":"2099-01-01"}');
+select store_draft('test','{"title":"[Superfan] ","kind":"digital","contents":"Test","price":900,"units":1,"cost":0,"fee":60,"fixed":0,"delivery":"test/f.pdf","start":"2020-01-01","end":"2099-01-01"}');
 update offers set active=true where title='Open';
 \i supabase/migrations/20261215110814_store_superfan_flag.sql
 do $$ begin
  if (select count(*) from store_editions d join offers o on o.id=d.offer_id where d.superfan_only and o.title='Legacy')<>1 then raise exception 'restriction not carried over'; end if;
- if (select count(*) from store_editions where superfan_only)<>1 then raise exception 'open product restricted'; end if;
- if exists(select 1 from offers where title like '[Superfan] %') then raise exception 'prefix left on a title'; end if;
+ if (select count(*) from store_editions where superfan_only)<>2 then raise exception 'open product restricted'; end if;
+ if exists(select 1 from offers where title like '[Superfan] _%') then raise exception 'prefix left on a title'; end if;
+ -- A title that is only the prefix stays restricted and is not emptied.
+ if not exists(select 1 from store_editions d join offers o on o.id=d.offer_id where d.superfan_only and o.title='[Superfan] ') then raise exception 'bare prefix title'; end if;
+ if exists(select 1 from offers where btrim(title)='') then raise exception 'empty title'; end if;
  if not exists(select 1 from offers where title='Tour [Superfan] poster') then raise exception 'title changed'; end if;
  if (select count(*) from store_editions where first_published_at is not null)<>1 then raise exception 'published backfill'; end if;
  delete from store_editions; delete from offers;

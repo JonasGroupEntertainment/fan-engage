@@ -1,16 +1,29 @@
 -- Superfan-only access becomes a column instead of a "[Superfan] " prefix on
 -- the product title. Renaming a product can no longer change who may buy it,
 -- and fans no longer see the prefix.
+--
+-- Deploy order: the app first, then this migration. Until the migration is
+-- applied the new app treats every product as Superfan-only, refuses to save
+-- a Superfan-only draft and refuses to publish, so nothing can be sold to the
+-- wrong audience in between.
+--
+-- Drafts saved by the earlier app version carry the restriction in the title.
+-- The backfill below runs once, when this migration is applied, over every
+-- row in store_editions whatever its age or state (draft, live, paused or
+-- closed), so each of them ends up flagged.
 alter table public.store_editions
   add column superfan_only boolean not null default false;
 
 -- Carry existing restrictions over, then remove the prefix from those titles.
+-- A title that is nothing but the prefix is flagged and left as it is, so no
+-- product ends up with an empty title.
 update public.store_editions d set superfan_only=true
   from public.offers o
   where o.id=d.offer_id and left(o.title,11)='[Superfan] ';
 update public.offers o set title=substr(o.title,12)
   from public.store_editions d
-  where d.offer_id=o.id and d.superfan_only and left(o.title,11)='[Superfan] ';
+  where d.offer_id=o.id and d.superfan_only and left(o.title,11)='[Superfan] '
+   and btrim(substr(o.title,12))<>'';
 
 -- Same as the original store_draft, except that it also stores the
 -- Superfan-only choice from the admin form. A draft without the key is open.
