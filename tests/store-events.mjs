@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
+import { startCheckout } from "../frontend/lib/store-checkout.ts";
 
 // Bind the real handlers to in-memory substitutes. No network or credentials.
 function load(path, deps, exported) {
@@ -154,8 +155,13 @@ test("only the owner can obtain a short-lived digital link and refunds block del
 
 // Server actions leave by redirect, which throws. Capture where they went.
 class Redirect extends Error {}
-function loadActions(overrides = {}) {
+function loadActions(overrides = {}, failing = []) {
   const calls = [];
+  const reports = [];
+  const step = (name, ...detail) => {
+    calls.push([name, ...detail]);
+    if (failing.includes(name)) throw new Error(name + " failed");
+  };
   const order = { session_id: "cs" };
   const db = {
     rpc(name, args) {
@@ -179,12 +185,10 @@ function loadActions(overrides = {}) {
     checkout: {
       sessions: {
         create: async () => {
-          calls.push(["create"]);
+          step("create");
           return { id: "cs", url: "https://pay.invalid/cs" };
         },
-        expire: async (id) => {
-          calls.push(["expire", id]);
-        },
+        expire: async (id) => step("expire", id),
       },
     },
   };
@@ -216,9 +220,11 @@ function loadActions(overrides = {}) {
     getStripe: () => stripe,
     enabled: () => true,
     catalog: () => [product],
-    transition: async (...a) => {
-      calls.push(["transition", ...a]);
-    },
+    transition: async (artist, order, operation, ...rest) =>
+      step(operation, artist, order, ...rest),
+    release: async (...a) => step("release", ...a),
+    startCheckout,
+    console: { error: (message) => reports.push(message) },
     superfan: () => true,
     buyerAgeBlock: () => null,
     restricted: () => false,
@@ -240,7 +246,7 @@ function loadActions(overrides = {}) {
     }
     return null;
   };
-  return { ...actions, calls, destination };
+  return { ...actions, calls, reports, destination };
 }
 const store = "/artists/artist/store";
 test("an adult buyer reserves a unit and is sent to payment", async () => {
@@ -249,10 +255,10 @@ test("an adult buyer reserves a unit and is sent to payment", async () => {
     await destination(() => buy("artist", "item")),
     "https://pay.invalid/cs",
   );
-  assert.deepEqual(
-    calls.map((c) => (c[0] === "transition" ? c.slice(0, 4).join(":") : c[0])),
-    ["store_hold", "create", "transition:artist:order:bind"],
-  );
+  assert.deepEqual(calls.slice(1), [
+    ["create"],
+    ["bind", "artist", "order", "cs"],
+  ]);
 });
 test("checkout requires an adult buyer before any unit is reserved", async () => {
   for (const block of ["adult", "birthdate", "failed"]) {
@@ -283,6 +289,46 @@ test("resuming a hold returns the payment link to adult buyers only and release 
   );
   assert.deepEqual(minor.calls, [
     ["expire", "cs"],
-    ["transition", "artist", "order", "expire", "cs"],
+    ["expire", "artist", "order", "cs"],
   ]);
+});
+test("a reservation is released at once when checkout cannot start", async () => {
+  const { buy, calls, destination } = loadActions({}, ["create"]);
+  assert.equal(
+    await destination(() => buy("artist", "item")),
+    store + "?status=failed",
+  );
+  assert.deepEqual(calls.slice(1), [
+    ["create"],
+    ["release", "artist", "order", "member"],
+  ]);
+});
+test("a session that cannot be recorded is closed before the reservation is released", async () => {
+  const { buy, calls, destination } = loadActions({}, ["bind"]);
+  assert.equal(
+    await destination(() => buy("artist", "item")),
+    store + "?status=failed",
+  );
+  assert.deepEqual(calls.slice(1), [
+    ["create"],
+    ["bind", "artist", "order", "cs"],
+    ["expire", "cs"],
+    ["expire", "artist", "order", "cs"],
+  ]);
+});
+test("a session that cannot be closed keeps its reservation for scheduled cleanup", async () => {
+  const { buy, calls, destination } = loadActions({}, ["bind", "expire"]);
+  assert.equal(
+    await destination(() => buy("artist", "item")),
+    store + "?status=failed",
+  );
+  assert.deepEqual(calls.at(-1), ["expire", "cs"]);
+});
+test("a failed release is reported and the buyer still lands on the store page", async () => {
+  const { buy, reports, destination } = loadActions({}, ["create", "release"]);
+  assert.equal(
+    await destination(() => buy("artist", "item")),
+    store + "?status=failed",
+  );
+  assert.equal(reports.length, 2);
 });

@@ -10,10 +10,11 @@ import {APP_URL} from "@/lib/app-url";
 import {isUnpublishedArtistSlug} from "@/lib/artists";
 import {requirePremiumFeature} from "@/lib/entitlements";
 import {getStripe} from "@/lib/stripe";
-import {enabled,catalog,transition} from "@/lib/store-data";
+import {enabled,catalog,transition,release} from "@/lib/store-data";
 import {superfan,buyerAgeBlock} from "@/lib/store-access";
 import {restricted,physical} from "@/lib/store";
 import {reconcile} from "@/lib/store-stripe";
+import {startCheckout} from "@/lib/store-checkout";
 
 export async function buy(slug:string,product:string){
   const path="/artists/"+encodeURIComponent(slug)+"/store";
@@ -33,9 +34,8 @@ export async function buy(slug:string,product:string){
   const {data:id,error}=await db.rpc("store_hold",{artist:slug,product,buyer:user.id});
   if(error||!id)redirect(path+"?status=unavailable");
   const metadata={fan_id:user.id,community_id:slug,store_order:String(id)};
-  let url:string|null=null;
-  try{
-    const checkout=await getStripe().checkout.sessions.create({
+  const buyer = user.id;
+  const createSession = () => getStripe().checkout.sessions.create({
       mode:"payment",payment_method_types:["card"],metadata,payment_intent_data:{metadata},
       expires_at:Math.floor(Date.now()/1000)+2100,customer_email:user.email,
       ...(shipping?{shipping_address_collection:{allowed_countries:["US"]}}:{}),
@@ -44,9 +44,20 @@ export async function buy(slug:string,product:string){
       success_url:APP_URL+path+"?receipt="+id,
       cancel_url:APP_URL+path+"?status=held"
     },{idempotencyKey:"store-"+id});
-    await transition(slug,id,"bind",checkout.id);
-    url=checkout.url;
-  }catch{redirect(path+"?status=failed");}
+  // startCheckout never throws, so both redirects below run outside any try.
+  const url = await startCheckout({
+    createSession,
+    bindSession: (sessionId) => transition(slug, id, "bind", sessionId),
+    expireSession: async (sessionId) => {
+      await getStripe().checkout.sessions.expire(sessionId);
+    },
+    releaseUnbound: () => release(slug, id, buyer),
+    releaseSession: (sessionId) => transition(slug, id, "expire", sessionId),
+    report: (message, error) => {
+      const detail = error instanceof Error ? error.message : String(error);
+      console.error("[store] " + message, { order: id, detail });
+    },
+  });
   if(!url)redirect(path+"?status=failed");
   redirect(url);
 }

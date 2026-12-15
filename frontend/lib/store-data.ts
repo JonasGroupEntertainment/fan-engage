@@ -33,3 +33,13 @@ export async function transition(artist:string,order_key:string,operation:string
   const {error}=await createAdminClient().rpc("store_transition",{artist,order_key,operation,session_key,intent_key,total});
   if(error)throw Error("Store transition failed");
 }
+
+/** Puts a held order with no payment session back on sale straight away. */
+export async function release(artist: string, orderKey: string, buyer: string) {
+  const { error } = await createAdminClient().rpc("store_release", {
+    artist,
+    order_key: orderKey,
+    buyer,
+  });
+  if (error) throw Error("Store release failed");
+}
