@@ -11,7 +11,7 @@ import {isUnpublishedArtistSlug} from "@/lib/artists";
 import {requirePremiumFeature} from "@/lib/entitlements";
 import {getStripe} from "@/lib/stripe";
 import {enabled,catalog,transition} from "@/lib/store-data";
-import {superfan} from "@/lib/store-access";
+import {superfan,buyerAgeBlock} from "@/lib/store-access";
 import {restricted,physical} from "@/lib/store";
 import {reconcile} from "@/lib/store-stripe";
 
@@ -25,6 +25,8 @@ export async function buy(slug:string,product:string){
   const state=phase(p,Date.now());
   if(state!=="early"&&state!=="open")redirect(path+"?status=closed");
   if((state==="early"||restricted(p.offer.title))&&!await superfan(slug,user.id).catch(()=>false))redirect(path+"?status=closed");
+  const ageBlock = await buyerAgeBlock(user.id);
+  if (ageBlock) redirect(path + "?status=" + ageBlock);
   const shipping=physical(p.kind);
   if(shipping&&!(await requirePremiumFeature(user.id,slug,"merch_drops")).allowed)redirect("/premium");
   const db=createAdminClient();
@@ -56,16 +58,22 @@ export async function resume(slug:string,id:string,release:boolean){
   const {data:r}=await createAdminClient().from("store_orders").select("session_id")
     .eq("id",id).eq("community_id",slug).eq("fan_id",user.id).eq("state","held").maybeSingle();
   if(!r?.session_id)redirect(path);
+  const ageBlock = release ? null : await buyerAgeBlock(user.id);
   let url:string|null=null;
+  let isAgeBlocked = false;
   try{
     const session=await reconcile(r.session_id);
     if(session.status==="open"){
       if(release){
         await getStripe().checkout.sessions.expire(r.session_id);
         await transition(slug,id,"expire",r.session_id);
-      }else if(enabled())url=session.url;
+      } else if (enabled()) {
+        if (ageBlock) isAgeBlocked = true;
+        else url = session.url;
+      }
     }
   }catch{redirect(path+"?status=failed");}
+  if (isAgeBlocked) redirect(path + "?status=" + ageBlock);
   redirect(url??path);
 }
 

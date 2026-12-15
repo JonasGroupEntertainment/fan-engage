@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 
 // Bind the real handlers to in-memory substitutes. No network or credentials.
-function load(path, deps) {
+function load(path, deps, exported) {
   const js = stripTypeScriptTypes(
     readFileSync(new URL("../frontend/" + path, import.meta.url), "utf8"),
   )
@@ -14,9 +14,10 @@ function load(path, deps) {
     ...Object.keys(deps),
     js +
       ";return " +
-      (path.endsWith(".ts") && path.includes("download")
-        ? "GET"
-        : "{settle,applyRefund,reconcile}"),
+      (exported ??
+        (path.endsWith(".ts") && path.includes("download")
+          ? "GET"
+          : "{settle,applyRefund,reconcile}")),
   )(...Object.values(deps));
 }
 const metadata = {
@@ -149,4 +150,139 @@ test("only the owner can obtain a short-lived digital link and refunds block del
   refunded = true;
   assert.equal(await request(), 404);
   assert.equal(signed, 1);
+});
+
+// Server actions leave by redirect, which throws. Capture where they went.
+class Redirect extends Error {}
+function loadActions(overrides = {}) {
+  const calls = [];
+  const order = { session_id: "cs" };
+  const db = {
+    rpc(name, args) {
+      calls.push([name, args]);
+      return { data: "order", error: null };
+    },
+    from() {
+      return this;
+    },
+    select() {
+      return this;
+    },
+    eq() {
+      return this;
+    },
+    maybeSingle() {
+      return { data: order };
+    },
+  };
+  const stripe = {
+    checkout: {
+      sessions: {
+        create: async () => {
+          calls.push(["create"]);
+          return { id: "cs", url: "https://pay.invalid/cs" };
+        },
+        expire: async (id) => {
+          calls.push(["expire", id]);
+        },
+      },
+    },
+  };
+  const product = {
+    offer_id: "item",
+    kind: "digital",
+    contents: "Test",
+    offer: { title: "Test", price_cents: 900 },
+  };
+  const deps = {
+    phase: () => "open",
+    memberAccess: () => true,
+    kinds: [],
+    revalidatePath: () => {},
+    redirect: (to) => {
+      throw new Redirect(to);
+    },
+    createClient: () => ({
+      auth: {
+        getUser: () => ({
+          data: { user: { id: "member", email: "m@example.invalid" } },
+        }),
+      },
+    }),
+    createAdminClient: () => db,
+    APP_URL: "https://app.invalid",
+    isUnpublishedArtistSlug: () => false,
+    requirePremiumFeature: () => ({ allowed: true }),
+    getStripe: () => stripe,
+    enabled: () => true,
+    catalog: () => [product],
+    transition: async (...a) => {
+      calls.push(["transition", ...a]);
+    },
+    superfan: () => true,
+    buyerAgeBlock: () => null,
+    restricted: () => false,
+    physical: () => false,
+    reconcile: () => ({ status: "open", url: "https://pay.invalid/cs" }),
+    ...overrides,
+  };
+  const actions = load(
+    "app/artists/[slug]/store/actions.ts",
+    deps,
+    "{buy,resume}",
+  );
+  const destination = async (run) => {
+    try {
+      await run();
+    } catch (e) {
+      if (e instanceof Redirect) return e.message;
+      throw e;
+    }
+    return null;
+  };
+  return { ...actions, calls, destination };
+}
+const store = "/artists/artist/store";
+test("an adult buyer reserves a unit and is sent to payment", async () => {
+  const { buy, calls, destination } = loadActions();
+  assert.equal(
+    await destination(() => buy("artist", "item")),
+    "https://pay.invalid/cs",
+  );
+  assert.deepEqual(
+    calls.map((c) => (c[0] === "transition" ? c.slice(0, 4).join(":") : c[0])),
+    ["store_hold", "create", "transition:artist:order:bind"],
+  );
+});
+test("checkout requires an adult buyer before any unit is reserved", async () => {
+  for (const block of ["adult", "birthdate", "failed"]) {
+    const { buy, calls, destination } = loadActions({
+      buyerAgeBlock: () => block,
+    });
+    assert.equal(
+      await destination(() => buy("artist", "item")),
+      store + "?status=" + block,
+    );
+    assert.deepEqual(calls, []);
+  }
+});
+test("resuming a hold returns the payment link to adult buyers only and release stays open to all", async () => {
+  const adult = loadActions();
+  assert.equal(
+    await adult.destination(() => adult.resume("artist", "order", false)),
+    "https://pay.invalid/cs",
+  );
+  const minor = loadActions({ buyerAgeBlock: () => "adult" });
+  assert.equal(
+    await minor.destination(() => minor.resume("artist", "order", false)),
+    store + "?status=adult",
+  );
+  assert.equal(
+    await minor.destination(() => minor.resume("artist", "order", true)),
+    store,
+  );
+  assert.deepEqual(minor.calls, [
+    ["expire", "cs"],
+    ["transition", "artist", "order", "expire", "cs"],
+  ]);
 });

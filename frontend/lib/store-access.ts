@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { journey } from "@/lib/fan-growth";
 import { readReport } from "@/lib/read-report";
+import { ageBlock, type AgeBlock } from "@/lib/store-checkout";
 
 export async function superfan(slug: string, id: string) {
   const db = createAdminClient(),
@@ -38,4 +39,26 @@ export async function superfan(slug: string, id: string) {
       now,
     ).stage === "Superfan"
   );
+}
+
+/**
+ * Why this fan cannot buy from the store on age grounds, or null when the
+ * fan is 18 or older. "failed" means the birth date could not be read.
+ */
+export async function buyerAgeBlock(
+  fanId: string,
+): Promise<AgeBlock | "failed" | null> {
+  const { data, error } = await createAdminClient()
+    .from("fans")
+    .select("birth_date")
+    .eq("id", fanId)
+    .maybeSingle();
+  if (error) {
+    console.error("[store] birth date read failed", {
+      fanId,
+      code: error.code,
+    });
+    return "failed";
+  }
+  return ageBlock(data?.birth_date);
 }
