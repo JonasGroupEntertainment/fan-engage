@@ -37,17 +37,24 @@ export async function createDrop(slug:string,form:FormData){
   if(error)finish(slug,"error");
   finish(slug,"draft");
 }
-export async function publication(slug:string,id:string,active:boolean){
+export async function publication(slug:string,id:string,active:boolean,form:FormData){
   await assertAdmin({communityId:slug,minRole:"admin"});
   const db=createAdminClient();
   if(active&&(!enabled()||isUnpublishedArtistSlug(slug)))finish(slug,"closed");
-  const {data:item}=await db.from("store_editions").select(active?"offer_id,superfan_only":"offer_id").eq("community_id",slug).eq("offer_id",id).maybeSingle();
-  // Publishing reads the flag column, so nothing can go on sale in a database that does not have it yet. Pausing never needs it.
+  // Publishing reads the Superfan-only column, so nothing can go on sale in a
+  // database that does not have it yet. Pausing never needs it.
+  const {data:item}=await db.from("store_editions").select(active?"offer_id,early_access,superfan_only":"offer_id")
+    .eq("community_id",slug).eq("offer_id",id).maybeSingle<{offer_id:string;early_access?:boolean}>();
   if(!item)finish(slug,"error");
-  const q=db.from("offers").update({active}).eq("community_id",slug).eq("id",id);
-  if(active)q.gt("ends_at",new Date().toISOString()).gt("inventory",0);
-  const {data,error}=await q.select("id").single();
-  finish(slug,data&&!error?"updated":"error");
+  if(!active){
+    const {data,error}=await db.from("offers").update({active:false}).eq("community_id",slug).eq("id",id).select("id").single();
+    finish(slug,data&&!error?"updated":"error");
+  }
+  if(item.early_access&&form.get("confirm")!=="on")finish(slug,"times");
+  // store_publish activates the product and, in the same statement, starts the
+  // Superfan window at publish time when the drafted start has already passed.
+  const {error}=await db.rpc("store_publish",{artist:slug,product:id});
+  finish(slug,error?"error":"updated");
 }
 export async function reviewOrder(slug:string,id:string,form:FormData){
   await assertAdmin({communityId:slug,minRole:"admin"});

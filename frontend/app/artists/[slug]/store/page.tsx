@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { Gallery } from "@/components/store-gallery";
 import { gallery, interests, memberAccess } from "@/lib/demand-data";
-import { categories, phase, priority, reasons, day } from "@/lib/demand";
+import { categories, phase, priority, reasons } from "@/lib/demand";
+import { generalAccessAt } from "@/lib/store-window";
 import { kinds } from "@/lib/store";
 import { SaleWindow } from "./window";
 import { LocalTime } from "@/components/local-time";
@@ -254,11 +255,7 @@ export default async function Store({
             {p.early_access && state !== "open" && state !== "preview" && (
               <p>
                 General access ·{" "}
-                <LocalTime
-                  iso={new Date(
-                    Date.parse(p.offer.starts_at) + day,
-                  ).toISOString()}
-                />
+                <LocalTime iso={generalAccessAt(p.offer.starts_at)} />
               </p>
             )}
             <progress

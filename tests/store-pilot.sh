@@ -55,6 +55,65 @@ do $$ begin
  raise exception 'duplicate accepted';
  exception when unique_violation then null; end;
 end $$;
+-- Publishing: the Superfan early window starts when the product goes on sale.
+create function pg_temp.edition(early boolean,opens timestamptz,closes timestamptz) returns uuid language plpgsql as $$
+declare k uuid;
+begin
+ k:=store_draft('test',jsonb_build_object('title','Window','kind','digital','contents','Test','price',900,'units',2,'cost',0,'fee',60,'fixed',0,'delivery','test/w.pdf','start',opens,'end',closes));
+ update store_editions set early_access=early where offer_id=k;
+ return k;
+end $$;
+create function pg_temp.refused(artist text,product uuid) returns boolean language plpgsql as $$
+begin
+ perform store_publish(artist,product);
+ return false;
+exception when others then
+ return sqlerrm='unavailable' and not (select active from offers where id=product);
+end $$;
+do $$
+declare k uuid; original timestamptz:=now()-interval '2 days'; opened timestamptz; buyer uuid:=(select id from fans limit 1);
+begin
+ if has_function_privilege('authenticated','store_publish(text,uuid)','execute') or has_function_privilege('anon','store_publish(text,uuid)','execute')
+  or not has_function_privilege('service_role','store_publish(text,uuid)','execute') then raise exception 'publish grants'; end if;
+ -- Drafted two days ago, published now: the window starts now, in the statement that activates it.
+ k:=pg_temp.edition(true,original,now()+interval '5 days');
+ opened:=store_publish('test',k);
+ if opened<>now() or not exists(select 1 from offers where id=k and active and starts_at=opened) then raise exception 'window not moved to publish time'; end if;
+ -- Publishing a product that is already on sale changes nothing.
+ update offers set starts_at=original where id=k;
+ if not exists(select 1 from offers where id=k and active) then raise exception 'setup'; end if;
+ begin perform store_publish('test',k); raise exception 'republished while active';
+ exception when others then if sqlerrm<>'unavailable' then raise; end if; end;
+ if (select starts_at from offers where id=k)<>original then raise exception 'active product moved'; end if;
+ -- Paused with an order on record, then published again: no second early window.
+ update offers set active=false where id=k;
+ insert into store_orders(community_id,offer_id,fan_id,amount,state) values('test',k,buyer,900,'refunded');
+ if store_publish('test',k)<>original then raise exception 'window reopened after a sale'; end if;
+ -- An expired hold is not an order: the window may still start at publish time.
+ update offers set active=false where id=k;
+ update store_orders set state='expired';
+ if store_publish('test',k)<>now() then raise exception 'expired hold blocked the window'; end if;
+ delete from store_orders;
+ -- A start that is still ahead is kept.
+ k:=pg_temp.edition(true,now()+interval '3 hours',now()+interval '5 days');
+ if store_publish('test',k)<>now()+interval '3 hours' then raise exception 'future start moved'; end if;
+ -- Without early access the start is never touched.
+ k:=pg_temp.edition(false,original,now()+interval '5 days');
+ if store_publish('test',k)<>original then raise exception 'start moved without early access'; end if;
+ -- A moved window must leave general access open before sales close.
+ k:=pg_temp.edition(true,original,now()+interval '24 hours');
+ if not pg_temp.refused('test',k) then raise exception 'window with no general access published'; end if;
+ update offers set ends_at=now()+interval '24 hours 1 second' where id=k;
+ if store_publish('test',k)<>now() then raise exception 'valid window refused'; end if;
+ -- Other artists, sold out and closed products are refused.
+ k:=pg_temp.edition(false,original,now()+interval '5 days');
+ if not pg_temp.refused('other',k) then raise exception 'published for another artist'; end if;
+ update offers set inventory=0 where id=k;
+ if not pg_temp.refused('test',k) then raise exception 'published sold out'; end if;
+ update offers set inventory=2,ends_at=now() where id=k;
+ if not pg_temp.refused('test',k) then raise exception 'published after close'; end if;
+ delete from store_editions; delete from offers;
+end $$;
 select store_draft('test','{"title":"Test","kind":"digital","contents":"Test","price":900,"units":1,"cost":0,"fee":60,"fixed":0,"delivery":"test/demo.pdf","start":"2020-01-01","end":"2099-01-01"}');
 do $$ begin
  if exists(select 1 from store_editions where early_access or preview_visible or superfan_only or cardinality(photos)>0) then raise exception 'unsafe defaults'; end if;

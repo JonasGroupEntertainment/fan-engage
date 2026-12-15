@@ -1,7 +1,6 @@
 import {
   categories,
   outlook,
-  day,
   type Edition,
   type Interest,
 } from "@/lib/demand";
@@ -9,6 +8,7 @@ import { gallery } from "@/lib/demand-data";
 import { usd, restricted, kinds, type Order } from "@/lib/store";
 import { Gallery } from "@/components/store-gallery";
 import { LocalTime } from "@/components/local-time";
+import { generalAccessAt } from "@/lib/store-window";
 import { displaySettings } from "./actions";
 
 export function Follows({ signals }: { signals: Interest[] | null }) {
@@ -55,10 +55,10 @@ export async function Planning({
           <Gallery urls={photos} title={o.title} />
         </div>
       )}
-      {p.early_access && (
+      {p.early_access && o.active && (
         <p>
           Superfans first · General access{" "}
-          <LocalTime iso={new Date(Date.parse(o.starts_at) + day).toISOString()} />
+          <LocalTime iso={generalAccessAt(o.starts_at)} />
         </p>
       )}
       {!o.active && p.preview_visible && (
@@ -126,7 +126,8 @@ export async function Planning({
                   defaultChecked={p.early_access}
                 />{" "}
                 Reserve the first 24 hours from the scheduled opening for
-                Superfans. Schedule at least a day of additional selling time
+                Superfans. If the opening time has passed when you publish, the
+                24 hours start when you publish. Schedule at least a day of additional selling time
                 for everyone else.
               </label>
             )}

@@ -13,6 +13,8 @@ import {kinds,profit,restricted,usd} from "@/lib/store";
 import {createDrop,publication,reviewOrder} from "./actions";
 import LocalDateTimeField from "@/components/local-datetime-field";
 import {LocalTime} from "@/components/local-time";
+import {publishPlan} from "@/lib/store-window";
+import {PublishTimes} from "./publish-times";
 
 export const dynamic="force-dynamic";
 const field="mt-1 block w-full rounded-xl bg-slate-950 p-3 text-white";
@@ -22,7 +24,7 @@ const messages:Record<string,string>={
   invalid:"Check dates, prices and inventory. Bundles need at least two lines. VIP requires instructions and an event after sales close.",
   asset:"Upload a valid PDF up to 750 KB. Verify the private bucket is available.",
   draft:"Draft saved privately.",closed:"Checkout is disabled.",error:"Couldn’t complete this action. Refresh and verify the record.",
-  updated:"Record updated.",confirm:"Confirm shipment or admission before marking an order complete."
+  updated:"Record updated.",times:"Tick the box to confirm the access times before publishing.",confirm:"Confirm shipment or admission before marking an order complete."
 };
 export default async function Commerce({searchParams}:{searchParams:Promise<{status?:string;concept?:string}>}){
   const ctx=await getAdminContext();
@@ -42,6 +44,7 @@ export default async function Commerce({searchParams}:{searchParams:Promise<{sta
     .select("fan_id,channel,campaign,medium,visited_at",{count:"exact"}).eq("community_id",slug).not("fan_id","is",null).order("id").range(a,b)).catch(()=>null):[];
   const channels=visits?channelsForOrders(slug,products,rows,visits):null;
   const total=(key:"gross"|"refunds"|"costs"|"net")=>stats.reduce((n,r)=>n+r[key],0);
+  const now=+new Date();
   const cards=[["Captured",total("gross")],["Refunds",total("refunds")],["Estimated costs",total("costs")],["Projected contribution",total("net")]] as const;
   return <main className="space-y-6 text-sm text-white">
     <header className="space-y-3 rounded-3xl bg-gradient-to-br from-indigo-950 to-slate-950 p-6">
@@ -85,6 +88,9 @@ export default async function Commerce({searchParams}:{searchParams:Promise<{sta
     {products.map((p,i)=>{
       const a=stats[i],o=p.offer;
       const held=rows.filter(r=>r.offer_id===o.id&&r.state==="held").length;
+      const hasOrders=rows.some(r=>r.offer_id===o.id);
+      const plan=publishPlan(p,hasOrders,now);
+      const needsTimeCheck=!o.active&&p.early_access;
       return <article className="space-y-2 rounded-2xl border border-white/15 p-4" key={o.id}>
         <h3 className="font-bold">{o.title} · {p.kind} · {usd(o.price_cents)}{restricted(p)&&" · Superfan only"}</h3>
         <p>{o.active?"Published":"Offline"} · <LocalTime iso={o.starts_at}/> to <LocalTime iso={o.ends_at}/></p>
@@ -92,7 +98,11 @@ export default async function Commerce({searchParams}:{searchParams:Promise<{sta
         <p>{o.inventory} remaining / {p.units} · {held} held · {a.count} paid including refunds</p>
         <p>Captured {usd(a.gross)} · Refunds {usd(a.refunds)} · Costs {usd(a.costs)} · Contribution {usd(a.net)}</p>
         <Planning p={p} rows={rows} signals={signals}/>
-        <form action={publication.bind(null,slug,o.id,!o.active)}><button disabled={!enabled()&&!o.active} className={button}>{o.active?"Pause sales":"Publish edition"}</button></form>
+        <form className="space-y-2" action={publication.bind(null,slug,o.id,!o.active)}>
+          {needsTimeCheck&&<PublishTimes plan={plan} hasOrders={hasOrders}/>}
+          {needsTimeCheck&&!plan.isWindowTooShort&&<label className="block"><input type="checkbox" name="confirm" required/> I have checked these access times</label>}
+          <button disabled={!o.active&&(!enabled()||plan.isWindowTooShort)} className={button}>{o.active?"Pause sales":"Publish edition"}</button>
+        </form>
       </article>;
     })}
     <h2 className="text-xl font-semibold">Orders and VIP check-in</h2>
