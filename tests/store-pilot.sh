@@ -23,6 +23,7 @@ insert into fans(id) values(gen_random_uuid()),(gen_random_uuid());
 insert into fan_community_memberships select 'test',id,'active' from fans;
 \i supabase/migrations/20261214180210_artist_store_editions.sql
 \i supabase/migrations/20261214185655_store_demand.sql
+\i supabase/migrations/20261215120000_store_release.sql
 insert into store_interest select 'test',id,'digital',now() from fans;
 do $$ begin
  if has_table_privilege('authenticated','store_interest','select') or has_table_privilege('anon','store_interest','insert') then raise exception 'interest exposed'; end if;
@@ -54,6 +55,24 @@ test "$(db -c 'select inventory from offers')" = 1
 order=$(hold 0)
 db -c "update store_orders set created_at=now()-interval '3 hours' where id='$order'"
 test "$(transition "'abandon'")" = expired
+# A hold with no payment session is released at once, only for its own buyer, and only once.
+fan() { db -c "select id from fans order by id offset $1 limit 1"; }
+release() { db -c "select store_release('test','$order','$(fan "$1")')"; }
+test "$(db -c "select has_function_privilege('authenticated','store_release(text,uuid,uuid)','execute') or has_function_privilege('anon','store_release(text,uuid,uuid)','execute')")" = f
+order=$(hold 0)
+test "$(db -c 'select inventory from offers')" = 0
+if release 1 2>/dev/null; then echo "released for another buyer"; exit 1; fi
+test "$(db -c 'select inventory from offers')" = 0
+for i in 1 2; do test "$(release 0)" = expired; done
+test "$(db -c 'select inventory from offers')" = 1
+test "$(db -c "select session_id is null from store_orders where id='$order'")" = t
+# The same buyer can reserve again straight away. A hold with a session recorded is left alone.
+order=$(hold 0)
+test "$(transition "'bind','cs_bound'")" = held
+test "$(release 0)" = held
+test "$(db -c 'select inventory from offers')" = 0
+test "$(transition "'expire','cs_bound'")" = expired
+test "$(db -c 'select inventory from offers')" = 1
 order=$(hold 1)
 for i in 1 2; do test "$(transition "'pay','cs_ok','pi_ok',900")" = fulfilled; done
 test "$(db -c 'select count(*) from purchases')" = 1
