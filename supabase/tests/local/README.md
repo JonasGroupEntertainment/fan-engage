@@ -38,3 +38,14 @@ they try.
 2. Run migration 0116 from `supabase/migrations/`.
 3. Run `suspended_redeem_behaviour.sql`. The last line reads
    `TOTAL 9 pass 9 fail 0`.
+
+## Local behaviour test for 20261222031708_protected_fan_columns
+
+`protected_columns_base.sql` and `protected_columns_behaviour.sql` check
+which fan and membership columns a signed-in fan can write, that referrals
+are written by the server only, and that a challenge pays once per fan.
+
+1. Create an empty database and run `protected_columns_base.sql` in it.
+2. Run the migration from `supabase/migrations/`.
+3. Run `protected_columns_behaviour.sql`. The last line reads
+   `TOTAL 30 pass 30 fail 0`.

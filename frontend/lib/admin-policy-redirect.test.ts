@@ -96,10 +96,9 @@ describe("admin policy redirect wiring", () => {
 
   it("admin layout redirects non-admins on those URLs and still gates everyone else", () => {
     const layout = readRepo("../app/admin/layout.tsx");
-    assert.match(layout, /if \(!ctx\)/);
-    assert.match(layout, /guestAdminPolicyRedirect\(pathname\)/);
-    assert.match(layout, /redirect\(policyTarget\)/);
-    assert.match(layout, /redirect\("\/login\?next=\/admin"\)/);
+    assert.match(layout, /if \(!ctx\) return denyAdminPage\(\)/);
+    const guard = readRepo("./admin-page.ts");
+    assert.match(guard, /redirect\(guestAdminPolicyRedirect\(pathname\) \?\? "\/login\?next=\/admin"\)/);
     const editor = readRepo("../app/admin/policies/[slug]/page.tsx");
     assert.match(editor, /PolicyEditForm/);
     assert.doesNotMatch(editor, /guestAdminPolicyRedirect/);

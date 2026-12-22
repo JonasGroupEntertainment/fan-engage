@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { listPolicies } from "@/lib/data/policies";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPoliciesPage() {
+  await requireAdminPage();
   const policies = await listPolicies();
 
   return (

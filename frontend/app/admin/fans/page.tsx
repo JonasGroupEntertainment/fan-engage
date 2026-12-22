@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireAdminPage } from "@/lib/admin-page";
 
 type FanRow = {
   id: string;
@@ -25,6 +26,7 @@ async function listTopFans(limit = 50): Promise<FanRow[]> {
 }
 
 export default async function AdminFansPage() {
+  await requireAdminPage();
   const fans = await listTopFans();
 
   return (

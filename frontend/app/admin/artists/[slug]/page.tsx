@@ -15,6 +15,7 @@ import { formatRsvpOpensAt } from "@/lib/rsvp-window";
 import ModerationButton from "@/app/admin/community/moderation-button";
 import PresaveManager from "./presave-manager";
 import { listPresavesForAdmin } from "@/lib/presave/read";
+import { requireAdminPage } from "@/lib/admin-page";
 
 type ReminderRow = {
   event_id: string;
@@ -33,6 +34,7 @@ export default async function AdminArtistEditPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  await requireAdminPage(slug);
   const admin = createAdminClient();
   const { data: artist } = await admin
     .from("artists")

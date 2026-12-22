@@ -1,9 +1,7 @@
 import Link from "next/link";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { getAdminContext } from "@/lib/admin";
 import { roleAtLeast, type AdminRole } from "@/lib/admin-authz";
-import { guestAdminPolicyRedirect } from "@/lib/admin-policy-redirect";
+import { denyAdminPage } from "@/lib/admin-page";
 import { getCommunity } from "@/lib/community";
 import { countPendingRedemptions } from "@/lib/data/rewards";
 
@@ -44,12 +42,7 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   const ctx = await getAdminContext();
-  if (!ctx) {
-    const pathname = (await headers()).get("x-pathname") ?? "";
-    const policyTarget = guestAdminPolicyRedirect(pathname);
-    if (policyTarget) redirect(policyTarget);
-    redirect("/login?next=/admin");
-  }
+  if (!ctx) return denyAdminPage();
 
   // If somehow no community resolved (no communities in DB at all),
   // the admin can still use the switcher to understand the state.

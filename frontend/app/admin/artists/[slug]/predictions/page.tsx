@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { predictionPhase } from "@/lib/predictions/types";
 import ModerationButton from "@/app/admin/community/moderation-button";
 import { resolveAdminPredictionAction } from "./actions";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,7 @@ export default async function AdminArtistPredictionsPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  await requireAdminPage(slug);
   const admin = createAdminClient();
 
   const { data: artist } = await admin

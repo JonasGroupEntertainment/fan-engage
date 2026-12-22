@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPolicy } from "@/lib/data/policies";
 import PolicyEditForm from "./edit-form";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,7 @@ export default async function AdminPolicyEditPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  await requireAdminPage();
   const { slug } = await params;
   const policy = await getPolicy(slug);
   if (!policy) notFound();
