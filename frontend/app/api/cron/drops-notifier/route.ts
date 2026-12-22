@@ -27,12 +27,27 @@ import {
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+/** A drop alert goes to every follower of the artist. */
+export const maxDuration = 300;
 
 const LAUNCHED_LOOKBACK_MS = 30 * 60 * 1000;       // 30 min
 const EXPIRING_LOOKAHEAD_MS = 75 * 60 * 1000;      // 75 min
 
 export async function GET(request: Request) {
   return runCron(request, "drops-notifier", () => dropsNotifier());
+}
+
+async function releaseDrop(
+  admin: ReturnType<typeof createAdminClient>,
+  rewardId: string,
+  kind: "launched" | "expiring",
+): Promise<void> {
+  const { error } = await admin
+    .from("reward_drop_notifications")
+    .delete()
+    .eq("reward_id", rewardId)
+    .eq("kind", kind);
+  if (error) console.error("drops-notifier: dedupe row was not released", error);
 }
 
 async function dropsNotifier() {
@@ -84,14 +99,20 @@ async function dropsNotifier() {
         continue;
       }
 
-      await notifyDropLaunched({
-        rewardId,
-        artistSlug,
-        rewardTitle: row.title as string,
-        rewardDescription: row.description as string | null,
-        expiresAt: row.expires_at as string | null,
-      });
-      result.launched.fired += 1;
+      try {
+        await notifyDropLaunched({
+          rewardId,
+          artistSlug,
+          rewardTitle: row.title as string,
+          rewardDescription: row.description as string | null,
+          expiresAt: row.expires_at as string | null,
+        });
+        result.launched.fired += 1;
+      } catch (err) {
+        // Nothing was sent. Take the row back so the next run tries again.
+        await releaseDrop(admin, rewardId, "launched");
+        result.errors.push(`launched ${rewardId}: ${err instanceof Error ? err.message : String(err)}`);
+      }
     }
   } catch (err) {
     result.errors.push(`launched: ${err instanceof Error ? err.message : String(err)}`);
@@ -138,13 +159,19 @@ async function dropsNotifier() {
         continue;
       }
 
-      await notifyDropExpiring({
-        rewardId,
-        artistSlug,
-        rewardTitle: row.title as string,
-        expiresAt,
-      });
-      result.expiring.fired += 1;
+      try {
+        await notifyDropExpiring({
+          rewardId,
+          artistSlug,
+          rewardTitle: row.title as string,
+          expiresAt,
+        });
+        result.expiring.fired += 1;
+      } catch (err) {
+        // Nothing was sent. Take the row back so the next run tries again.
+        await releaseDrop(admin, rewardId, "expiring");
+        result.errors.push(`expiring ${rewardId}: ${err instanceof Error ? err.message : String(err)}`);
+      }
     }
   } catch (err) {
     result.errors.push(`expiring: ${err instanceof Error ? err.message : String(err)}`);

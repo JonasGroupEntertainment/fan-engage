@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { loadFollowerIds } from "../followers";
 import { sendNotification } from "../send";
 import { inboxDedupKey, type InboxMirror } from "../inbox-mirror";
 
@@ -76,20 +77,10 @@ export async function notifyNewPost(opts: {
       .slice(0, 80);
 
     // Find followers who aren't the author
-    const { data: follows } = await admin
-      .from("fan_artist_following")
-      .select("fan_id")
-      .eq("artist_slug", opts.artistSlug)
-      // Deterministic under the MAX_CONCURRENT cap below: newest follows
-      // first, so organic follows win over the 0088 backfill (which copies
-      // each membership's joined_at). Without an order the capped 200 were
-      // whatever Postgres returned first.
-      .order("followed_at", { ascending: false })
-      .limit(1000);
-
-    const fanIds = (follows ?? [])
-      .map((r) => r.fan_id as string)
-      .filter((id) => id !== opts.authorId);
+    // Fans who use the app come first, so they win under the cap below.
+    const fanIds = (await loadFollowerIds(opts.artistSlug)).filter(
+      (id) => id !== opts.authorId,
+    );
 
     if (fanIds.length === 0) return;
 

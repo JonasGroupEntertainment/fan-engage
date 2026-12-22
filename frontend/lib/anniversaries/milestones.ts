@@ -30,32 +30,3 @@ export const ANNIVERSARY_MILESTONES: AnniversaryMilestone[] = [
   { daysFromFollow: 1095,  marker: 3,     points: 1000, label: "3 years" },
   { daysFromFollow: 1825,  marker: 5,     points: 2500, label: "5 years" },
 ];
-
-/** UTC midnight of `at`. */
-function utcMidnight(at: Date): Date {
-  return new Date(
-    Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()),
-  );
-}
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/**
- * Given a follow date, which milestone (if any) matches "today"?
- *
- * We compare whole-day deltas in UTC to avoid timezone drift when
- * the cron fires at different wall-clock times.
- */
-export function milestoneForToday(
-  followedAt: Date,
-  today: Date = new Date(),
-): AnniversaryMilestone | null {
-  const followedMidnight = utcMidnight(followedAt);
-  const todayMidnight = utcMidnight(today);
-  const deltaDays = Math.round(
-    (todayMidnight.getTime() - followedMidnight.getTime()) / DAY_MS,
-  );
-  return (
-    ANNIVERSARY_MILESTONES.find((m) => m.daysFromFollow === deltaDays) ?? null
-  );
-}
