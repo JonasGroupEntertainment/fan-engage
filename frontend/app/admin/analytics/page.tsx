@@ -8,6 +8,7 @@ import {
   sumPointsIssued,
   type VerifiedReferralRow,
 } from "@/lib/analytics-totals";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const dynamic = "force-dynamic";
 
@@ -87,6 +88,7 @@ function KpiCard({ label, value, sub }: { label: string; value: string | number;
 }
 
 export default async function AdminAnalyticsPage() {
+  await requireAdminPage();
   const a = await loadAnalytics();
 
   return (

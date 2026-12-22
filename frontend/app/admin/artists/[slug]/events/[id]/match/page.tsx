@@ -23,6 +23,7 @@ import {
   rescoreEventAction,
   sendEventMatchAction,
 } from "./actions";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +54,7 @@ interface LogRow {
 
 export default async function EventMatchPage({ params }: PageProps) {
   const { slug, id } = await params;
+  await requireAdminPage(slug);
   const admin = createAdminClient();
 
   // Load the event.

@@ -1,5 +1,6 @@
 import { listArtistsFromDb } from "@/lib/data/artists";
 import CampaignBuilder from "./builder";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const dynamic = "force-dynamic";
 // Publishing can email and text a few thousand fans. Server actions on
@@ -8,6 +9,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 export default async function NewCampaignPage() {
+  await requireAdminPage();
   const artists = await listArtistsFromDb();
   return (
     <div className="space-y-6">

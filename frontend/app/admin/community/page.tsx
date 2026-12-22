@@ -9,6 +9,7 @@ import {
   adminTogglePinAction,
 } from "./actions";
 import ModerationButton from "./moderation-button";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const dynamic = "force-dynamic";
 
@@ -120,6 +121,7 @@ function KindChip({ kind }: { kind: string }) {
 }
 
 export default async function AdminCommunityPage() {
+  await requireAdminPage();
   const { posts, comments, entries } = await loadFeed();
 
   return (

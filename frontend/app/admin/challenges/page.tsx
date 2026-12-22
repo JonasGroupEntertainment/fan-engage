@@ -3,6 +3,7 @@ import { challengeEntryImageAlt } from "@/lib/community/challenge-entry-alt";
 import { captureAppException } from "@/lib/sentry";
 import { createAdminClient } from "@/lib/supabase/admin";
 import EntryActions from "./entry-actions";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const dynamic = "force-dynamic";
 
@@ -91,6 +92,7 @@ async function load(): Promise<ChallengeWithEntries[]> {
 }
 
 export default async function AdminChallengesPage() {
+  await requireAdminPage();
   const challenges = await load();
 
   return (

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { isActiveArtist, type ArtistReader } from "@/lib/checkin-artist";
 import { recordCheckin } from "@/lib/data/checkins";
 import { apiRateLimiter } from "@/lib/rate-limit";
 import { withPointsProgress } from "@/lib/points/lifetime";
@@ -69,6 +71,20 @@ export async function POST(req: NextRequest) {
     console.warn(
       "[checkin] rotation is off (CHECKIN_TOKEN_SECRET unset or CHECKIN_TOKEN_ROTATION=off); check-in tokens are not verified.",
     );
+  }
+
+  let isLiveArtist: boolean;
+  try {
+    isLiveArtist = await isActiveArtist(createAdminClient() as unknown as ArtistReader, artistSlug);
+  } catch (error) {
+    console.error("[checkin] artist lookup failed", error);
+    return NextResponse.json(
+      { error: "Check-in is not available right now. Please try again." },
+      { status: 503 },
+    );
+  }
+  if (!isLiveArtist) {
+    return NextResponse.json({ error: "Artist not found" }, { status: 404 });
   }
 
   const { result, progress } = await withPointsProgress(user.id, () =>

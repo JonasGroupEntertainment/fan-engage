@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { deactivateCampaignAction } from "./actions";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const dynamic = "force-dynamic";
 
@@ -78,6 +79,7 @@ function emailSummary(stats: { emailSent?: number; emailSkipped?: number; emailF
 }
 
 export default async function AdminCampaignsPage() {
+  await requireAdminPage();
   const campaigns = await loadCampaigns();
 
   return (

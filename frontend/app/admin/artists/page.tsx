@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { listArtistsForAdmin } from "@/lib/data/artists";
 import CreateArtistForm from "./create-artist-form";
+import { requireAdminPage } from "@/lib/admin-page";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminArtistsPage() {
+  await requireAdminPage();
   const artists = await listArtistsForAdmin();
   return (
     <div className="space-y-6">

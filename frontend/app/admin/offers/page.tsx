@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { Offer } from "@/lib/data/types";
 import NewOfferForm from "./new-offer-form";
 import OfferActiveToggle from "./offer-active-toggle";
+import { requireAdminPage } from "@/lib/admin-page";
 
 async function listAllOffers(): Promise<Offer[]> {
   try {
@@ -18,6 +19,7 @@ async function listAllOffers(): Promise<Offer[]> {
 }
 
 export default async function AdminOffersPage() {
+  await requireAdminPage();
   const offers = await listAllOffers();
 
   return (
