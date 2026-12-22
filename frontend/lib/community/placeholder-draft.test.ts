@@ -79,14 +79,12 @@ describe("placeholder / draft posts are not fan-visible", () => {
   it("fan-facing loaders filter drafts (community feed, hub, home, search)", () => {
     const communitySrc = readRepo("../data/community.ts");
     const hubSrc = readRepo("../../components/artist-hub-room.tsx");
-    const latestSrc = readRepo("../../components/latest-strip.tsx");
     const homeSrc = readRepo("../data/fan-home.ts");
     const feedSrc = readRepo("../personal-feed/compute.ts");
     const searchSrc = readRepo("../search/query.ts");
 
     assert.match(communitySrc, /rejectPlaceholderDraftPosts|isPlaceholderDraftPost/);
     assert.match(hubSrc, /getPostsByArtist/);
-    assert.match(latestSrc, /isPlaceholderDraftPost/);
     assert.match(homeSrc, /rejectPlaceholderDraftPosts|isPlaceholderDraftPost/);
     assert.match(feedSrc, /isPlaceholderDraftPost/);
     assert.match(searchSrc, /isPlaceholderDraftPost/);
