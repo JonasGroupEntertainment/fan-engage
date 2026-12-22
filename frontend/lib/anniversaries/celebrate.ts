@@ -2,11 +2,13 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendNotification } from "@/lib/notifications/send";
 import { inboxDedupKey } from "@/lib/notifications/inbox-mirror";
 import { awardPoints } from "@/lib/points/award";
-import {
-  ANNIVERSARY_MILESTONES,
-  milestoneForToday,
-  type AnniversaryMilestone,
-} from "./milestones";
+import { inBatches } from "@/lib/notifications/fan-out";
+import { pageAll, pageAllIn } from "@/lib/supabase/page-all";
+import { followWindow, fansWhoUsedTheApp, type FanActivityRow } from "./due";
+import { ANNIVERSARY_MILESTONES, type AnniversaryMilestone } from "./milestones";
+
+const UNIQUE_VIOLATION = "23505";
+const CELEBRATIONS_AT_ONCE = 10;
 
 /**
  * Celebrate a single fan-artist anniversary.
@@ -27,7 +29,6 @@ export async function celebrateAnniversary(opts: {
   fanId: string;
   artistSlug: string;
   artistName: string;
-  followedAt: Date;
   milestone: AnniversaryMilestone;
 }): Promise<{ celebrated: boolean }> {
   const admin = createAdminClient();
@@ -48,8 +49,8 @@ export async function celebrateAnniversary(opts: {
       message,
     });
   if (dedupeErr) {
-    // Most likely cause: 23505 unique violation — already celebrated.
-    return { celebrated: false };
+    if (dedupeErr.code === UNIQUE_VIOLATION) return { celebrated: false };
+    throw new Error(`fan_anniversary_log: ${dedupeErr.message}`);
   }
 
   // 2. Award points through the single ledger writer. It writes the ledger
@@ -150,12 +151,66 @@ function buildMessage(artistName: string, m: AnniversaryMilestone): string {
   }
 }
 
+interface FollowRow {
+  fan_id: string;
+  artist_slug: string;
+}
+
+type Admin = ReturnType<typeof createAdminClient>;
+
+/** Follows for which `milestone` is due today or was due in the last days. */
+async function loadDueFollows(
+  admin: Admin,
+  milestone: AnniversaryMilestone,
+  today: Date,
+): Promise<FollowRow[]> {
+  const { from, before } = followWindow(milestone, today);
+  const res = await pageAll<FollowRow>(() =>
+    admin
+      .from("fan_artist_following")
+      .select("fan_id, artist_slug")
+      .gte("followed_at", from)
+      .lt("followed_at", before)
+      .order("fan_id", { ascending: true })
+      .order("artist_slug", { ascending: true }),
+  );
+  if (res.error) throw new Error(`fan_artist_following: ${res.error.message}`);
+  return res.data;
+}
+
+/** Null when the account never signed in or no longer exists. */
+async function lastSignInAt(admin: Admin, fanId: string): Promise<string | null> {
+  const { data, error } = await admin.auth.admin.getUserById(fanId);
+  if (error && error.status !== 404) throw new Error(`auth user: ${error.message}`);
+  return data?.user?.last_sign_in_at ?? null;
+}
+
+async function loadFansWhoUsedTheApp(admin: Admin, follows: FollowRow[]) {
+  const ids = [...new Set(follows.map((f) => f.fan_id))];
+  const fans = await pageAllIn<FanActivityRow, string>(ids, (part) =>
+    admin
+      .from("fans")
+      .select("id, last_active_date")
+      .in("id", part)
+      .order("id", { ascending: true }),
+  );
+  if (fans.error) throw new Error(`fans: ${fans.error.message}`);
+  return fansWhoUsedTheApp(fans.data, (id) => lastSignInAt(admin, id));
+}
+
+async function loadArtistNames(admin: Admin): Promise<Map<string, string>> {
+  const { data, error } = await admin.from("artists").select("slug, name");
+  if (error) throw new Error(`artists: ${error.message}`);
+  return new Map((data ?? []).map((a) => [a.slug as string, a.name as string]));
+}
+
 /**
- * Daily cron entry point. Scans `fan_artist_following` for anniversary
- * matches today, and celebrates each one.
+ * Daily cron entry point. For each milestone, finds the follows it is due
+ * for (see ./due.ts for the window), leaves out fans who never used the
+ * app, and celebrates the rest a few at a time.
  *
- * Returns counts so the cron route can report back. Errors per-row are
- * logged but don't abort the batch.
+ * One fan's failure is counted and does not stop the others. A failed list
+ * read throws, so the run is recorded as failed and the next one retries.
  */
 export async function runDailyAnniversaryScan(today: Date = new Date()): Promise<{
   scanned: number;
@@ -163,67 +218,38 @@ export async function runDailyAnniversaryScan(today: Date = new Date()): Promise
   skipped: number;
   errors: number;
 }> {
-  const result = { scanned: 0, celebrated: 0, skipped: 0, errors: 0 };
   const admin = createAdminClient();
+  const artistNames = await loadArtistNames(admin);
+  const result = { scanned: 0, celebrated: 0, skipped: 0, errors: 0 };
 
-  // To keep the scan bounded, we look up follows whose age in days
-  // matches one of the known milestones — i.e., for each milestone day
-  // count, find follows whose followed_at is exactly that many days old.
-  for (const m of ANNIVERSARY_MILESTONES) {
-    const target = new Date(
-      Date.UTC(
-        today.getUTCFullYear(),
-        today.getUTCMonth(),
-        today.getUTCDate() - m.daysFromFollow,
-      ),
+  for (const milestone of ANNIVERSARY_MILESTONES) {
+    const follows = await loadDueFollows(admin, milestone, today);
+    if (follows.length === 0) continue;
+    const { used, failures: lookupFailures } = await loadFansWhoUsedTheApp(admin, follows);
+    const due = new Map(
+      follows
+        .filter((f) => used.has(f.fan_id))
+        .map((f) => [`${f.fan_id}|${f.artist_slug}`, f]),
     );
-    const targetIso = target.toISOString().slice(0, 10);
-    const nextDay = new Date(target.getTime() + 24 * 60 * 60 * 1000)
-      .toISOString()
-      .slice(0, 10);
 
-    const { data: follows } = await admin
-      .from("fan_artist_following")
-      .select("fan_id, artist_slug, followed_at")
-      .gte("followed_at", `${targetIso}T00:00:00Z`)
-      .lt("followed_at", `${nextDay}T00:00:00Z`);
+    let celebrated = 0;
+    const celebrateFailures = await inBatches([...due.keys()], CELEBRATIONS_AT_ONCE, async (key) => {
+      const follow = due.get(key)!;
+      const outcome = await celebrateAnniversary({
+        fanId: follow.fan_id,
+        artistSlug: follow.artist_slug,
+        artistName: artistNames.get(follow.artist_slug) ?? follow.artist_slug,
+        milestone,
+      });
+      if (outcome.celebrated) celebrated += 1;
+    });
+    const failures = [...lookupFailures, ...celebrateFailures];
+    for (const err of failures) console.error("anniversary scan: fan failed", err);
 
-    for (const row of follows ?? []) {
-      result.scanned += 1;
-      const fanId = row.fan_id as string;
-      const artistSlug = row.artist_slug as string;
-      const followedAt = new Date(row.followed_at as string);
-
-      // Sanity: confirm milestoneForToday matches the loop variable.
-      const ms = milestoneForToday(followedAt, today);
-      if (!ms || ms.marker !== m.marker) {
-        result.skipped += 1;
-        continue;
-      }
-
-      try {
-        const { data: artist } = await admin
-          .from("artists")
-          .select("name")
-          .eq("slug", artistSlug)
-          .maybeSingle();
-        const artistName =
-          (artist?.name as string | undefined) ?? artistSlug;
-
-        const { celebrated } = await celebrateAnniversary({
-          fanId,
-          artistSlug,
-          artistName,
-          followedAt,
-          milestone: m,
-        });
-        if (celebrated) result.celebrated += 1;
-        else result.skipped += 1;
-      } catch (err) {
-        console.warn("anniversary scan: celebrate failed", { fanId, artistSlug, err });
-        result.errors += 1;
-      }
-    }
+    result.scanned += follows.length;
+    result.celebrated += celebrated;
+    result.errors += failures.length;
+    result.skipped += follows.length - celebrated - failures.length;
   }
 
   return result;

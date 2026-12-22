@@ -2,8 +2,8 @@
  * Pure helpers for Vercel cron visibility.
  *
  * Scheduled routes in frontend/vercel.json call runCron(), which:
- *   - logs start, finish, and failure as one JSON object on console.error
- *     (Vercel hides console.log more readily than errors)
+ *   - logs start and finish as one JSON object on console.log, and a
+ *     failure on console.error, so the error log holds only real problems
  *   - on failure writes digest_log (weekly-digest) or cron_runs (every
  *     other scheduled job)
  *
@@ -212,7 +212,9 @@ export function buildCronLog(
 }
 
 export function emitCronLog(event: CronLogEvent): void {
-  console.error(JSON.stringify(event));
+  const line = JSON.stringify(event);
+  if (event.event === "failure") console.error(line);
+  else console.log(line);
 }
 
 export function mondayOfThisWeekUTC(now = new Date()): string {

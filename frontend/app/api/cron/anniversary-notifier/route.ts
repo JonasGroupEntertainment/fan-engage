@@ -6,8 +6,8 @@ import { runDailyAnniversaryScan } from "@/lib/anniversaries/celebrate";
  * Cron: GET /api/cron/anniversary-notifier
  *
  * Runs daily (vercel.json schedule). Looks for fan-artist follow rows
- * whose age today equals one of the milestone day-counts (30, 180, 365,
- * 730, 1095, 1825) and celebrates each one with:
+ * that reached a milestone day-count (30, 180, 365, 730, 1095, 1825) today
+ * or in the two days before, and celebrates each one with:
  *   - Points award
  *   - points_ledger entry
  *   - Push notification (uses Phase 2 notify_drops bucket)
@@ -22,6 +22,7 @@ import { runDailyAnniversaryScan } from "@/lib/anniversaries/celebrate";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+export const maxDuration = 300;
 
 export async function GET(request: Request) {
   return runCron(request, "anniversary-notifier", () => anniversaryNotifier());
