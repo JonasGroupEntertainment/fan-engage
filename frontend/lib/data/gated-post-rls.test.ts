@@ -88,7 +88,6 @@ describe("fan-facing reads do not ship a gated body", () => {
     const readers = [
       "../../app/artists/[slug]/community/page.tsx",
       "../../components/artist-hub-room.tsx",
-      "../../components/latest-strip.tsx",
       "./community.ts",
       "../drafts/draft-comment.ts",
     ];

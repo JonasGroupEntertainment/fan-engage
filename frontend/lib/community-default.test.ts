@@ -99,11 +99,10 @@ describe("DEFAULT_COMMUNITY_SLUG — single source of truth", () => {
 });
 
 describe("Brand Engage Pro communities never leak into Fan Engage", () => {
-  it("has no nellies reference in the host map, latest strip, or fan import", () => {
+  it("has no nellies reference in the host map or fan import", () => {
     for (const rel of [
       "./community.ts",
       "./community-default.ts",
-      "../components/latest-strip.tsx",
       "../app/admin/fans/import/page.tsx",
       "../app/admin/fans/import/actions.ts",
     ]) {

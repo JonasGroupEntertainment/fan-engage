@@ -1,6 +1,5 @@
 import RaeLynnWelcome from "@/components/raelynn-welcome";
 import Link from "next/link";
-import { LatestStrip } from "@/components/latest-strip";
 import ArtistHubRoom from "@/components/artist-hub-room";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -363,8 +362,6 @@ export default async function ArtistPage({
       <ArtistHubRoom artistSlug={slug} artistName={artist.name} />
 
       {/* About */}
-      <LatestStrip slug={slug} />
-
       <section className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <div className="glass-card p-8">
           <p className="text-sm uppercase tracking-wide text-white/60">About</p>
