@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getAdminContext } from "@/lib/admin";
 import { authorizeAdmin } from "@/lib/admin-guard";
 import {
   evaluateSegment,
@@ -11,19 +10,17 @@ import {
   type SegmentFilter,
 } from "@/lib/segments";
 
+/** Super admins only. Acts on the community the admin has selected. */
 async function requireAdminCommunity(): Promise<{
   communityId: string;
   userId: string;
 }> {
-  // Act on the community the admin currently has selected, and only when
-  // they hold at least the "admin" role there (or are a super-admin).
-  const ctx = await getAdminContext();
-  if (!ctx) redirect("/login");
-  const communityId = ctx.currentCommunityId ?? "";
-  if (!communityId) redirect("/admin");
-  const guard = await authorizeAdmin({ communityId, minRole: "admin" }, ctx);
+  const guard = await authorizeAdmin({ superAdminOnly: true });
+  if (!guard.ok && guard.reason === "signed_out") redirect("/login");
   if (!guard.ok) throw new Error("Forbidden");
-  return { communityId, userId: ctx.user.id };
+  const communityId = guard.ctx.currentCommunityId ?? "";
+  if (!communityId) redirect("/admin");
+  return { communityId, userId: guard.ctx.user.id };
 }
 
 export async function createSegmentAction(formData: FormData) {
@@ -76,10 +73,7 @@ export async function refreshSegmentAction(formData: FormData) {
     .maybeSingle();
   if (!seg) return;
 
-  const matches = await evaluateSegment(
-    seg.filter_json as SegmentFilter,
-    seg.artist_slug as string,
-  );
+  const matches = await evaluateSegment(seg.filter_json as SegmentFilter, communityId);
   await admin
     .from("audience_segments")
     .update({
@@ -87,7 +81,8 @@ export async function refreshSegmentAction(formData: FormData) {
       fan_ids: matches.map((m) => m.fan_id),
       refreshed_at: new Date().toISOString(),
     })
-    .eq("id", segmentId);
+    .eq("id", segmentId)
+    .eq("artist_slug", communityId);
 
   revalidatePath("/admin/segments");
 }

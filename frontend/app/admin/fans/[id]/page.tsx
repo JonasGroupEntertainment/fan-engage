@@ -1,71 +1,21 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { adminSuspendFanAction } from "@/app/admin/community/actions";
 import ModerationButton from "@/app/admin/community/moderation-button";
 import { requireAdminPage } from "@/lib/admin-page";
+import { adminCommunityScope } from "@/lib/admin-scope";
+import { loadFanDetail } from "@/lib/admin-fans";
 
 export const dynamic = "force-dynamic";
-
-async function loadFan(id: string) {
-  const admin = createAdminClient();
-  const [fanRes, ledgerRes, badgesRes, postsRes, commentsRes, entriesRes, referralsRes] = await Promise.all([
-    admin.from("fans").select("*").eq("id", id).maybeSingle(),
-    admin
-      .from("points_ledger")
-      .select("delta,source,source_ref,note,created_at")
-      .eq("fan_id", id)
-      .order("created_at", { ascending: false })
-      .limit(50),
-    admin
-      .from("fan_badges")
-      .select("badge_slug,earned_at,badges(slug,name,icon,category)")
-      .eq("fan_id", id),
-    admin
-      .from("community_posts")
-      .select("id,artist_slug,kind,body,created_at")
-      .eq("author_id", id)
-      .order("created_at", { ascending: false })
-      .limit(20),
-    admin
-      .from("community_comments")
-      .select("id,post_id,body,created_at")
-      .eq("author_id", id)
-      .order("created_at", { ascending: false })
-      .limit(20),
-    admin
-      .from("community_challenge_entries")
-      .select("id,post_id,body,created_at")
-      .eq("fan_id", id)
-      .order("created_at", { ascending: false })
-      .limit(20),
-    admin
-      .from("referrals")
-      .select("id,referred_email,status,points_awarded,created_at,verified_at")
-      .eq("referrer_id", id)
-      .order("created_at", { ascending: false }),
-  ]);
-
-  if (!fanRes.data) return null;
-  return {
-    fan: fanRes.data,
-    ledger: ledgerRes.data ?? [],
-    badges: badgesRes.data ?? [],
-    posts: postsRes.data ?? [],
-    comments: commentsRes.data ?? [],
-    entries: entriesRes.data ?? [],
-    referrals: referralsRes.data ?? [],
-  };
-}
 
 export default async function AdminFanDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireAdminPage();
+  const ctx = await requireAdminPage();
   const { id } = await params;
-  const data = await loadFan(id);
+  const data = await loadFanDetail(id, adminCommunityScope(ctx));
   if (!data) notFound();
   const { fan, ledger, badges, posts, comments, entries, referrals } = data;
 
@@ -114,24 +64,27 @@ export default async function AdminFanDetailPage({
             )}
           </div>
         </div>
-        <ModerationButton
-          action={adminSuspendFanAction}
-          fields={{
-            fan_id: fan.id as string,
-            suspend: fan.suspended ? "false" : "true",
-          }}
-          label={fan.suspended ? "Unsuspend" : "Suspend"}
-          confirmMessage={
-            fan.suspended
-              ? "Lift the suspension on this fan?"
-              : "Suspend this fan? They won't be able to post, comment, or earn or spend points until unsuspended."
-          }
-          className={`rounded-full px-4 py-2 text-xs font-semibold disabled:opacity-50 ${
-            fan.suspended
-              ? "bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30"
-              : "bg-rose-500/20 text-rose-200 hover:bg-rose-500/30"
-          }`}
-        />
+        {/* The suspend flag covers every community, so only super admins change it. */}
+        {ctx.isSuperAdmin && (
+          <ModerationButton
+            action={adminSuspendFanAction}
+            fields={{
+              fan_id: fan.id as string,
+              suspend: fan.suspended ? "false" : "true",
+            }}
+            label={fan.suspended ? "Unsuspend" : "Suspend"}
+            confirmMessage={
+              fan.suspended
+                ? "Lift the suspension on this fan?"
+                : "Suspend this fan? They won't be able to post, comment, or earn or spend points until unsuspended."
+            }
+            className={`rounded-full px-4 py-2 text-xs font-semibold disabled:opacity-50 ${
+              fan.suspended
+                ? "bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30"
+                : "bg-rose-500/20 text-rose-200 hover:bg-rose-500/30"
+            }`}
+          />
+        )}
       </section>
 
       {/* KPIs */}

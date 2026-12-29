@@ -2,6 +2,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { selectWithOptionalEventGeo } from "@/lib/data/event-select";
+import { scopedTo, type AdminScope } from "@/lib/admin-scope";
 import {
   ARTISTS as FALLBACK_ARTISTS,
   isUnpublishedArtistSlug,
@@ -202,18 +203,24 @@ export async function listArtistsFromDb(): Promise<Artist[]> {
 /**
  * Admin-scoped variant — uses service role so drafts / inactive artists are
  * visible. Use only from /admin/* server components or server actions.
+ * Takes the caller's scope (lib/admin-scope.ts): super admins list every
+ * artist, a community's team lists its own.
  */
-export async function listArtistsForAdmin(): Promise<
+export async function listArtistsForAdmin(scope: AdminScope): Promise<
   Array<ArtistRow & { event_count: number; follower_count: number }>
 > {
+  if (scope.kind === "none") return [];
   const admin = createAdminClient();
   const [{ data: artists }, { data: events }, { data: follows }] = await Promise.all([
-    admin
-      .from("artists")
-      .select("slug, name, tagline, bio, hero_image, hero_focal_x, hero_focal_y, accent_from, accent_to, genres, social, active, sort_order, merch_url")
-      .order("sort_order"),
-    admin.from("artist_events").select("artist_slug"),
-    admin.from("fan_artist_following").select("artist_slug"),
+    scopedTo(
+      admin
+        .from("artists")
+        .select("slug, name, tagline, bio, hero_image, hero_focal_x, hero_focal_y, accent_from, accent_to, genres, social, active, sort_order, merch_url"),
+      "slug",
+      scope,
+    ).order("sort_order"),
+    scopedTo(admin.from("artist_events").select("artist_slug"), "artist_slug", scope),
+    scopedTo(admin.from("fan_artist_following").select("artist_slug"), "artist_slug", scope),
   ]);
 
   const eventCounts = new Map<string, number>();

@@ -3,6 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentCommunityId } from "@/lib/community";
+import { pickActiveCommunity } from "@/lib/admin-scope";
 
 /**
  * ─────────────────────────────────────────────────────────────────────────
@@ -114,8 +115,10 @@ export async function getAdminContext(): Promise<AdminContext | null> {
     currentCommunityId = communities[0];
   } else if (communities.length > 1) {
     const jar = await cookies();
-    currentCommunityId =
-      jar.get(ACTIVE_ADMIN_COMMUNITY_COOKIE)?.value ?? communities[0];
+    currentCommunityId = pickActiveCommunity(
+      communities,
+      jar.get(ACTIVE_ADMIN_COMMUNITY_COOKIE)?.value,
+    );
   }
 
   // Pick highest role for current community (owner > admin > editor > viewer).

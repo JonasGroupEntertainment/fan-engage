@@ -4,11 +4,14 @@
  * AI #16: Auto-segmentation. Admins describe a fan audience in plain
  * English; Claude translates to a structured filter; the system saves
  * the segment with a cached fan_ids list and member count.
+ *
+ * Super admins only.
  */
 
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getAdminContext } from "@/lib/admin";
+import { superAdminOnly } from "@/lib/admin-guard";
+import { adminWorkingCommunityId } from "@/lib/admin-scope";
 import type { SegmentFilter, SegmentRow } from "@/lib/segments";
 import {
   createSegmentAction,
@@ -19,13 +22,8 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function AdminSegmentsPage() {
-  const ctx = await getAdminContext();
-  if (!ctx) redirect("/login");
-  const communityId =
-    (ctx as unknown as { communityId?: string }).communityId ??
-    (ctx as unknown as { artist_slug?: string }).artist_slug ??
-    (ctx as unknown as { activeCommunityId?: string }).activeCommunityId ??
-    "";
+  const ctx = await superAdminOnly("/admin/segments");
+  const communityId = adminWorkingCommunityId(ctx);
   if (!communityId) redirect("/admin");
 
   const admin = createAdminClient();
@@ -59,6 +57,12 @@ export default async function AdminSegmentsPage() {
         >
           Audience segments
         </h1>
+        <p className="text-xs text-white/60">
+          Working on{" "}
+          <span className="rounded-full bg-white/10 px-2 py-0.5 font-semibold text-white/80">
+            /{communityId}
+          </span>
+        </p>
         <p className="max-w-2xl text-sm text-white/70">
           Describe a fan group in plain English. Claude translates it into
           a structured filter and the system saves a named segment with the

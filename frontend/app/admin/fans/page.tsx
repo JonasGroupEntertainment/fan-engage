@@ -1,33 +1,11 @@
 import Link from "next/link";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdminPage } from "@/lib/admin-page";
-
-type FanRow = {
-  id: string;
-  email: string | null;
-  first_name: string | null;
-  current_tier: string;
-  total_points: number;
-  created_at: string;
-};
-
-async function listTopFans(limit = 50): Promise<FanRow[]> {
-  try {
-    const admin = createAdminClient();
-    const { data } = await admin
-      .from("fans")
-      .select("id,email,first_name,current_tier,total_points,created_at")
-      .order("total_points", { ascending: false })
-      .limit(limit);
-    return (data ?? []) as FanRow[];
-  } catch {
-    return [];
-  }
-}
+import { adminCommunityScope } from "@/lib/admin-scope";
+import { listTopFans } from "@/lib/admin-fans";
 
 export default async function AdminFansPage() {
-  await requireAdminPage();
-  const fans = await listTopFans();
+  const ctx = await requireAdminPage();
+  const fans = await listTopFans(adminCommunityScope(ctx));
 
   return (
     <div className="space-y-6">
@@ -41,12 +19,14 @@ export default async function AdminFansPage() {
             directly.
           </p>
         </div>
-        <Link
-          href="/admin/fans/import"
-          className="rounded-full bg-gradient-to-r from-aurora to-ember px-4 py-2 text-xs font-semibold text-white hover:brightness-110"
-        >
-          Import fans CSV →
-        </Link>
+        {ctx.isSuperAdmin && (
+          <Link
+            href="/admin/fans/import"
+            className="rounded-full bg-gradient-to-r from-aurora to-ember px-4 py-2 text-xs font-semibold text-white hover:brightness-110"
+          >
+            Import fans CSV →
+          </Link>
+        )}
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-white/10">

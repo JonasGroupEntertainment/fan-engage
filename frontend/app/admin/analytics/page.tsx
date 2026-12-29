@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { LARGE_PAGE_SIZE, readReport } from "@/lib/read-report";
 import {
@@ -9,6 +10,7 @@ import {
   type VerifiedReferralRow,
 } from "@/lib/analytics-totals";
 import { requireAdminPage } from "@/lib/admin-page";
+import { adminCommunityScope } from "@/lib/admin-scope";
 
 export const dynamic = "force-dynamic";
 
@@ -88,7 +90,11 @@ function KpiCard({ label, value, sub }: { label: string; value: string | number;
 }
 
 export default async function AdminAnalyticsPage() {
-  await requireAdminPage();
+  // These totals cover every community. A community's team has its own
+  // analytics page.
+  const scope = adminCommunityScope(await requireAdminPage());
+  if (scope.kind === "community") redirect(`/admin/analytics/${scope.communityId}`);
+  if (scope.kind !== "all") redirect("/admin");
   const a = await loadAnalytics();
 
   return (

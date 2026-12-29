@@ -1,6 +1,7 @@
 import { listApplications } from "@/lib/data/applications";
 import ApplicationActions from "./application-actions";
 import { requireAdminPage } from "@/lib/admin-page";
+import { adminCommunityScope } from "@/lib/admin-scope";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +16,8 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 export default async function AdminApplicationsPage() {
-  await requireAdminPage();
-  const apps = await listApplications();
+  const ctx = await requireAdminPage();
+  const apps = await listApplications(adminCommunityScope(ctx));
   const counts = apps.reduce<Record<string, number>>((acc, a) => {
     acc[a.status] = (acc[a.status] ?? 0) + 1;
     return acc;

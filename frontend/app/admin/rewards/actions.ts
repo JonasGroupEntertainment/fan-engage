@@ -156,7 +156,8 @@ export async function markFulfilledAction(redemptionId: string, fulfillmentNote:
       fulfillment_note: fulfillmentNote || null,
       fulfilled_at: new Date().toISOString(),
     })
-    .eq("id", redemptionId);
+    .eq("id", redemptionId)
+    .eq("status", "pending");
 
   if (error) {
     return { error: error.message };

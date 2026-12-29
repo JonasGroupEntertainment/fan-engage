@@ -2,7 +2,6 @@
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { authorizeAdmin } from "@/lib/admin-guard";
-import { getAdminContext } from "@/lib/admin";
 import { importFanRows } from "@/lib/fans/import-fans";
 import { MAX_IMPORT_ROWS_PER_REQUEST } from "@/lib/fans/import-patch";
 
@@ -20,25 +19,24 @@ export interface ImportCommunityOption {
   label: string;
 }
 
+/** Super admins only. */
+async function requireImportAdmin(): Promise<void> {
+  const guard = await authorizeAdmin({ superAdminOnly: true });
+  if (!guard.ok) throw new Error(guard.reason === "signed_out" ? "Unauthorized" : "Forbidden");
+}
+
 /**
- * Communities the signed-in admin may import into, read from the
- * `communities` table (never a hard-coded artist list). Super-admins see
- * every row; community admins only their grants. Inactive pools stay
- * listed — importing is how a pool gets seeded before launch.
+ * Communities a super admin may import into, read from the `communities`
+ * table (never a hard-coded artist list). Inactive pools stay listed —
+ * importing is how a pool gets seeded before launch.
  */
 export async function listImportCommunitiesAction(): Promise<ImportCommunityOption[]> {
-  const ctx = await getAdminContext();
-  if (!ctx) throw new Error("Unauthorized");
-  let query = createAdminClient()
+  await requireImportAdmin();
+  const { data, error } = await createAdminClient()
     .from("communities")
     .select("slug, display_name, active, sort_order")
     .order("sort_order", { ascending: true })
     .order("slug", { ascending: true });
-  if (!ctx.isSuperAdmin) {
-    if (ctx.communities.length === 0) return [];
-    query = query.in("slug", ctx.communities);
-  }
-  const { data, error } = await query;
   if (error) throw new Error("Could not load communities");
   return ((data ?? []) as Array<{ slug: string; display_name: string | null; active: boolean }>).map(
     (c) => ({
@@ -57,7 +55,7 @@ export interface ImportResult {
 }
 
 /**
- * Imports fans from a parsed CSV into one community the caller administers.
+ * Imports fans from a parsed CSV into one community. Super admins only.
  * Matches on email. Existing fans only get blank fields filled in, never
  * overwritten. New fans get an auth user (no email sent) and a fans row.
  * Every imported fan gets a membership in `communityId`.
@@ -69,8 +67,7 @@ export async function importFansAction(
   const target = typeof communityId === "string" ? communityId.trim() : "";
   if (!target) throw new Error("Choose a community to import into.");
 
-  const guard = await authorizeAdmin({ communityId: target, minRole: "admin" });
-  if (!guard.ok) throw new Error(guard.reason === "signed_out" ? "Unauthorized" : "Forbidden");
+  await requireImportAdmin();
 
   if (!Array.isArray(rows)) throw new Error("rows must be an array");
   if (rows.length > MAX_IMPORT_ROWS_PER_REQUEST) {

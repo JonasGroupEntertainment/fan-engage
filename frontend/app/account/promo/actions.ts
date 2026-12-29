@@ -4,7 +4,10 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentCommunityId } from "@/lib/community";
+import { getAdminContext } from "@/lib/admin";
 import { authorizeAdmin } from "@/lib/admin-guard";
+import { adminCommunityScope } from "@/lib/admin-scope";
+import { ALL_COMMUNITIES_CODE, promoCodeCommunity } from "@/lib/promo-code-community";
 import {
   effectivePromoLimits,
   promoExpired,
@@ -17,7 +20,7 @@ import {
  * for one community needs owner or admin in that community.
  */
 function promoCodeRequirement(communityId: string) {
-  return communityId === "*"
+  return communityId === ALL_COMMUNITIES_CODE
     ? { superAdminOnly: true as const }
     : { communityId, minRole: "admin" as const };
 }
@@ -134,9 +137,15 @@ export async function redeemPromoCode(
 // ── Admin actions ──────────────────────────────────────────────────────────
 
 export async function createPromoCode(formData: FormData) {
-  const communityId = formData.get("community_id")?.toString().trim() || "*";
-  const guard = await authorizeAdmin(promoCodeRequirement(communityId));
-  if (!guard.ok) throw new Error(guard.reason === "signed_out" ? "Unauthorized" : "Forbidden");
+  // The code's community comes from the admin's scope: super admins may
+  // name one (blank means every community), a team gets its own.
+  const ctx = await getAdminContext();
+  if (!ctx) throw new Error("Unauthorized");
+  const requested = formData.get("community_id")?.toString();
+  const communityId = promoCodeCommunity(adminCommunityScope(ctx), requested);
+  if (!communityId) throw new Error("Forbidden");
+  const guard = await authorizeAdmin(promoCodeRequirement(communityId), ctx);
+  if (!guard.ok) throw new Error("Forbidden");
 
   const raw = (formData.get("code") ?? "").toString().trim().toUpperCase();
   if (!raw) throw new Error("Code is required");

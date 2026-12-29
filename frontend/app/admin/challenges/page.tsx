@@ -4,6 +4,8 @@ import { captureAppException } from "@/lib/sentry";
 import { createAdminClient } from "@/lib/supabase/admin";
 import EntryActions from "./entry-actions";
 import { requireAdminPage } from "@/lib/admin-page";
+import { adminCommunityScope, scopedTo, type AdminScope } from "@/lib/admin-scope";
+import { loadFanFirstNames } from "@/lib/admin-fan-names";
 
 export const dynamic = "force-dynamic";
 
@@ -25,23 +27,30 @@ type ChallengeWithEntries = {
   winner_id: string | null;
 };
 
-async function load(): Promise<ChallengeWithEntries[]> {
+const CHALLENGE_LIMIT = 50;
+
+/** Challenges for the caller's scope, each with its entries and winner. */
+async function load(scope: AdminScope): Promise<ChallengeWithEntries[]> {
+  if (scope.kind === "none") return [];
   const admin = createAdminClient();
-  const { data: posts } = await admin
-    .from("community_posts")
-    .select("id,artist_slug,title,body,pinned,created_at")
-    .eq("kind", "challenge")
+  const { data: posts } = await scopedTo(
+    admin
+      .from("community_posts")
+      .select("id,artist_slug,title,body,pinned,created_at")
+      .eq("kind", "challenge"),
+    "artist_slug",
+    scope,
+  )
     .order("created_at", { ascending: false })
-    .limit(50);
+    .limit(CHALLENGE_LIMIT);
   if (!posts || posts.length === 0) return [];
   const ids = posts.map((p) => p.id as string);
-  const [{ data: entries, error: entriesError }, { data: fans }, { data: winners }] = await Promise.all([
+  const [{ data: entries, error: entriesError }, { data: winners }] = await Promise.all([
     admin
       .from("community_challenge_entries")
       .select("id, post_id, fan_id, body, image_url, created_at")
       .in("post_id", ids)
       .order("created_at", { ascending: false }),
-    admin.from("fans").select("id,first_name"),
     admin
       .from("campaign_items")
       .select("metadata,ref_id")
@@ -56,8 +65,9 @@ async function load(): Promise<ChallengeWithEntries[]> {
     });
   }
 
-  const nameById = new Map<string, string | null>(
-    (fans ?? []).map((f) => [f.id as string, (f.first_name as string | null) ?? null]),
+  const nameById = await loadFanFirstNames(
+    admin,
+    (entries ?? []).map((e) => e.fan_id as string),
   );
   const entriesByPost = new Map<string, ChallengeWithEntries["entries"]>();
   for (const e of entries ?? []) {
@@ -92,8 +102,8 @@ async function load(): Promise<ChallengeWithEntries[]> {
 }
 
 export default async function AdminChallengesPage() {
-  await requireAdminPage();
-  const challenges = await load();
+  const ctx = await requireAdminPage();
+  const challenges = await load(adminCommunityScope(ctx));
 
   return (
     <div className="space-y-6">

@@ -109,6 +109,44 @@ export async function generateAction() {
   revalidatePath("/admin/post-drafts");
 }
 
+type AdminClient = ReturnType<typeof createAdminClient>;
+type DraftContent = { kind: string; suggested_title: string | null; suggested_body: string };
+
+/**
+ * Mark a pending draft as published and return its content. One update
+ * with the pending status in its filter, so of two requests for the same
+ * draft only one gets the row. Null when no pending draft matched.
+ */
+async function claimPendingDraft(
+  admin: AdminClient,
+  draftId: string,
+  communityId: string,
+  userId: string,
+): Promise<DraftContent | null> {
+  const now = new Date().toISOString();
+  const { data, error } = await admin
+    .from("artist_post_drafts")
+    .update({ status: "published", reviewed_by: userId, reviewed_at: now, updated_at: now })
+    .eq("id", draftId)
+    .eq("artist_slug", communityId)
+    .eq("status", "pending")
+    .select("kind, suggested_title, suggested_body");
+  if (error) throw new Error(`artist_post_drafts: ${error.message}`);
+  return ((data ?? [])[0] as DraftContent | undefined) ?? null;
+}
+
+/** Put a claimed draft back to pending when no post was created for it. */
+async function releaseDraftClaim(admin: AdminClient, draftId: string, communityId: string): Promise<void> {
+  const { error } = await admin
+    .from("artist_post_drafts")
+    .update({ status: "pending", reviewed_by: null, reviewed_at: null, updated_at: new Date().toISOString() })
+    .eq("id", draftId)
+    .eq("artist_slug", communityId)
+    .eq("status", "published")
+    .is("published_post_id", null);
+  if (error) console.warn("[post-drafts] could not return the draft to pending:", error.message);
+}
+
 export async function publishAction(formData: FormData) {
   const { communityId, userId } = await requireAdminCommunity();
   const draftId = String(formData.get("draft_id") ?? "");
@@ -119,17 +157,16 @@ export async function publishAction(formData: FormData) {
 
   const admin = createAdminClient();
 
-  const { data: draft } = await admin
-    .from("artist_post_drafts")
-    .select("kind, suggested_title, suggested_body, artist_slug, status")
-    .eq("id", draftId)
-    .eq("artist_slug", communityId)
-    .maybeSingle();
-  if (!draft || draft.status !== "pending") return;
+  // Claim the draft before creating the post, so it is published once.
+  const draft = await claimPendingDraft(admin, draftId, communityId, userId);
+  if (!draft) return;
 
-  const finalTitle = editedTitle || (draft.suggested_title as string | null) || null;
-  const finalBody = editedBody || (draft.suggested_body as string);
-  if (!finalBody.trim()) return;
+  const finalTitle = editedTitle || draft.suggested_title || null;
+  const finalBody = editedBody || draft.suggested_body;
+  if (!finalBody.trim()) {
+    await releaseDraftClaim(admin, draftId, communityId);
+    return;
+  }
 
   const { data: post } = await admin
     .from("community_posts")
@@ -143,18 +180,16 @@ export async function publishAction(formData: FormData) {
     })
     .select("id")
     .single();
-  if (!post) return;
+  if (!post) {
+    await releaseDraftClaim(admin, draftId, communityId);
+    return;
+  }
 
   await admin
     .from("artist_post_drafts")
-    .update({
-      status: "published",
-      reviewed_by: userId,
-      reviewed_at: new Date().toISOString(),
-      published_post_id: post.id,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", draftId);
+    .update({ published_post_id: post.id, updated_at: new Date().toISOString() })
+    .eq("id", draftId)
+    .eq("artist_slug", communityId);
 
   revalidatePath("/admin/post-drafts");
   revalidatePath(`/artists/${communityId}/community`);

@@ -10,6 +10,8 @@ import {
 } from "./actions";
 import ModerationButton from "./moderation-button";
 import { requireAdminPage } from "@/lib/admin-page";
+import { adminCommunityScope, scopedTo, type AdminReadScope, type AdminScope } from "@/lib/admin-scope";
+import { loadFanFirstNames } from "@/lib/admin-fan-names";
 
 export const dynamic = "force-dynamic";
 
@@ -44,26 +46,54 @@ type EntryRow = {
   fan_first_name: string | null;
 };
 
-async function loadFeed() {
-  const admin = createAdminClient();
-  const [postsRes, commentsRes, entriesRes, fansRes] = await Promise.all([
-    admin
-      .from("community_posts")
-      .select("id,artist_slug,kind,title,body,pinned,created_at,author_id")
+const POST_LIMIT = 100;
+const COMMENT_LIMIT = 50;
+const ENTRY_LIMIT = 50;
+
+type Feed = { posts: PostRow[]; comments: CommentRow[]; entries: EntryRow[] };
+
+/**
+ * Newest posts, comments and challenge entries for the scope. Comments
+ * and entries belong to a community through their post, so they are
+ * filtered on the post's artist.
+ */
+function readFeedRows(admin: ReturnType<typeof createAdminClient>, scope: AdminReadScope) {
+  return Promise.all([
+    scopedTo(
+      admin
+        .from("community_posts")
+        .select("id,artist_slug,kind,title,body,pinned,created_at,author_id"),
+      "artist_slug",
+      scope,
+    )
       .order("created_at", { ascending: false })
-      .limit(100),
-    admin
-      .from("community_comments")
-      .select("id,post_id,body,created_at,author_id")
+      .limit(POST_LIMIT),
+    scopedTo(
+      admin
+        .from("community_comments")
+        .select("id,post_id,body,created_at,author_id,community_posts!inner(artist_slug)"),
+      "community_posts.artist_slug",
+      scope,
+    )
       .order("created_at", { ascending: false })
-      .limit(50),
-    admin
-      .from("community_challenge_entries")
-      .select("id, post_id, body, image_url, created_at, fan_id")
+      .limit(COMMENT_LIMIT),
+    scopedTo(
+      admin
+        .from("community_challenge_entries")
+        .select("id, post_id, body, image_url, created_at, fan_id, community_posts!inner(artist_slug)"),
+      "community_posts.artist_slug",
+      scope,
+    )
       .order("created_at", { ascending: false })
-      .limit(50),
-    admin.from("fans").select("id,first_name"),
+      .limit(ENTRY_LIMIT),
   ]);
+}
+
+/** The moderation feed for the caller's scope, with the names of the fans in it. */
+async function loadFeed(scope: AdminScope): Promise<Feed> {
+  if (scope.kind === "none") return { posts: [], comments: [], entries: [] };
+  const admin = createAdminClient();
+  const [postsRes, commentsRes, entriesRes] = await readFeedRows(admin, scope);
 
   if (entriesRes.error) {
     console.error("admin community: challenge entries query failed", entriesRes.error);
@@ -73,21 +103,26 @@ async function loadFeed() {
     });
   }
 
-  const nameById = new Map<string, string | null>(
-    (fansRes.data ?? []).map((f) => [f.id as string, (f.first_name as string | null) ?? null]),
-  );
+  const postRows = (postsRes.data ?? []) as Array<Omit<PostRow, "author_first_name">>;
+  const commentRows = (commentsRes.data ?? []) as Array<Omit<CommentRow, "author_first_name">>;
+  const entryRows = (entriesRes.data ?? []) as Array<Omit<EntryRow, "fan_first_name">>;
+  const nameById = await loadFanFirstNames(admin, [
+    ...postRows.map((p) => p.author_id),
+    ...commentRows.map((c) => c.author_id),
+    ...entryRows.map((e) => e.fan_id),
+  ]);
 
-  const posts: PostRow[] = (postsRes.data ?? []).map((p) => ({
-    ...(p as Omit<PostRow, "author_first_name">),
-    author_first_name: nameById.get(p.author_id as string) ?? null,
+  const posts: PostRow[] = postRows.map((p) => ({
+    ...p,
+    author_first_name: nameById.get(p.author_id) ?? null,
   }));
-  const comments: CommentRow[] = (commentsRes.data ?? []).map((c) => ({
-    ...(c as Omit<CommentRow, "author_first_name">),
-    author_first_name: nameById.get(c.author_id as string) ?? null,
+  const comments: CommentRow[] = commentRows.map((c) => ({
+    ...c,
+    author_first_name: nameById.get(c.author_id) ?? null,
   }));
-  const entries: EntryRow[] = (entriesRes.data ?? []).map((e) => ({
-    ...(e as Omit<EntryRow, "fan_first_name">),
-    fan_first_name: nameById.get(e.fan_id as string) ?? null,
+  const entries: EntryRow[] = entryRows.map((e) => ({
+    ...e,
+    fan_first_name: nameById.get(e.fan_id) ?? null,
   }));
   return { posts, comments, entries };
 }
@@ -121,8 +156,8 @@ function KindChip({ kind }: { kind: string }) {
 }
 
 export default async function AdminCommunityPage() {
-  await requireAdminPage();
-  const { posts, comments, entries } = await loadFeed();
+  const ctx = await requireAdminPage();
+  const { posts, comments, entries } = await loadFeed(adminCommunityScope(ctx));
 
   return (
     <div className="space-y-8">
@@ -134,14 +169,16 @@ export default async function AdminCommunityPage() {
           Community moderation
         </h1>
         <p className="mt-2 text-sm text-white/60">
-          Cross-artist feed — pin, delete, and jump to the fan who authored a post.
+          {ctx.isSuperAdmin ? "Cross-artist feed" : "Your community's feed"} — pin, delete, and jump to the fan who authored a post.
         </p>
-        <Link
-          href="/admin/community/seed"
-          className="mt-3 inline-flex rounded-full border border-white/20 px-4 py-1.5 text-xs text-white/70 hover:bg-white/10"
-        >
-          Seed starter content →
-        </Link>
+        {ctx.isSuperAdmin && (
+          <Link
+            href="/admin/community/seed"
+            className="mt-3 inline-flex rounded-full border border-white/20 px-4 py-1.5 text-xs text-white/70 hover:bg-white/10"
+          >
+            Seed starter content →
+          </Link>
+        )}
       </div>
 
       {/* Posts */}

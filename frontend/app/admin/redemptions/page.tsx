@@ -1,4 +1,5 @@
 import { getAdminContext } from "@/lib/admin";
+import { canAdminCommunity } from "@/lib/admin-authz";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import Image from "next/image";
@@ -13,6 +14,8 @@ export default async function AdminRedemptionsPage() {
   if (!ctx) redirect("/login?next=/admin/redemptions");
 
   const pending = await listPendingRedemptions(ctx.currentCommunityId || "");
+  // Fulfilling and refunding need editor or above (see ./actions.ts).
+  const canChange = canAdminCommunity(ctx, ctx.currentCommunityId, "editor");
 
   // Get fan details for pending redemptions
   const supabase = createAdminClient();
@@ -45,6 +48,11 @@ export default async function AdminRedemptionsPage() {
       {pending.length > 0 ? (
         <section id="needs-action" className="scroll-mt-24 space-y-3">
           <h2 className="text-sm font-semibold text-yellow-200">{needsActionHeading(pending.length)}</h2>
+          {!canChange && (
+            <p className="text-xs text-white/60">
+              Your role can view redemptions but cannot change them.
+            </p>
+          )}
           <div className="glass-card divide-y divide-white/5 rounded-2xl overflow-hidden">
           {pending.map((redemption) => {
             const fan = fanMap.get(redemption.fan_id);
@@ -78,9 +86,11 @@ export default async function AdminRedemptionsPage() {
                   </div>
                 </div>
 
-                <RedemptionAction
-                  redemptionId={redemption.id}
-                />
+                {canChange && (
+                  <RedemptionAction
+                    redemptionId={redemption.id}
+                  />
+                )}
               </div>
             );
           })}

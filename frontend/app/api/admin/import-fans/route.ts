@@ -8,8 +8,8 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 /**
- * CSV fan import. The caller must be owner or admin of the target
- * community (or a super-admin). Existing fans only get blank fields filled.
+ * CSV fan import. Super admins only. Existing fans only get blank fields
+ * filled.
  */
 export async function POST(request: NextRequest) {
   let body: unknown;
@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Choose a community to import into." }, { status: 400 });
   }
 
-  const guard = await authorizeAdmin({ communityId: target, minRole: "admin" });
+  const guard = await authorizeAdmin({ superAdminOnly: true });
   if (!guard.ok) {
     return NextResponse.json(
       { error: guard.reason === "signed_out" ? "Unauthorized" : "Forbidden" },
