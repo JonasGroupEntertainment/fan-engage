@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { scopedTo, type AdminScope } from "@/lib/admin-scope";
 
 export type ApplicationStatus =
   | "pending"
@@ -38,33 +39,33 @@ export interface ArtistApplication {
   updated_at: string;
 }
 
-export async function listApplications(): Promise<ArtistApplication[]> {
-  try {
-    const admin = createAdminClient();
-    const { data, error } = await admin
-      .from("applications")
-      .select("*")
-      .order("created_at", { ascending: false });
-    if (error) throw error;
-    return (data ?? []) as ArtistApplication[];
-  } catch {
-    return [];
-  }
+/**
+ * Applications for the caller's scope (lib/admin-scope.ts), newest first.
+ * An application belongs to a community once it is approved, through
+ * `approved_slug`. Throws on a failed read.
+ */
+export async function listApplications(scope: AdminScope): Promise<ArtistApplication[]> {
+  if (scope.kind === "none") return [];
+  const { data, error } = await scopedTo(
+    createAdminClient().from("applications").select("*"),
+    "approved_slug",
+    scope,
+  ).order("created_at", { ascending: false });
+  if (error) throw new Error(`applications: ${error.message}`);
+  return (data ?? []) as ArtistApplication[];
 }
 
+/** One application, or null when it does not exist or is not in the caller's scope. */
 export async function getApplication(
   id: string,
+  scope: AdminScope,
 ): Promise<ArtistApplication | null> {
-  try {
-    const admin = createAdminClient();
-    const { data, error } = await admin
-      .from("applications")
-      .select("*")
-      .eq("id", id)
-      .maybeSingle();
-    if (error) throw error;
-    return (data as ArtistApplication | null) ?? null;
-  } catch {
-    return null;
-  }
+  if (scope.kind === "none") return null;
+  const { data, error } = await scopedTo(
+    createAdminClient().from("applications").select("*").eq("id", id),
+    "approved_slug",
+    scope,
+  ).maybeSingle();
+  if (error) throw new Error(`applications: ${error.message}`);
+  return (data as ArtistApplication | null) ?? null;
 }
