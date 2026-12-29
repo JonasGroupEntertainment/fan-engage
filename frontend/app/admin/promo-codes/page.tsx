@@ -1,6 +1,6 @@
-import { redirect } from "next/navigation";
-import { getAdminContext } from "@/lib/admin";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { requireAdminPage } from "@/lib/admin-page";
+import { adminCommunityScope } from "@/lib/admin-scope";
+import { listPromoCodes } from "@/lib/admin-promo-codes";
 import { createPromoCode, togglePromoCode } from "@/app/account/promo/actions";
 import CreateStripeCouponForm from "./create-stripe-coupon-form";
 import LocalDateTimeField from "@/components/local-datetime-field";
@@ -8,27 +8,10 @@ import LocalDateTimeField from "@/components/local-datetime-field";
 export const dynamic = "force-dynamic";
 
 export default async function PromoCodesPage() {
-  const ctx = await getAdminContext();
-  if (!ctx) redirect("/login?next=/admin/promo-codes");
-
-  const admin = createAdminClient();
-
-  // Fetch all in-site promo codes
-  const { data: codes } = await admin
-    .from("promo_codes")
-    .select("id, code, description, grants_tier, community_id, max_uses, uses_count, expires_at, active, created_at")
-    .order("created_at", { ascending: false });
-
-  // Fetch redemption counts per code for display
-  const { data: redemptions } = await admin
-    .from("promo_code_redemptions")
-    .select("promo_code_id, fan_id");
-
-  const redemptionsByCode = new Map<string, number>();
-  for (const r of redemptions ?? []) {
-    const id = r.promo_code_id as string;
-    redemptionsByCode.set(id, (redemptionsByCode.get(id) ?? 0) + 1);
-  }
+  const ctx = await requireAdminPage();
+  // In-site promo codes for the admin's scope, with how often each was used.
+  const scope = adminCommunityScope(ctx);
+  const codes = await listPromoCodes(scope);
 
   return (
     <div className="space-y-10">
@@ -69,14 +52,16 @@ export default async function PromoCodesPage() {
                 className="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-aurora/50 focus:outline-none"
               />
             </div>
-            <div className="space-y-1">
-              <label className="text-xs text-white/50">Community (leave blank = all)</label>
-              <input
-                name="community_id"
-                placeholder="raelynn  (blank = *)"
-                className="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-aurora/50 focus:outline-none"
-              />
-            </div>
+            {ctx.isSuperAdmin && (
+              <div className="space-y-1">
+                <label className="text-xs text-white/50">Community (leave blank = all)</label>
+                <input
+                  name="community_id"
+                  placeholder="raelynn  (blank = *)"
+                  className="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-aurora/50 focus:outline-none"
+                />
+              </div>
+            )}
             <div className="space-y-1">
               <label className="text-xs text-white/50">Max uses (blank = unlimited)</label>
               <input
@@ -114,7 +99,7 @@ export default async function PromoCodesPage() {
         </form>
 
         {/* Code list */}
-        {(codes ?? []).length === 0 ? (
+        {codes.length === 0 ? (
           <p className="text-sm text-white/50">No codes yet.</p>
         ) : (
           <div className="overflow-x-auto rounded-2xl border border-white/10">
@@ -131,8 +116,8 @@ export default async function PromoCodesPage() {
                 </tr>
               </thead>
               <tbody>
-                {(codes ?? []).map((c) => {
-                  const used = redemptionsByCode.get(c.id as string) ?? 0;
+                {codes.map((c) => {
+                  const used = c.used;
                   const maxStr = c.max_uses != null ? `/ ${c.max_uses}` : "/ ∞";
                   const expired = c.expires_at && new Date(c.expires_at as string) < new Date();
                   return (

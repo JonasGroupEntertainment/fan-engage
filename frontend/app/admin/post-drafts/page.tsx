@@ -7,7 +7,9 @@
 
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getAdminContext } from "@/lib/admin";
+import { requireAdminPage } from "@/lib/admin-page";
+import { adminWorkingCommunityId } from "@/lib/admin-scope";
+import { canAdminCommunity } from "@/lib/admin-authz";
 import {
   generateAction,
   publishAction,
@@ -28,14 +30,11 @@ interface DraftRow {
 }
 
 export default async function AdminPostDraftsPage() {
-  const ctx = await getAdminContext();
-  if (!ctx) redirect("/login");
-  const communityId =
-    (ctx as unknown as { communityId?: string }).communityId ??
-    (ctx as unknown as { artist_slug?: string }).artist_slug ??
-    (ctx as unknown as { activeCommunityId?: string }).activeCommunityId ??
-    "";
+  const ctx = await requireAdminPage();
+  const communityId = adminWorkingCommunityId(ctx);
   if (!communityId) redirect("/admin");
+  // Generating, publishing and discarding need editor or above.
+  const canEdit = canAdminCommunity(ctx, communityId, "editor");
 
   const admin = createAdminClient();
   const { data: pending } = await admin
@@ -73,6 +72,12 @@ export default async function AdminPostDraftsPage() {
         >
           Auto-generated post drafts
         </h1>
+        <p className="text-xs text-white/60">
+          Working on{" "}
+          <span className="rounded-full bg-white/10 px-2 py-0.5 font-semibold text-white/80">
+            /{communityId}
+          </span>
+        </p>
         <p className="max-w-2xl text-sm text-white/70">
           Click <span className="font-semibold">Generate draft</span> and
           AI will write a candidate community post using only real data
@@ -82,14 +87,20 @@ export default async function AdminPostDraftsPage() {
       </header>
 
       <section>
-        <form action={generateAction}>
-          <button
-            type="submit"
-            className="rounded-full bg-gradient-to-r from-aurora to-ember px-5 py-2.5 text-sm font-semibold text-white shadow-glass hover:brightness-110"
-          >
-            ✨ Generate a new draft
-          </button>
-        </form>
+        {canEdit ? (
+          <form action={generateAction}>
+            <button
+              type="submit"
+              className="rounded-full bg-gradient-to-r from-aurora to-ember px-5 py-2.5 text-sm font-semibold text-white shadow-glass hover:brightness-110"
+            >
+              ✨ Generate a new draft
+            </button>
+          </form>
+        ) : (
+          <p className="text-sm text-white/60">
+            Your role can view post drafts but cannot change them.
+          </p>
+        )}
       </section>
 
       <section className="space-y-3">
@@ -98,13 +109,13 @@ export default async function AdminPostDraftsPage() {
         </h2>
         {pendingDrafts.length === 0 ? (
           <p className="rounded-2xl border border-white/10 bg-black/30 p-6 text-sm text-white/60">
-            No pending drafts. Click &ldquo;Generate a new draft&rdquo;
-            above to create one.
+            No pending drafts.
+            {canEdit && <> Click &ldquo;Generate a new draft&rdquo; above to create one.</>}
           </p>
         ) : (
           <ul className="space-y-3">
             {pendingDrafts.map((d) => (
-              <PendingDraftCard key={d.id} draft={d} />
+              <PendingDraftCard key={d.id} draft={d} canEdit={canEdit} />
             ))}
           </ul>
         )}
@@ -156,7 +167,7 @@ export default async function AdminPostDraftsPage() {
   );
 }
 
-function PendingDraftCard({ draft }: { draft: DraftRow }) {
+function PendingDraftCard({ draft, canEdit }: { draft: DraftRow; canEdit: boolean }) {
   return (
     <li className="glass-card p-5">
       <div className="space-y-3">
@@ -176,6 +187,16 @@ function PendingDraftCard({ draft }: { draft: DraftRow }) {
           </p>
         )}
 
+        {!canEdit && (
+          <div className="space-y-1">
+            {draft.suggested_title && (
+              <p className="text-sm font-semibold text-white/80">{draft.suggested_title}</p>
+            )}
+            <p className="whitespace-pre-wrap text-sm text-white/70">{draft.suggested_body}</p>
+          </div>
+        )}
+
+        {canEdit && (
         <form
           action={publishAction}
           className="space-y-3"
@@ -218,7 +239,9 @@ function PendingDraftCard({ draft }: { draft: DraftRow }) {
             </button>
           </div>
         </form>
+        )}
 
+        {canEdit && (
         <form action={discardAction}>
           <input type="hidden" name="draft_id" value={draft.id} />
           <button
@@ -228,6 +251,7 @@ function PendingDraftCard({ draft }: { draft: DraftRow }) {
             Discard
           </button>
         </form>
+        )}
       </div>
     </li>
   );

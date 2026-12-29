@@ -19,12 +19,14 @@ export default async function AdminFansPage() {
             directly.
           </p>
         </div>
-        <Link
-          href="/admin/fans/import"
-          className="rounded-full bg-gradient-to-r from-aurora to-ember px-4 py-2 text-xs font-semibold text-white hover:brightness-110"
-        >
-          Import fans CSV →
-        </Link>
+        {ctx.isSuperAdmin && (
+          <Link
+            href="/admin/fans/import"
+            className="rounded-full bg-gradient-to-r from-aurora to-ember px-4 py-2 text-xs font-semibold text-white hover:brightness-110"
+          >
+            Import fans CSV →
+          </Link>
+        )}
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-white/10">

@@ -33,6 +33,18 @@ export function adminCommunityScope(ctx: AdminScopeContext | null | undefined): 
 }
 
 /**
+ * The one community a page about a single community works in. Super
+ * admins use the community they have selected; everyone else uses their
+ * scope. Null means the page has no community to show.
+ */
+export function adminWorkingCommunityId(ctx: AdminScopeContext | null | undefined): string | null {
+  if (!ctx) return null;
+  if (ctx.isSuperAdmin) return ctx.currentCommunityId || null;
+  const scope = adminCommunityScope(ctx);
+  return scope.kind === "community" ? scope.communityId : null;
+}
+
+/**
  * The community an admin with one or more grants is working in: their
  * saved choice when it is one of their own, otherwise the first grant.
  */
@@ -43,6 +55,19 @@ export function pickActiveCommunity(
   if (communities.length === 0) return null;
   if (savedChoice && communities.includes(savedChoice)) return savedChoice;
   return communities[0];
+}
+
+/**
+ * The artists a picker offers: every artist for a super admin, the
+ * admin's own for a community's team, none for any other scope.
+ */
+export function artistsInScope<Artist extends { slug: string }>(
+  artists: readonly Artist[],
+  scope: AdminScope,
+): Artist[] {
+  if (scope.kind === "all") return [...artists];
+  if (scope.kind !== "community" || !scope.communityId) return [];
+  return artists.filter((artist) => artist.slug === scope.communityId);
 }
 
 type EqFilter = { eq(column: string, value: string): unknown };

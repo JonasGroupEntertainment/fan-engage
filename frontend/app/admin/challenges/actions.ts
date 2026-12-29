@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { authorizeAdmin } from "@/lib/admin-guard";
 import { awardPoints } from "@/lib/points/award";
 import { createNotification } from "@/lib/data/notifications";
+import { isEntryOfChallenge } from "@/lib/challenge-winner";
 
 const WINNER_BONUS_POINTS = 200;
 
@@ -26,6 +27,15 @@ export async function pickWinnerAction(formData: FormData) {
   if (!owner?.artist_slug) return;
   const guard = await authorizeAdmin({ communityId: owner.artist_slug as string, minRole: "admin" });
   if (!guard.ok) return;
+
+  // The winner is the fan who made this entry on this challenge. Both
+  // come from the entry row.
+  const { data: entry, error: entryError } = await supa
+    .from("community_challenge_entries")
+    .select("post_id, fan_id")
+    .eq("id", entryId)
+    .maybeSingle();
+  if (entryError || !isEntryOfChallenge(entry, postId, fanId)) return;
 
   // Record the winner via campaign_items (item_kind='challenge_winner'), guard against dupes.
   const { data: existing } = await supa

@@ -4,14 +4,18 @@ import type { Offer } from "@/lib/data/types";
 import NewOfferForm from "./new-offer-form";
 import OfferActiveToggle from "./offer-active-toggle";
 import { requireAdminPage } from "@/lib/admin-page";
+import { adminCommunityScope, scopedTo, type AdminScope } from "@/lib/admin-scope";
 
-async function listAllOffers(): Promise<Offer[]> {
+/** Offers for the caller's scope, newest first. */
+async function listOffers(scope: AdminScope): Promise<Offer[]> {
+  if (scope.kind === "none") return [];
   try {
     const admin = createAdminClient();
-    const { data } = await admin
-      .from("offers")
-      .select("*").not("slug","like","fan-drop-%")
-      .order("created_at", { ascending: false });
+    const { data } = await scopedTo(
+      admin.from("offers").select("*").not("slug","like","fan-drop-%"),
+      "community_id",
+      scope,
+    ).order("created_at", { ascending: false });
     return (data ?? []) as Offer[];
   } catch {
     return [];
@@ -19,8 +23,8 @@ async function listAllOffers(): Promise<Offer[]> {
 }
 
 export default async function AdminOffersPage() {
-  await requireAdminPage();
-  const offers = await listAllOffers();
+  const ctx = await requireAdminPage();
+  const offers = await listOffers(adminCommunityScope(ctx));
 
   return (
     <div className="space-y-6">

@@ -4,6 +4,8 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   adminCommunityScope,
+  adminWorkingCommunityId,
+  artistsInScope,
   pickActiveCommunity,
   scopedTo,
   type AdminScopeContext,
@@ -66,6 +68,60 @@ describe("adminCommunityScope", () => {
     });
     assert.deepEqual(adminCommunityScope({ ...oneCommunity, communities: [] }), { kind: "none" });
     assert.deepEqual(adminCommunityScope({ ...oneCommunity, currentCommunityId: "*" }), { kind: "none" });
+  });
+});
+
+describe("adminWorkingCommunityId", () => {
+  it("gives a super admin the community they have selected", () => {
+    assert.equal(adminWorkingCommunityId(superAdmin), "raelynn");
+    assert.equal(adminWorkingCommunityId({ ...superAdmin, currentCommunityId: "dan-marshall" }), "dan-marshall");
+  });
+
+  it("gives a super admin nothing when the current community is null or empty", () => {
+    assert.equal(adminWorkingCommunityId({ ...superAdmin, currentCommunityId: null }), null);
+    assert.equal(adminWorkingCommunityId({ ...superAdmin, currentCommunityId: "" }), null);
+  });
+
+  it("gives a community's team the community they are working in", () => {
+    assert.equal(adminWorkingCommunityId(oneCommunity), "raelynn");
+    assert.equal(adminWorkingCommunityId(twoCommunities), "dan-marshall");
+  });
+
+  it("gives nothing when the current community is not one of the admin's own", () => {
+    assert.equal(adminWorkingCommunityId({ ...oneCommunity, currentCommunityId: "dan-marshall" }), null);
+    assert.equal(adminWorkingCommunityId({ ...oneCommunity, currentCommunityId: null }), null);
+    assert.equal(adminWorkingCommunityId({ ...oneCommunity, communities: [] }), null);
+  });
+
+  it("gives nothing without an admin context", () => {
+    assert.equal(adminWorkingCommunityId(null), null);
+    assert.equal(adminWorkingCommunityId(undefined), null);
+  });
+});
+
+describe("artistsInScope", () => {
+  const artists = [{ slug: "raelynn" }, { slug: "dan-marshall" }];
+
+  it("offers every artist to a super admin", () => {
+    assert.deepEqual(artistsInScope(artists, { kind: "all" }), artists);
+  });
+
+  it("offers a community's team its own artist", () => {
+    assert.deepEqual(artistsInScope(artists, { kind: "community", communityId: "dan-marshall" }), [
+      { slug: "dan-marshall" },
+    ]);
+  });
+
+  it("offers nothing for an empty or unknown scope", () => {
+    assert.deepEqual(artistsInScope(artists, { kind: "none" }), []);
+    assert.deepEqual(artistsInScope(artists, { kind: "community", communityId: "" }), []);
+    assert.deepEqual(artistsInScope(artists, {} as never), []);
+  });
+
+  it("does not change the list it was given", () => {
+    const copy = artistsInScope(artists, { kind: "all" });
+    assert.notEqual(copy, artists);
+    assert.equal(artists.length, 2);
   });
 });
 

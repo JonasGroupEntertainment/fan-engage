@@ -124,8 +124,8 @@ export default function FanImportPage() {
         <h1 className="mt-3 text-2xl font-semibold text-white">Import fans from CSV</h1>
         <p className="mt-1 text-sm text-white/60">
           Upload a CSV with fan email addresses. Existing fans only get blank fields filled in
-          (never overwritten or duplicated); new rows are created. You can only import into a
-          community you administer. Social handles strip leading @.
+          (never overwritten or duplicated); new rows are created. Choose the community the fans
+          join. Social handles strip leading @.
         </p>
       </header>
 

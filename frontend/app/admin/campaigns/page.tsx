@@ -2,16 +2,25 @@ import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { deactivateCampaignAction } from "./actions";
 import { requireAdminPage } from "@/lib/admin-page";
+import { adminCommunityScope, scopedTo, type AdminScope } from "@/lib/admin-scope";
 
 export const dynamic = "force-dynamic";
 
-async function loadCampaigns() {
+const CAMPAIGN_LIMIT = 100;
+
+/** Campaigns for the caller's scope, newest first, with their items. */
+async function loadCampaigns(scope: AdminScope) {
+  if (scope.kind === "none") return [];
   const admin = createAdminClient();
-  const { data: campaigns } = await admin
-    .from("campaigns")
-    .select("id,artist_slug,title,description,published_at,ends_at,created_at")
+  const { data: campaigns } = await scopedTo(
+    admin
+      .from("campaigns")
+      .select("id,artist_slug,title,description,published_at,ends_at,created_at"),
+    "artist_slug",
+    scope,
+  )
     .order("created_at", { ascending: false })
-    .limit(100);
+    .limit(CAMPAIGN_LIMIT);
 
   if (!campaigns || campaigns.length === 0) return [];
 
@@ -79,8 +88,8 @@ function emailSummary(stats: { emailSent?: number; emailSkipped?: number; emailF
 }
 
 export default async function AdminCampaignsPage() {
-  await requireAdminPage();
-  const campaigns = await loadCampaigns();
+  const ctx = await requireAdminPage();
+  const campaigns = await loadCampaigns(adminCommunityScope(ctx));
 
   return (
     <div className="space-y-6">
