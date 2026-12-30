@@ -58,15 +58,51 @@ footer{border-top:1px solid var(--line);padding-top:1.2rem;font-size:.8rem;color
 <p class="kicker">Jonas Group Entertainment · Operations Handoff</p>
 <h1>Fan Engage Pro: what landed from 2026-09-24 to 2026-11-11, and what remains</h1>
 <ul class="meta">
-<li><b>Date</b> 2026-09-24, updated 2026-12-15 (review of the 2026-12-14 store and analytics batch and the changes that followed, PRs #265 to #274; read "Update 2026-12-15" first). Before that, updated 2026-11-11 (twentieth update: the Mac checkout is on main and the merged forgot-password branch is deleted. Nineteenth update, same day: PR #161 merged, forgot password and the admin Events tab are live. Eighteenth update, same day: Hermes shortcut and launchers removed, added to Update 14. Seventeenth update, same day: Hermes data archived and removed, Syncnatra kept off, added to Update 14. Sixteenth update, same day: the stage0 branches, Hermes and the Mac checkout, Update 14. Fifteenth update, same day: three draft migrations in PR #166, Update 13. Fourteenth update, same day: artist status, hidden placeholder pages and community tag corrections, Update 12. Thirteenth update, same day: PRs #112 to #148 written up as Update 10b. Twelfth update, same day: launch-readiness review, share image and event time fixes, CI build retry, dependency fixes)</li>
+<li><b>Date</b> 2026-09-24, updated 2026-12-29 (review fixes of 2026-12-21 and 2026-12-29, PRs #277 to #282; read "Update 2026-12-29" first). Before that, updated 2026-12-15 (review of the 2026-12-14 store and analytics batch and the changes that followed, PRs #265 to #274; read "Update 2026-12-15" first). Before that, updated 2026-11-11 (twentieth update: the Mac checkout is on main and the merged forgot-password branch is deleted. Nineteenth update, same day: PR #161 merged, forgot password and the admin Events tab are live. Eighteenth update, same day: Hermes shortcut and launchers removed, added to Update 14. Seventeenth update, same day: Hermes data archived and removed, Syncnatra kept off, added to Update 14. Sixteenth update, same day: the stage0 branches, Hermes and the Mac checkout, Update 14. Fifteenth update, same day: three draft migrations in PR #166, Update 13. Fourteenth update, same day: artist status, hidden placeholder pages and community tag corrections, Update 12. Thirteenth update, same day: PRs #112 to #148 written up as Update 10b. Twelfth update, same day: launch-readiness review, share image and event time fixes, CI build retry, dependency fixes)</li>
 <li><b>Prepared for</b> Kevin Jonas Sr. and the next agent session</li>
-<li><b>Status</b> <span class="status-good">Live on www.fanengagepro.com</span>, main at 9db7392 (PR #274) on 2026-12-15 before this docs change, no other open pull requests. The fan store is built and switched off. "Update 2026-12-15" below is the state to trust. The rest of this line is older and was not rechecked: main at 40456d6 (PR #220) on 2026-11-27 before this docs change, no open pull requests from this work (checked with gh that day). See "Update 2026-11-22" and its blocks through "after wrap" for the latest. The rest of this line is the 2026-11-11 state and was not rechecked: last code change 2d1a046 (PR #161, forgot password and the admin Events tab), four draft PRs open (#122, #143, #152 and #166, the migration drafts), zero open Dependabot alerts. <span class="status-warn">Six must-fix items before launch, see Update 11.</span></li>
+<li><b>Status</b> <span class="status-good">Live on www.fanengagepro.com</span>, main at c04af4f (PR #282) on 2026-12-29 before this docs change, no open pull requests. "Update 2026-12-29" below is the state to trust. The rest of this line is older and was not rechecked: main at 9db7392 (PR #274) on 2026-12-15 before this docs change, no other open pull requests. The fan store is built and switched off. "Update 2026-12-15" below is the state to trust. The rest of this line is older and was not rechecked: main at 40456d6 (PR #220) on 2026-11-27 before this docs change, no open pull requests from this work (checked with gh that day). See "Update 2026-11-22" and its blocks through "after wrap" for the latest. The rest of this line is the 2026-11-11 state and was not rechecked: last code change 2d1a046 (PR #161, forgot password and the admin Events tab), four draft PRs open (#122, #143, #152 and #166, the migration drafts), zero open Dependabot alerts. <span class="status-warn">Six must-fix items before launch, see Update 11.</span></li>
 <li><b>Supersedes</b> the 2026-09-17 handoff for state and open items. The 2026-09-17 workflow recipe and the 2026-09-14 product overview still apply.</li>
 </ul>
 </header>
 
 <section>
 <p class="eyebrow">Latest</p>
+<h2>Update 2026-12-29 (review fixes of 2026-12-21 and 2026-12-29)</h2>
+<p>This section covers 2026-12-21 to the end of 2026-12-29. A full read-only review of this app and Brand Engage Pro was done on 2026-12-21; the changes Kevin approved from it are below.</p>
+<p>This repo is public. Open items that need care are kept in the private online copy of this handoff, not here.</p>
+
+<h3>Bottom line</h3>
+<p>Main and production are at c04af4f (PR #282). There are no open pull requests, and no worktrees are left from this work. The fan store is still off. <b>None of the changes below was tried in a signed-in browser.</b></p>
+
+<h3>What merged</h3>
+<div class="tablewrap"><table class="items">
+<tr><th>PR</th><th>What it did</th></tr>
+<tr><td>#277</td><td>2026-12-21. Each admin page checks access itself, as well as the admin layout. More fan, membership and referral fields are protected from client writes. Check-in accepts live artists only. Challenge points are paid once per person. Follows are dated by the server. Migration 20261222031708.</td></tr>
+<tr><td>#278</td><td>2026-12-21. The anniversary job runs in batches with a three-day window and skips fans who never signed in. Drop alerts go to every follower. Healthy cron runs log with <code>console.log</code>.</td></tr>
+<tr><td>#279</td><td>2026-12-21. Vercel functions run in <code>pdx1</code>, beside the database (Supabase us-west-2), set by <code>regions</code> in <code>frontend/vercel.json</code>. Before, they ran in <code>iad1</code>. Median signed-out load of an artist page went from 2.6 seconds to 0.4. Never move the region without the database. The "Latest" strip, which could never render, is deleted.</td></tr>
+<tr><td>#280</td><td>Dependabot: <code>semver</code> 7.7.4 to 7.8.6 (development tooling).</td></tr>
+<tr><td>#281</td><td>2026-12-29. Record only: a sign-up trigger on <code>auth.users</code> was removed from production that day (ledger 20261229171155). Staff access is granted by hand.</td></tr>
+<tr><td>#282</td><td>2026-12-29. Admin pages are scoped to the admin's own community (<code>lib/admin-scope.ts</code>, <code>lib/admin-fans.ts</code>). Fan import and segments are for platform staff only. Marking a redemption fulfilled or refunding it needs the editor role and a pending row. The post drafts and segments pages load again. Publishing a draft claims it first. The fulfilled notice reads the reward title from <code>rewards_catalog</code>.</td></tr>
+</table></div>
+
+<h3>Things the next session should know</h3>
+<ul>
+<li><b>Changes artist teams will notice after #282:</b> teams cannot import fans, viewers cannot fulfil or refund, refund is editor level, teams no longer see the Executive Intelligence button, and segments are for platform staff only.</li>
+<li><b><code>npm test</code> does not start on Node 24</b> (it uses the flag <code>--experimental-default-type</code>). CI pins Node 22; use Node 22 locally. 2,581 tests passed on the #282 branch.</li>
+<li><b>The Mac checkout</b> at <code>~/Developer/fan-engage</code> is on <code>main</code> at c04af4f.</li>
+<li><b>Fan Engage Pro is for artists and their super fans. Brand Engage Pro is for businesses.</b> Do not mix the two.</li>
+</ul>
+
+<h3>Open items</h3>
+<div class="tablewrap"><table class="items">
+<tr><th>Item</th><th>Detail</th></tr>
+<tr><td>Signed-in look <span class="owner kevin">Kevin</span></td><td>Nothing from 2026-12-21 or 2026-12-29 was opened in a signed-in browser.</td></tr>
+<tr><td>More in the private copy</td><td>The online copy of this handoff lists the remaining items.</td></tr>
+</table></div>
+</section>
+
+<section>
+<p class="eyebrow">Earlier</p>
 <h2>Update 2026-12-15 (review of the 2026-12-14 store and analytics batch, fixes and cleanup)</h2>
 <p>On 2026-12-14 Kevin built a large batch with ChatGPT (Codex): the fan store (Stripe Checkout, limited editions, stock holds), the fan value and intelligence pages, the Growth Advisor, campaign links (<code>/go/[slug]</code>) and the executive analytics pages. On 2026-12-15 one session reviewed that batch and made the changes below. This section covers that day only. Work merged between 2026-11-27 and 2026-12-14 is not written up here; read the pull requests.</p>
 <p>This repo is public. Open items that need care are kept in the private online copy of this handoff, not here.</p>
