@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test --experimental-strip-types --experimental-default-type=module --test-reporter=spec 'lib/**/*.test.ts'",
-    "test:types": "tsc --noEmit -p tsconfig.test.json"
+    "test:types": "tsc --noEmit -p tsconfig.test.json",
+    "smoke": "node --experimental-strip-types scripts/smoke.mjs"
   },
   "dependencies": {
     "@sentry/nextjs": "^11.12.0",

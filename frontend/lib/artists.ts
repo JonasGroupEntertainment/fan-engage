@@ -209,6 +209,24 @@ export function isUnpublishedArtistSlug(slug: string): boolean {
   );
 }
 
+/**
+ * True for `/artists/<unpublished>` and every path under that hub.
+ * The root loading UI starts streaming before the page can call
+ * `notFound()`, which leaves those responses at HTTP 200. Proxy uses
+ * this check so the same URLs can return a real 404.
+ */
+export function isUnpublishedArtistHubPath(pathname: string): boolean {
+  const match = /^\/artists\/([^/]+)(?:\/|$)/.exec(pathname);
+  if (!match) return false;
+  let slug = match[1];
+  try {
+    slug = decodeURIComponent(slug);
+  } catch {
+    return false;
+  }
+  return isUnpublishedArtistSlug(slug);
+}
+
 export function getArtist(slug: string): Artist | null {
   const normalized = slug.toLowerCase();
   if (isUnpublishedArtistSlug(normalized)) return null;

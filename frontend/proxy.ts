@@ -8,6 +8,7 @@ import { isSignOutPath } from "@/lib/auth-signout";
 import { shouldRedirectGuestFromOnboarding } from "@/lib/session-presence";
 import { guestAdminPolicyRedirect } from "@/lib/admin-policy-redirect";
 import { isProtectedPath } from "@/lib/protected-paths";
+import { isUnpublishedArtistHubPath } from "@/lib/artists";
 
 /**
  * Routes a signed-in user must be able to reach: see lib/protected-paths.ts
@@ -84,6 +85,16 @@ export async function proxy(request: NextRequest) {
   );
   if (legacyDestination) {
     return NextResponse.redirect(new URL(legacyDestination, request.url), 307);
+  }
+
+  // Unpublished hubs already render the not-found page, but the root
+  // loading.js starts the stream first, so notFound() cannot change the
+  // status off 200. Rewrite to a path with no route so the response is 404.
+  if (isUnpublishedArtistHubPath(request.nextUrl.pathname)) {
+    const missing = request.nextUrl.clone();
+    missing.pathname = "/__unpublished-artist-hub";
+    missing.search = "";
+    return NextResponse.rewrite(missing);
   }
 
   // Layer 0: optional HTTP Basic Auth on /admin/*
