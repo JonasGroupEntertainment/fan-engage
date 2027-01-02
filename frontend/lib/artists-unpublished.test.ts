@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   getArtist,
+  isUnpublishedArtistHubPath,
   isUnpublishedArtistSlug,
   listArtists,
   listArtistRecords,
@@ -29,6 +30,13 @@ describe("unpublished artist hubs", () => {
     assert.equal(publicSlugs.includes("raelynn"), true);
     assert.equal(publicSlugs.includes("danger-twins"), false);
     assert.equal(publicSlugs.includes("dan-marshall"), false);
+    assert.equal(isUnpublishedArtistHubPath("/artists/dan-marshall"), true);
+    assert.equal(isUnpublishedArtistHubPath("/artists/dan-marshall/community"), true);
+    assert.equal(isUnpublishedArtistHubPath("/artists/raelynn"), false);
+    assert.equal(isUnpublishedArtistHubPath("/artists"), false);
+    const proxy = readRepo("../proxy.ts");
+    assert.match(proxy, /isUnpublishedArtistHubPath\(request\.nextUrl\.pathname\)/);
+    assert.match(proxy, /__unpublished-artist-hub/);
     assert.equal(publicSlugs.includes("hunter-hawkins"), false);
     const records = listArtistRecords().map((a) => a.slug);
     assert.equal(records.includes("danger-twins"), true);
